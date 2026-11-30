@@ -12,6 +12,7 @@ Every value Chris hasn't given yet. Placeholders look like `[NAME]` in code and 
 | `[HIGHLEVEL_CALENDAR_EMBED]` | HighLevel calendar embed snippet (15-minute call; per client for their booking) | `src/config/site.json`, `clients/*.json` | Phase 1 | open |
 | `[HIGHLEVEL_WEBHOOK_URL]` | Optional inbound webhook for leads (off by default) | **.env** | Phase 3 | open |
 | `[STRIPE_PAYMENT_LINK_STANDARD]` | Stripe Payment Link, standard plan | `src/config/site.json` | Phase 6 | open |
+| `[OWNER_PHOTO]` | A plain, friendly photo of Chris for the about page | about page photo slot | Phase 1 | open |
 | `[STRIPE_PAYMENT_LINK_HANDYMAN]` | Stripe Payment Link, lower handyman tier | `src/config/site.json` | Phase 6 | open |
 
 ## Values marked [to confirm]
@@ -19,6 +20,8 @@ Text or numbers that need Chris's decision or a source before going live. Listed
 
 | Item | Where | Why |
 |---|---|---|
-| Average handyman job value (grader slider default) | grader | No sourced figure (PLAN.md question 2) |
+| Average handyman job value (grader slider default, $350) | home page grader | No sourced figure (PLAN.md question 2) |
 | Lower tier price and contents | `src/config/site.json` | PLAN.md question 5 |
-| Cancel notice, early-cancel terms, website ownership, texting number on cancel | FAQ, agreement | PLAN.md question 6 |
+| Cancel notice, early-cancel terms, website ownership, texting number on cancel | FAQ, pricing, agreement | PLAN.md question 6 |
+| Usual reply time after a contact form ("within one business day") | contact page thank-you | Your call |
+| Lower tier name ("Handyman starter" is a working name) | `src/config/site.json` | PLAN.md question 5 |

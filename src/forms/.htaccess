@@ -1,0 +1,9 @@
+# Callback Crew: keep settings, secrets and saved leads off the web
+<FilesMatch "^(config\.php|\.env.*)$">
+  Require all denied
+</FilesMatch>
+<FilesMatch "\.(csv|log|md|zip|json)$">
+  Require all denied
+</FilesMatch>
+Options -Indexes
+DirectoryIndex index.html

@@ -1,0 +1,155 @@
+<!--page {"title": "Free report card for Cincinnati handymen | Callback Crew", "description": "A free two-minute report card for handymen around Cincinnati: how easy are you to find, book and call back? Grade your website, booking, Google profile, reviews and missed-call follow-up.", "nav": "home", "scripts": ["grader-score.js", "grader.js"]} -->
+<section class="hero g-hero">
+  <div class="mesh" aria-hidden="true"></div>
+  <div class="in">
+    <p class="kicker"><svg class="ic" aria-hidden="true"><use href="#i-gauge"/></svg>Free report card for handymen around {{ city }}</p>
+    <h1>How easy are you to find, book and call back?</h1>
+    <p class="lede">You're focused on doing the work, not on being found. This free report card grades the five things that decide whether a customer calls you or the next business, from Delhi to Mason. It takes about two minutes.</p>
+
+    <div class="g-grid">
+      <div class="card lift g-start">
+        <h2>Start your report card</h2>
+        <form id="gStartForm" class="form" novalidate>
+          <div class="inp"><label for="gName">Business name</label><input id="gName" name="gName" type="text" autocomplete="organization" required></div>
+          <div class="field-row two-col">
+            <div class="inp"><label for="gTrade">What you do</label>
+              <select id="gTrade" name="gTrade"><option>Handyman</option><option>Home repair</option><option>Carpentry</option><option>Painting</option><option>Plumbing</option><option>Electrical</option><option>HVAC</option><option>Roofing</option><option>Other trade</option></select></div>
+            <div class="inp"><label for="gTown">Town or neighborhood <span class="hint">(optional)</span></label><input id="gTown" name="gTown" type="text" placeholder="Westwood" autocomplete="address-level2"></div>
+          </div>
+          <button class="btn btn-pri" type="submit">Grade my business<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <p class="formnote err" id="gStartNote" role="status"></p>
+        </form>
+        <p class="small muted">No sign-up. You answer a few yes-or-no questions; nothing is looked up or sent until you ask for the full report.</p>
+      </div>
+
+      <aside class="card lift sum" aria-live="polite" aria-label="Your grade">
+        <div class="hd"><b id="sumName">Example Handyman Co.</b><span id="sumMeta">Handyman · Westwood</span></div>
+        <p class="ex-note" id="sumEx">Made-up example. Start your own to see your grade.</p>
+        <div class="sum-big">
+          <div class="dial" id="dial" role="img" aria-label="Score"></div>
+          <div class="grade">
+            <span class="lt" id="sumLetter">?</span>
+            <strong id="sumVerdict">Answer a few questions to get your grade</strong>
+            <span id="sumNote">0 of 5 sections graded</span>
+          </div>
+        </div>
+        <div class="bars" id="bars"></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="sec soft" id="report">
+  <div class="in">
+    <div class="sechd">
+      <h2 id="repTitle">The full report card</h2>
+      <p id="repNote">Tap an answer for each question. Your grade updates as you go.</p>
+    </div>
+    <div class="cats" id="cats"></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="in two">
+    <div class="card fixes">
+      <h3>Your top fixes</h3>
+      <p class="small muted">Biggest point gains first. You can do these yourself or hand them to anyone.</p>
+      <ol id="fixes"></ol>
+    </div>
+    <div class="money">
+      <h3>What missed calls could cost</h3>
+      <p class="s">About {{ stats.unanswered_pct }}% of calls to home service businesses go unanswered, and under {{ stats.voicemail_pct }}% of callers sent to voicemail leave a message. Move the sliders to fit your business.</p>
+      <div class="sl"><div class="lr"><label for="cCalls">Calls a week</label><output id="oCalls" for="cCalls">25</output></div><input id="cCalls" type="range" min="5" max="120" step="1" value="25"></div>
+      <div class="sl"><div class="lr"><label for="cBook">Calls that turn into jobs</label><output id="oBook" for="cBook">40%</output></div><input id="cBook" type="range" min="10" max="80" step="5" value="40"></div>
+      <div class="sl"><div class="lr"><label for="cJob">Average job <span class="tbc">example, {{ grader.avg_job_status }}</span></label><output id="oJob" for="cJob">$350</output></div><input id="cJob" type="range" min="100" max="3000" step="50" value="{{ grader.avg_job_default }}"></div>
+      <div>
+        <div class="mbig" id="mMonth" aria-live="polite">$0</div>
+        <p class="msub">in jobs a month that may go to the next business</p>
+      </div>
+      <div class="msplit">
+        <div><b id="mCalls">0</b><span>missed calls a month with no message left</span></div>
+        <div><b id="mYear">$0</b><span>a year, at the same pace</span></div>
+      </div>
+      <cite>Rates from {{ stats.source }}. <a href="{{ stats.source_url }}" rel="noopener">Source</a>. Your own numbers will differ; this is a rough guide, not a promise.</cite>
+    </div>
+  </div>
+</section>
+
+<section class="sec soft" id="leadSec">
+  <div class="in lead-grid">
+    <div>
+      <h2>Want someone to walk you through it?</h2>
+      <p class="lede">The report card is the quick version. Ask for the full one and {{ owner_first }} looks at your Google listing, the searches your customers type and who shows up instead of you. It's free, and you keep the fix list either way.</p>
+      <ul class="gets">
+        <li><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span>The local searches a customer would type, and who shows up first</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>Listings that disagree on your name, hours or phone</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span>A short fix list in the order we'd do it, whether you hire us or not</span></li>
+      </ul>
+    </div>
+    <div class="card lift">
+      <form class="form" id="leadForm" novalidate>
+        <div class="shopline"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span id="leadShop">Start your own report card first (top of the page)</span></div>
+        <div class="hp" aria-hidden="true"><label for="lWebsite">Leave this empty</label><input id="lWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <div class="field-row two-col">
+          <div class="inp"><label for="lName">Your name</label><input id="lName" name="name" type="text" autocomplete="name"></div>
+          <div class="inp"><label for="lPhone">Cell phone</label><input id="lPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(513) "></div>
+        </div>
+        <div class="inp"><label for="lEmail">Email</label><input id="lEmail" name="email" type="email" autocomplete="email"></div>
+        <fieldset>
+          <legend class="legend">Best way to reach you</legend>
+          <div class="opts">
+            <label><input type="radio" name="prefer" value="text" checked> Text</label>
+            <label><input type="radio" name="prefer" value="email"> Email</label>
+            <label><input type="radio" name="prefer" value="call"> Give me a call</label>
+          </div>
+        </fieldset>
+        <label class="consent" for="lConsent"><input id="lConsent" name="textOk" type="checkbox"><span>It's OK to text me about my report. A few messages at most, and reply STOP anytime.</span></label>
+        <button type="submit" class="btn btn-pri" id="lSend"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Send me the full report</button>
+        <p class="formnote" id="formNote" role="status" aria-live="polite"></p>
+      </form>
+      <div class="done-box" id="leadDone" tabindex="-1" hidden>
+        <div class="okm"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></div>
+        <h3>Got it. Talk soon.</h3>
+        <p id="doneText">We'll put together your full report and reach out the way you picked.</p>
+        <button type="button" class="btn btn-line btn-sm" id="editLead">Change my details</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="in">
+    <div class="sechd">
+      <p class="kicker"><svg class="ic" aria-hidden="true"><use href="#i-voicemail"/></svg>Why the phone matters</p>
+      <h2>A missed call usually doesn't leave a message</h2>
+    </div>
+    <div class="stat-row">
+      <div class="stat">
+        <div class="big"><span data-count="{{ stats.unanswered_pct }}" data-suffix="%">{{ stats.unanswered_pct }}%</span></div>
+        <p>of calls to home services businesses are not answered.</p>
+        <cite>{{ stats.source }}</cite>
+      </div>
+      <div class="stat">
+        <div class="big"><small>under</small> <span data-count="{{ stats.voicemail_pct }}" data-suffix="%">{{ stats.voicemail_pct }}%</span></div>
+        <p>of callers who get pushed to voicemail leave a message.</p>
+        <cite>{{ stats.source }}</cite>
+      </div>
+    </div>
+    <div class="cta-band" style="margin-top:28px">
+      <h2>When you can't pick up, it reaches back out for you</h2>
+      <p>Callback Crew is a helping hand, not a crazy platform: a fast website with booking, your Google profile kept up, a text back on every missed call and a review request after each job. A few hundred a month, hands off.</p>
+      <div class="btns" style="margin-top:6px">
+        <a class="btn btn-pri" href="what-you-get.html">See what you get</a>
+        <a class="btn btn-line" href="pricing.html">{{ price_standard }} a month, {{ setup_standard }}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec tight soft">
+  <div class="in"><div class="rubric">
+    <h2 class="ft-h" style="font-size:17px">How the grade works</h2>
+    <p>Five sections add up to 100: website 25, online booking 20, Google profile 20, reviews 20, missed-call follow-up 15. Letter grades: A is 90 and up, B 80, C 70, D 60, F below 60. While some sections are still open, your score is the share of points earned in the sections you've finished.</p>
+    <p>Everything here is self-graded: we don't look up your business, read your Google profile or check your site automatically. The full report is done by hand.</p>
+  </div></div>
+</section>

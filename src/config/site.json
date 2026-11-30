@@ -1,0 +1,45 @@
+{
+  "_note": "The one place for price, plan details and public contact info. Change a value here and rebuild (python3 build.py); every page picks it up. Secrets never go here: they live in .env.",
+
+  "brand": "Callback Crew",
+  "owner_name": "Chris Hoffer",
+  "owner_first": "Chris",
+  "city": "Cincinnati",
+  "domain": "[DOMAIN]",
+  "phone": "[BUSINESS_PHONE]",
+  "email": "[BUSINESS_EMAIL]",
+  "calendar_embed": "[HIGHLEVEL_CALENDAR_EMBED]",
+
+  "plans": {
+    "standard": {
+      "name": "The Callback Crew plan",
+      "price": 450,
+      "setup": 0,
+      "min_months": 6,
+      "stripe_link": "[STRIPE_PAYMENT_LINK_STANDARD]",
+      "live": true
+    },
+    "handyman": {
+      "name": "Handyman starter",
+      "price": "[to confirm]",
+      "setup": 0,
+      "min_months": "[to confirm]",
+      "stripe_link": "[STRIPE_PAYMENT_LINK_HANDYMAN]",
+      "live": false
+    }
+  },
+
+  "grader": {
+    "avg_job_default": 350,
+    "avg_job_status": "[to confirm]"
+  },
+
+  "stats": {
+    "unanswered_pct": 27,
+    "unanswered_text": "27% of calls to home services businesses are not answered",
+    "voicemail_pct": 3,
+    "voicemail_text": "less than 3% of callers who get pushed to voicemail leave a message",
+    "source": "Invoca, \"How much missed sales calls cost home services businesses,\" May 23, 2024",
+    "source_url": "https://invoca.com/blog/how-much-missed-sales-calls-cost-home-services-businesses"
+  }
+}

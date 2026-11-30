@@ -1,0 +1,53 @@
+<!--page {"title": "Book a 15-minute call | Callback Crew", "description": "Book a 15-minute call with Chris at Callback Crew, or send a quick message. Cincinnati handymen, West Side to East Side and across the river.", "nav": "contact", "scripts": ["contact.js"]} -->
+<section class="hero plain">
+  <div class="mesh" aria-hidden="true"></div>
+  <div class="in">
+    <p class="kicker"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>Contact</p>
+    <h1>Book a 15-minute call</h1>
+    <p class="lede">Pick a time that works, or send a quick note and I'll reach out. Either way, you'll talk to me, not a sales team.</p>
+  </div>
+</section>
+
+<section class="sec tight">
+  <div class="in split">
+    <div class="stack">
+      <h2 style="font-size:26px">Pick a time</h2>
+      {{{ calendar_html }}}
+      <ul class="feature-list" style="margin-top:18px">
+        <li><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><span>Call: {{{ phone_link }}}</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span>Email: {{{ email_link }}}</span></li>
+      </ul>
+    </div>
+    <div class="card lift">
+      <h2 style="font-size:26px">Or send a quick note</h2>
+      <form class="form" id="contactForm" novalidate style="margin-top:16px">
+        <div class="hp" aria-hidden="true"><label for="cWebsite">Leave this empty</label><input id="cWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <div class="field-row two-col">
+          <div class="inp"><label for="cName">Your name</label><input id="cName" name="name" type="text" autocomplete="name" required></div>
+          <div class="inp"><label for="cShop">Business name</label><input id="cShop" name="shop" type="text" autocomplete="organization"></div>
+        </div>
+        <div class="field-row two-col">
+          <div class="inp"><label for="cPhone">Cell phone</label><input id="cPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(513) "></div>
+          <div class="inp"><label for="cEmail">Email</label><input id="cEmail" name="email" type="email" autocomplete="email"></div>
+        </div>
+        <div class="inp"><label for="cMsg">What's on your mind? <span class="hint">(optional)</span></label><textarea id="cMsg" name="message" maxlength="1500"></textarea></div>
+        <fieldset>
+          <legend class="legend">Best way to reach you</legend>
+          <div class="opts">
+            <label><input type="radio" name="prefer" value="call" checked> Call</label>
+            <label><input type="radio" name="prefer" value="text"> Text</label>
+            <label><input type="radio" name="prefer" value="email"> Email</label>
+          </div>
+        </fieldset>
+        <label class="consent" for="cConsent"><input id="cConsent" name="textOk" type="checkbox"><span>It's OK to text me about setting up a call. Reply STOP anytime.</span></label>
+        <button type="submit" class="btn btn-pri" id="cSend"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Send</button>
+        <p class="formnote" id="cNote" role="status" aria-live="polite"></p>
+      </form>
+      <div class="done-box" id="cDone" tabindex="-1" hidden>
+        <div class="okm"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></div>
+        <h3>Thanks. I'll be in touch.</h3>
+        <p id="cDoneText">I'll reach out the way you picked, usually within one business day <span class="tbc">to confirm</span>.</p>
+      </div>
+    </div>
+  </div>
+</section>

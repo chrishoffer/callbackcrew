@@ -1,0 +1,33 @@
+<footer class="site-ft">
+  <div class="in ft-grid">
+    <div class="ft-brand">
+      <a class="brand" href="index.html"><span class="mk" aria-hidden="true"><svg class="ic"><use href="#i-phone"/></svg></span>{{ brand }}</a>
+      <p>Websites and missed-call follow-up for handymen around {{ city }}. Run by {{ owner_name }}, here in town.</p>
+      <ul class="ft-contact">
+        <li><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>{{{ phone_link }}}</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>{{{ email_link }}}</li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="ft-h">Pages</h2>
+      <ul class="ft-links">
+        <li><a href="index.html">Free report card</a></li>
+        <li><a href="how-it-works.html">How it works</a></li>
+        <li><a href="what-you-get.html">What you get</a></li>
+        <li><a href="pricing.html">Pricing</a></li>
+        <li><a href="sample-results.html">Sample results</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="ft-h">Where we work</h2>
+      <p class="ft-area">West Side: Westwood, Cheviot, Delhi, Price Hill, Green Township, Harrison. East Side: Anderson, Mt. Washington, Mariemont, Milford, Loveland. North: Blue Ash, Montgomery, West Chester, Mason. Across the river: Covington, Newport, Fort Thomas, Florence.</p>
+    </div>
+  </div>
+  <div class="in ft-fine">
+    <p>Missed-call figures on this site: {{ stats.source }}. <a href="{{ stats.source_url }}" rel="noopener">Source</a>.</p>
+    <p>&copy; {{ year }} {{ brand }}, {{ city }}, Ohio. No guaranteed rankings or lead counts, ever.</p>
+  </div>
+</footer>
