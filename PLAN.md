@@ -117,7 +117,9 @@ SiteGround has no environment-variable panel for plain PHP, so `config.php` read
 
 ---
 
-## 5. Font pairings (pick one before Phase 1)
+## 5. Font pairings
+
+**Chosen (Nov 30, 2026): option 3, Schibsted Grotesk for headings + Hanken Grotesk for body.**
 
 All are free on Google Fonts and avoid the banned defaults. A preview image is in the chat.
 
