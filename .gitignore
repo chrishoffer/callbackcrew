@@ -1,0 +1,17 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# build output
+/dist/
+
+# lead data and logs, anywhere
+leads/*.csv
+leads/*.log
+*.zip
+
+# OS / editor
+.DS_Store
+__pycache__/
+*.pyc

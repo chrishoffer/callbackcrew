@@ -1,0 +1,9 @@
+# Missed Money Check: keep settings and saved leads off the web
+<Files "config.php">
+  Require all denied
+</Files>
+<FilesMatch "\.(csv|md|zip)$">
+  Require all denied
+</FilesMatch>
+Options -Indexes
+DirectoryIndex index.html

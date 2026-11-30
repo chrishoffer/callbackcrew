@@ -1,0 +1,24 @@
+# Placeholders
+
+Every value Chris hasn't given yet. Placeholders look like `[NAME]` in code and docs. Secrets marked **.env** go only in `.env` (never in a committed file). Each row lists the phase where it is first used.
+
+| Placeholder | What it is | Where it lives | First used | Status |
+|---|---|---|---|---|
+| `[DOMAIN]` | Callback Crew's own domain | `src/config/site.json` | Phase 1 | open |
+| `[BUSINESS_PHONE]` | Chris's business phone shown on the site | `src/config/site.json`, `config.php` | Phase 1 | open |
+| `[BUSINESS_EMAIL]` | Public contact email shown on the site | `src/config/site.json`, `config.php` | Phase 1 | open |
+| `[LEAD_INBOX]` | Inbox that receives every lead email | **.env** | Phase 1 | open |
+| `[FROM_EMAIL]` | Sending address on the same domain as the site | **.env** | Phase 1 | open |
+| `[HIGHLEVEL_CALENDAR_EMBED]` | HighLevel calendar embed snippet (15-minute call; per client for their booking) | `src/config/site.json`, `clients/*.json` | Phase 1 | open |
+| `[HIGHLEVEL_WEBHOOK_URL]` | Optional inbound webhook for leads (off by default) | **.env** | Phase 3 | open |
+| `[STRIPE_PAYMENT_LINK_STANDARD]` | Stripe Payment Link, standard plan | `src/config/site.json` | Phase 6 | open |
+| `[STRIPE_PAYMENT_LINK_HANDYMAN]` | Stripe Payment Link, lower handyman tier | `src/config/site.json` | Phase 6 | open |
+
+## Values marked [to confirm]
+Text or numbers that need Chris's decision or a source before going live. Listed here as they're added.
+
+| Item | Where | Why |
+|---|---|---|
+| Average handyman job value (grader slider default) | grader | No sourced figure (PLAN.md question 2) |
+| Lower tier price and contents | `src/config/site.json` | PLAN.md question 5 |
+| Cancel notice, early-cancel terms, website ownership, texting number on cancel | FAQ, agreement | PLAN.md question 6 |

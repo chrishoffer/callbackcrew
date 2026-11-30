@@ -1,0 +1,2171 @@
+<title>Taylor Creek Plumbing</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Taylor Creek Plumbing (fictional demo): drain cleaning, water heaters, leak repair and sewer lines across Cincinnati's West Side and Northern Kentucky. Book online or call.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..500&family=Martian+Mono:wght@400;500;600&display=swap">
+<style>
+/* ---------- Color tokens: light (default) ----------
+   Limestone greys, creek-water teal, copper pipe, West Side brick, deep ink. */
+:root {
+  --bg: #E8EBE8;            /* limestone */
+  --bg-2: #DCE1DD;          /* darker limestone course */
+  --surface: #F6F7F5;
+  --surface-raised: #FFFFFF;
+  --ink: #16211F;           /* deep ink */
+  --ink-2: #384542;
+  --muted: #56625F;
+  --line: #C6CFCB;
+  --line-strong: #8F9C97;
+  --creek: #1E5E58;         /* creek water */
+  --creek-hover: #174B46;
+  --creek-ink: #FFFFFF;
+  --creek-text: #1B5B55;
+  --creek-tint: #D2E3DF;
+  --copper: #A4501C;        /* copper pipe */
+  --copper-hover: #8A4316;
+  --copper-ink: #FFFFFF;
+  --copper-text: #93461A;
+  --copper-soft: #F0DCCB;
+  --brick: #8C3A2C;         /* West Side brick */
+  --brick-tint: #F2DDD7;
+  --deep: #13201E;
+  --deep-2: #1B2B28;
+  --deep-ink: #EEF2F0;
+  --deep-muted: #A9B7B2;
+  --deep-line: #2E413C;
+  --deep-accent: #E0915A;
+  --door: #FBFBF9;
+  --door-ink: #1B4F4A;
+  --contour: #D3D9D5;
+  --map-land: #F3F5F3;
+  --map-ky: #E6EAE7;
+  --map-in: #ECEEEA;
+  --map-hill: #E1E6E2;
+  --river: #9CC3BC;
+  --river-label: #3E7A72;
+  --road: #7D8985;
+  --dot: #FFFFFF;
+  --ok: #1F6B4A;
+  --ok-bg: #D7EDE1;
+  --ok-dot: #2EA36B;
+  --danger: #A12F22;
+  --danger-bg: #F6E0DC;
+  --focus: #1A5FD0;
+  --focus-on-dark: #FFC85C;
+  --phone-frame: #17201E;
+  --phone-screen: #F3F5F4;
+  --phone-bar: #FFFFFF;
+  --bubble-in: #E0E5E2;
+  --bubble-in-ink: #16211F;
+  --bubble-out: #1E5E58;
+  --bubble-out-ink: #FFFFFF;
+  --star: #A4501C;
+  --shadow: rgba(19, 32, 30, 0.08);
+  --shadow-strong: rgba(19, 32, 30, 0.22);
+  color-scheme: light;
+
+  --font-head: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Literata", Georgia, "Times New Roman", serif;
+  --font-mono: "Martian Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+/* ---------- Color tokens: dark (system) ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101716;
+    --bg-2: #141D1B;
+    --surface: #18221F;
+    --surface-raised: #1D2926;
+    --ink: #E4EAE7;
+    --ink-2: #BCC8C4;
+    --muted: #93A19C;
+    --line: #2B3935;
+    --line-strong: #4A5B56;
+    --creek: #2A7168;
+    --creek-hover: #33857A;
+    --creek-ink: #FFFFFF;
+    --creek-text: #7CC7BA;
+    --creek-tint: #17312D;
+    --copper: #D9833F;
+    --copper-hover: #E5975A;
+    --copper-ink: #13201E;
+    --copper-text: #E39A62;
+    --copper-soft: #3A2718;
+    --brick: #E58C7A;
+    --brick-tint: #3A1E19;
+    --deep: #0A100F;
+    --deep-2: #121B19;
+    --deep-ink: #EEF2F0;
+    --deep-muted: #A3B1AC;
+    --deep-line: #24332F;
+    --deep-accent: #E39A62;
+    --door: #1A2624;
+    --door-ink: #8FD3C6;
+    --contour: #1B2523;
+    --map-land: #16201E;
+    --map-ky: #121A18;
+    --map-in: #141C1A;
+    --map-hill: #1B2725;
+    --river: #2E5A55;
+    --river-label: #7CC7BA;
+    --road: #74837E;
+    --dot: #1D2926;
+    --ok: #74D9A6;
+    --ok-bg: #12301F;
+    --ok-dot: #3CCB86;
+    --danger: #FF9C8E;
+    --danger-bg: #3A1714;
+    --focus: #FFC85C;
+    --focus-on-dark: #FFC85C;
+    --phone-frame: #000000;
+    --phone-screen: #0F1715;
+    --phone-bar: #16201E;
+    --bubble-in: #24322E;
+    --bubble-in-ink: #E4EAE7;
+    --bubble-out: #2A7168;
+    --bubble-out-ink: #FFFFFF;
+    --star: #E39A62;
+    --shadow: rgba(0, 0, 0, 0.35);
+    --shadow-strong: rgba(0, 0, 0, 0.55);
+    color-scheme: dark;
+  }
+}
+
+/* ---------- Color tokens: dark (forced) ---------- */
+:root[data-theme="dark"] {
+  --bg: #101716;
+  --bg-2: #141D1B;
+  --surface: #18221F;
+  --surface-raised: #1D2926;
+  --ink: #E4EAE7;
+  --ink-2: #BCC8C4;
+  --muted: #93A19C;
+  --line: #2B3935;
+  --line-strong: #4A5B56;
+  --creek: #2A7168;
+  --creek-hover: #33857A;
+  --creek-ink: #FFFFFF;
+  --creek-text: #7CC7BA;
+  --creek-tint: #17312D;
+  --copper: #D9833F;
+  --copper-hover: #E5975A;
+  --copper-ink: #13201E;
+  --copper-text: #E39A62;
+  --copper-soft: #3A2718;
+  --brick: #E58C7A;
+  --brick-tint: #3A1E19;
+  --deep: #0A100F;
+  --deep-2: #121B19;
+  --deep-ink: #EEF2F0;
+  --deep-muted: #A3B1AC;
+  --deep-line: #24332F;
+  --deep-accent: #E39A62;
+  --door: #1A2624;
+  --door-ink: #8FD3C6;
+  --contour: #1B2523;
+  --map-land: #16201E;
+  --map-ky: #121A18;
+  --map-in: #141C1A;
+  --map-hill: #1B2725;
+  --river: #2E5A55;
+  --river-label: #7CC7BA;
+  --road: #74837E;
+  --dot: #1D2926;
+  --ok: #74D9A6;
+  --ok-bg: #12301F;
+  --ok-dot: #3CCB86;
+  --danger: #FF9C8E;
+  --danger-bg: #3A1714;
+  --focus: #FFC85C;
+  --focus-on-dark: #FFC85C;
+  --phone-frame: #000000;
+  --phone-screen: #0F1715;
+  --phone-bar: #16201E;
+  --bubble-in: #24322E;
+  --bubble-in-ink: #E4EAE7;
+  --bubble-out: #2A7168;
+  --bubble-out-ink: #FFFFFF;
+  --star: #E39A62;
+  --shadow: rgba(0, 0, 0, 0.35);
+  --shadow-strong: rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--deep);
+  z-index: 60;
+}
+h1, h2, h3 {
+  font-family: var(--font-head);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.06;
+  margin: 0;
+  text-wrap: balance;
+}
+h2 { font-size: clamp(30px, 5vw, 46px); letter-spacing: -0.025em; }
+h3 { font-size: 21px; }
+p { margin: 0; }
+a { color: var(--creek-text); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+svg { max-width: 100%; }
+button { font: inherit; }
+:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+.on-dark :focus-visible { outline-color: var(--focus-on-dark); }
+.mono { font-family: var(--font-mono); font-feature-settings: "tnum" 1; letter-spacing: -0.01em; }
+
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip {
+  position: absolute; left: 16px; top: -100px; z-index: 100;
+  background: var(--copper); color: var(--copper-ink); padding: 10px 14px; border-radius: 8px;
+  font-family: var(--font-head); font-weight: 700; text-decoration: none;
+}
+.skip:focus { top: calc(env(safe-area-inset-top, 0px) + 8px); }
+
+.wrap {
+  width: 100%;
+  max-width: 1160px;
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+section { scroll-margin-top: 84px; }
+@media (max-width: 760px) { section { scroll-margin-top: 124px; } }
+.section { padding-block: 72px; }
+@media (max-width: 600px) { .section { padding-block: 52px; } }
+
+.eyebrow {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-mono); font-size: 12.5px; font-weight: 500; letter-spacing: -0.01em;
+  color: var(--copper-text);
+  margin-bottom: 14px;
+}
+.eyebrow::before { content: ""; width: 28px; height: 2px; background: currentColor; flex: none; }
+.lede { color: var(--ink-2); font-size: 18px; max-width: 60ch; margin-top: 14px; }
+.section-head { margin-bottom: 36px; }
+
+/* ---------- Icon set: 24px grid, 1.75 stroke ---------- */
+.ico {
+  width: 24px; height: 24px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.75;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.ico-sm { width: 18px; height: 18px; }
+.ico-lg { width: 30px; height: 30px; stroke-width: 1.6; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 10px 18px; border-radius: 8px;
+  font-family: var(--font-head); font-weight: 600; font-size: 17px; letter-spacing: -0.005em;
+  text-decoration: none; line-height: 1.1; text-align: center;
+  border: 1.5px solid transparent; cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.btn:hover { text-decoration: none; }
+.btn-copper { background: var(--copper); color: var(--copper-ink); border-color: var(--copper); }
+.btn-copper:hover { background: var(--copper-hover); border-color: var(--copper-hover); }
+.btn-creek { background: var(--creek); color: var(--creek-ink); border-color: var(--creek); }
+.btn-creek:hover { background: var(--creek-hover); border-color: var(--creek-hover); }
+.btn-line { background: transparent; color: var(--ink); border-color: var(--line-strong); }
+.btn-line:hover { border-color: var(--ink); }
+.btn-line-dark { background: transparent; color: var(--deep-ink); border-color: var(--deep-line); }
+.btn-line-dark:hover { border-color: var(--deep-ink); }
+.btn .num { font-family: var(--font-mono); font-weight: 500; font-size: 14.5px; letter-spacing: -0.02em; }
+@media (prefers-reduced-motion: no-preference) {
+  .btn { transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .12s ease; }
+  .btn:active { transform: translateY(1px); }
+}
+
+/* ---------- Sticky top bar ---------- */
+.topbar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 50;
+  background: var(--deep);
+  color: var(--deep-ink);
+  border-bottom: 3px solid var(--copper);
+}
+.topbar-in {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: "logo badge actions";
+  align-items: center;
+  gap: 10px 18px;
+  padding-block: 10px;
+}
+.logo { grid-area: logo; display: inline-flex; align-items: center; gap: 10px; color: var(--deep-ink); text-decoration: none; }
+.logo-mark { width: 36px; height: 36px; flex: none; }
+.logo-text { display: flex; flex-direction: column; line-height: 1.05; }
+.logo-text b { font-family: var(--font-head); font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.logo-text small { font-family: var(--font-body); font-style: italic; font-size: 14px; color: var(--deep-accent); }
+.mark-bg { fill: var(--creek); }
+.mark-wave { fill: none; stroke: var(--deep-ink); stroke-width: 2.2; stroke-linecap: round; }
+.mark-pipe { fill: none; stroke: var(--deep-accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+.badge {
+  grid-area: badge; justify-self: start;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-head); font-size: 14px; font-weight: 500; line-height: 1.2;
+  padding: 6px 11px; border-radius: 999px;
+  border: 1px solid var(--deep-line); color: var(--deep-ink);
+}
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok-dot); flex: none; position: relative; }
+@media (prefers-reduced-motion: no-preference) {
+  .dot::after {
+    content: ""; position: absolute; inset: -4px; border-radius: 50%;
+    border: 2px solid var(--ok-dot); opacity: 0;
+    animation: ping 2.4s ease-out infinite;
+  }
+  @keyframes ping { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.7); opacity: 0; } }
+}
+.top-actions { grid-area: actions; display: flex; gap: 10px; }
+.top-actions .btn { min-height: 44px; font-size: 16px; padding: 8px 14px; }
+.top-actions .btn .ico { width: 18px; height: 18px; }
+
+@media (max-width: 760px) {
+  .topbar-in {
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "logo badge" "actions actions";
+    padding-block: 8px;
+  }
+  .badge { justify-self: end; font-size: 13px; padding: 5px 9px; }
+  .top-actions { display: grid; grid-template-columns: 1.3fr 1fr; }
+  .top-actions .btn { width: 100%; padding: 8px 10px; }
+  .badge-long { display: none; }
+}
+@media (max-width: 360px) {
+  .logo-text b { font-size: 18px; }
+  .top-actions .btn .num { font-size: 13px; }
+}
+
+/* ---------- Hero ---------- */
+.hero { position: relative; overflow: hidden; background: var(--bg); border-bottom: 1px solid var(--line); }
+.contours { position: absolute; right: -120px; top: -40px; width: 920px; height: auto; pointer-events: none; }
+.contours path { fill: none; stroke: var(--contour); stroke-width: 1.4; }
+.hero-in {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+  gap: 48px;
+  align-items: center;
+  padding-block: 60px 64px;
+}
+.hero h1 {
+  font-size: clamp(42px, 7.2vw, 76px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+}
+.hero h1 .hl {
+  display: block; color: var(--creek-text);
+  text-decoration: underline; text-decoration-color: var(--copper);
+  text-decoration-thickness: 0.07em; text-underline-offset: 0.14em;
+}
+.hero .sub { color: var(--ink-2); font-size: 19px; margin-top: 22px; max-width: 46ch; }
+.hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.hero-ctas .btn { min-height: 54px; font-size: 18px; padding-inline: 22px; }
+.phone-line { margin-top: 14px; color: var(--muted); font-size: 15.5px; }
+.phone-line strong { color: var(--ink); font-family: var(--font-mono); font-weight: 600; font-size: 15px; white-space: nowrap; }
+.trust {
+  list-style: none; padding: 0; margin: 28px 0 0;
+  display: flex; flex-wrap: wrap; gap: 10px 22px;
+  font-family: var(--font-head); font-weight: 500; font-size: 16px;
+}
+.trust li { display: inline-flex; align-items: center; gap: 8px; }
+.trust .ico { width: 18px; height: 18px; color: var(--creek-text); stroke-width: 2.2; }
+
+/* Van-door lettering panel */
+.door {
+  position: relative;
+  background: var(--door);
+  border-radius: 16px;
+  padding: 30px 28px 26px;
+  box-shadow:
+    inset 0 0 0 7px var(--door),
+    inset 0 0 0 8.5px var(--copper),
+    0 1px 0 var(--line),
+    0 22px 44px var(--shadow);
+}
+.door-kicker { font-family: var(--font-mono); font-size: 12px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+.door-name {
+  font-family: var(--font-head); font-weight: 700; color: var(--door-ink);
+  font-size: clamp(36px, 8.4vw, 54px); letter-spacing: -0.04em; line-height: 0.95; margin-top: 14px;
+}
+.door-trade { font-family: var(--font-body); font-style: italic; font-weight: 500; font-size: clamp(22px, 4vw, 28px); color: var(--copper-text); margin-top: 2px; }
+.door-rule { height: 0; border: 0; border-top: 1.5px solid var(--door-ink); margin: 18px 0 14px; width: 64px; }
+.door-call { font-family: var(--font-head); font-size: 15px; color: var(--ink-2); }
+.door-phone { font-family: var(--font-mono); font-weight: 600; font-size: clamp(22px, 5.4vw, 30px); letter-spacing: -0.04em; color: var(--ink); margin-top: 2px; }
+.door-foot { margin-top: 14px; font-size: 14px; color: var(--muted); }
+.door-foot .mono { font-size: 12px; }
+
+.board {
+  list-style: none; margin: 18px 0 0; padding: 0;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+}
+.board li {
+  display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 2px 12px; align-items: center;
+  padding: 12px 16px; border-top: 1px dashed var(--line);
+}
+.board li:first-child { border-top: 0; }
+.board .ico { color: var(--creek-text); grid-row: span 2; }
+.board .k { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+.board .v { font-family: var(--font-head); font-weight: 600; font-size: 16px; line-height: 1.3; }
+.board .v a { font-weight: 600; }
+.board .live { display: inline-flex; align-items: center; gap: 8px; }
+
+@media (max-width: 880px) {
+  .hero-in { grid-template-columns: 1fr; padding-block: 40px 44px; gap: 32px; }
+  .hero-side { max-width: 480px; }
+  .hero-ctas .btn { flex: 1 1 190px; }
+  .contours { width: 700px; right: -260px; top: -10px; }
+}
+
+/* ---------- What's wrong picker ---------- */
+.picker { background: var(--surface); border-bottom: 1px solid var(--line); }
+.picker .section { padding-block: 56px; }
+.pick-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 32px; margin-bottom: 24px; }
+.pick-head h2 { font-size: clamp(28px, 4.4vw, 40px); }
+.pick-head p { color: var(--muted); max-width: 44ch; font-size: 16px; }
+.pick-grid {
+  display: grid; gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+}
+.pick {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 16px;
+  min-height: 104px; padding: 16px; text-align: left;
+  background: var(--surface-raised); color: var(--ink);
+  border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer;
+  font-family: var(--font-head); font-weight: 600; font-size: 17px; line-height: 1.2;
+}
+.pick .ico { width: 30px; height: 30px; stroke-width: 1.6; color: var(--creek-text); }
+.pick:hover { border-color: var(--line-strong); }
+.pick[aria-pressed="true"] { background: var(--creek); border-color: var(--creek); color: var(--creek-ink); }
+.pick[aria-pressed="true"] .ico { color: var(--creek-ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .pick { transition: background-color .15s ease, border-color .15s ease, transform .15s ease; }
+  .pick:hover { transform: translateY(-2px); }
+}
+.pick-result {
+  margin-top: 16px; padding: 18px 20px;
+  border-radius: 12px; border: 1px solid var(--line); border-left: 4px solid var(--copper);
+  background: var(--surface-raised);
+  display: grid; gap: 10px;
+}
+.pick-result .k { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.pick-result h3 { font-size: 22px; }
+.pick-result p { color: var(--ink-2); max-width: 66ch; }
+.pick-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.pick-actions .btn { min-height: 44px; font-size: 16px; }
+.pick-idle { color: var(--muted); display: flex; gap: 10px; align-items: center; }
+.pick-idle .ico { color: var(--copper-text); }
+
+/* ---------- Services ---------- */
+.services { background: var(--bg); }
+.svc-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+  gap: 0 28px;
+}
+.svc {
+  position: relative;
+  display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 4px 18px;
+  padding: 22px 16px; border-top: 1px solid var(--line); border-radius: 0;
+  scroll-margin-top: 140px;
+}
+.svc-tile {
+  grid-row: span 3;
+  width: 56px; height: 56px; border-radius: 12px;
+  display: grid; place-items: center;
+  border: 1.5px solid var(--line); background: var(--surface-raised); color: var(--creek-text);
+}
+.svc-tile .ico { width: 30px; height: 30px; stroke-width: 1.6; }
+.svc h3 { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.svc h3 .n { font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.svc p { color: var(--ink-2); font-size: 16px; }
+.svc a.go {
+  justify-self: start; margin-top: 6px;
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-head); font-weight: 600; font-size: 16px; text-decoration: none;
+}
+.svc a.go:hover { text-decoration: underline; }
+.svc a.go .ico { width: 18px; height: 18px; }
+@media (prefers-reduced-motion: no-preference) {
+  .svc a.go .ico { transition: transform .15s ease; }
+  .svc a.go:hover .ico { transform: translateX(3px); }
+  .svc { transition: background-color .25s ease, box-shadow .25s ease; }
+}
+.match-tag {
+  position: absolute; top: 18px; right: 16px;
+  font-family: var(--font-mono); font-size: 11px; color: var(--creek-ink);
+  background: var(--creek); border-radius: 999px; padding: 3px 9px;
+}
+.svc.is-match { background: var(--creek-tint); border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--creek); }
+.svc.is-match .svc-tile { background: var(--creek); border-color: var(--creek); color: var(--creek-ink); }
+.svc.is-match h3 { padding-right: 140px; }
+@media (max-width: 480px) { .svc.is-match h3 { padding-right: 0; padding-top: 22px; } }
+.svc-emergency {
+  grid-column: 1 / -1; margin-top: 18px;
+  background: var(--deep); color: var(--deep-ink);
+  border-top: 0; border-radius: 14px; padding: 24px 22px;
+  box-shadow: inset 0 0 0 1px var(--deep-line);
+}
+.svc-emergency .svc-tile { background: var(--copper); border-color: var(--copper); color: var(--copper-ink); }
+.svc-emergency h3 .n { color: var(--deep-muted); }
+.svc-emergency p { color: var(--deep-muted); }
+.svc-emergency a.go { color: var(--deep-accent); }
+.svc-emergency a.go .num { font-family: var(--font-mono); font-size: 14.5px; }
+
+/* ---------- Booking ---------- */
+.booking { background: var(--bg-2); }
+.book-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 920px) { .book-layout { grid-template-columns: 1fr; } }
+.card {
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px;
+}
+.book-card { padding: 28px; border-radius: 16px; box-shadow: 0 14px 34px var(--shadow); }
+@media (max-width: 480px) { .book-card { padding: 20px 16px; } }
+fieldset { border: 0; padding: 0; margin: 0 0 26px; min-width: 0; }
+legend, .field-label {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+  font-family: var(--font-head); font-weight: 600; font-size: 20px; letter-spacing: -0.01em; color: var(--ink);
+  padding: 0; margin-bottom: 12px;
+}
+.step {
+  display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--creek); color: var(--creek-ink);
+  font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; flex: none;
+}
+.field { margin-bottom: 18px; }
+.field label { display: block; font-family: var(--font-head); font-weight: 600; font-size: 16px; margin-bottom: 6px; }
+.field .hint { font-family: var(--font-body); font-weight: 400; color: var(--muted); font-size: 14px; }
+.prefill-tag {
+  display: inline-flex; align-items: center; gap: 6px; margin-left: auto;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--creek-text);
+  background: var(--creek-tint); border-radius: 999px; padding: 3px 9px;
+}
+.prefill-tag .ico { width: 14px; height: 14px; stroke-width: 2.2; }
+input[type="text"], input[type="tel"], select, textarea {
+  width: 100%;
+  font-family: var(--font-body); font-size: 17px; color: var(--ink);
+  background: var(--surface);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 12px 14px;
+  min-height: 50px;
+}
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+textarea { min-height: 100px; resize: vertical; }
+select {
+  appearance: none; -webkit-appearance: none;
+  font-family: var(--font-head); font-weight: 500;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+  background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%;
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 42px;
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible { border-color: var(--focus); outline: 3px solid var(--focus); outline-offset: 1px; }
+[aria-invalid="true"] { border-color: var(--danger) !important; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+@media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: no-preference) {
+  .flash { animation: flash 1.2s ease; }
+  @keyframes flash { 0%, 40% { box-shadow: 0 0 0 4px var(--creek-tint); border-color: var(--creek); } 100% { box-shadow: 0 0 0 0 transparent; } }
+}
+
+.chips { display: grid; gap: 8px; position: relative; }
+.chips-days { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
+.chips-times { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
+.chip-input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.chip {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 62px; padding: 8px 6px; border-radius: 10px;
+  background: var(--surface); border: 1.5px solid var(--line); color: var(--ink);
+  cursor: pointer; text-align: center; line-height: 1.15; user-select: none;
+}
+.chip:hover { border-color: var(--line-strong); }
+.chip-top { font-family: var(--font-head); font-weight: 600; font-size: 18px; }
+.chip-sub { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.chips-times .chip-top { font-family: var(--font-mono); font-weight: 600; font-size: 16px; letter-spacing: -0.03em; }
+.chips-times .chip-sub { font-family: var(--font-head); font-size: 13px; }
+.chip-input:checked + .chip { background: var(--creek); border-color: var(--creek); color: var(--creek-ink); }
+.chip-input:checked + .chip .chip-sub { color: var(--creek-ink); }
+.chip-input:focus-visible + .chip { outline: 3px solid var(--focus); outline-offset: 2px; }
+.chip-input:disabled + .chip { opacity: 0.5; cursor: not-allowed; text-decoration: line-through; }
+.chip-input:disabled + .chip:hover { border-color: var(--line); }
+.group-invalid .chip { border-color: var(--danger); }
+
+.err {
+  display: flex; gap: 6px; align-items: center;
+  color: var(--danger); font-family: var(--font-head); font-weight: 600; font-size: 15px; margin-top: 6px;
+}
+.form-error {
+  background: var(--danger-bg); color: var(--danger); border-radius: 8px;
+  padding: 12px 14px; font-family: var(--font-head); font-weight: 600; margin-bottom: 18px;
+}
+.submit-row { display: flex; flex-direction: column; gap: 10px; }
+.submit-row .btn { width: 100%; min-height: 58px; font-size: 20px; }
+.fine { color: var(--muted); font-size: 14.5px; }
+
+.confirm { text-align: left; }
+.confirm-badge {
+  width: 60px; height: 60px; border-radius: 50%;
+  background: var(--ok-bg); color: var(--ok);
+  display: grid; place-items: center; margin-bottom: 16px;
+}
+.confirm-badge .ico { width: 30px; height: 30px; stroke-width: 2.2; }
+.confirm h3 { font-size: clamp(26px, 5vw, 36px); letter-spacing: -0.025em; }
+.confirm .when { color: var(--creek-text); }
+.confirm-list { list-style: none; padding: 0; margin: 20px 0; display: grid; gap: 8px; }
+.confirm-list li { display: grid; grid-template-columns: 96px 1fr; gap: 10px; border-bottom: 1px dashed var(--line); padding-bottom: 8px; }
+.confirm-list span:first-child { font-family: var(--font-mono); color: var(--muted); font-size: 12px; padding-top: 4px; }
+.confirm-list span:last-child { font-family: var(--font-head); font-weight: 600; overflow-wrap: anywhere; }
+.demo-note {
+  display: flex; gap: 10px; align-items: flex-start;
+  background: var(--copper-soft); border-radius: 10px;
+  padding: 12px 14px; margin-bottom: 18px; font-size: 15.5px;
+}
+.demo-note .ico { width: 20px; height: 20px; margin-top: 2px; color: var(--copper-text); }
+
+/* Side column */
+.side { display: grid; gap: 16px; }
+.side h3 { font-size: 20px; margin-bottom: 14px; }
+.ticket { position: relative; padding-top: 18px; }
+.ticket::before {
+  content: ""; position: absolute; left: 18px; right: 18px; top: 0; height: 6px;
+  background: radial-gradient(circle at 5px 0, var(--bg-2) 4px, transparent 4.5px) 0 0 / 14px 6px repeat-x;
+}
+.ticket-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.ticket-head h3 { margin: 0; }
+.ticket-head .mono { font-size: 11.5px; color: var(--muted); }
+.ticket dl { margin: 0; display: grid; gap: 0; }
+.ticket dl div { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-top: 1px dashed var(--line); }
+.ticket dt { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); padding-top: 3px; }
+.ticket dd { margin: 0; font-family: var(--font-head); font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
+.ticket dd.empty { color: var(--muted); font-weight: 400; font-family: var(--font-body); font-style: italic; font-size: 15px; }
+.meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 14px; }
+.meter span { height: 6px; border-radius: 3px; background: var(--line); }
+.meter span.on { background: var(--creek); }
+@media (prefers-reduced-motion: no-preference) { .meter span { transition: background-color .25s ease; } }
+.meter-text { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+.next-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+.next-steps li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; color: var(--ink-2); font-size: 16px; }
+.next-steps .tile {
+  width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--creek-tint); color: var(--creek-text);
+}
+.next-steps .tile .ico { width: 22px; height: 22px; }
+.next-steps strong { color: var(--ink); display: block; font-family: var(--font-head); font-weight: 600; font-size: 17px; }
+.side-call { background: var(--deep); color: var(--deep-ink); border-color: var(--deep); }
+.side-call p { color: var(--deep-muted); margin-bottom: 14px; font-size: 16px; }
+.side-call .big { font-family: var(--font-mono); font-weight: 600; font-size: clamp(24px, 6vw, 30px); color: var(--deep-accent); margin-bottom: 6px; letter-spacing: -0.04em; }
+.side-call .btn { width: 100%; }
+
+/* ---------- Text-back module ---------- */
+.textback { background: var(--bg); }
+.tb-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+  gap: 48px; align-items: center;
+}
+@media (max-width: 880px) { .tb-layout { grid-template-columns: 1fr; gap: 36px; } }
+.tb-points { list-style: none; padding: 0; margin: 26px 0 0; display: grid; gap: 18px; }
+.tb-points li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; }
+.tb-points .tile {
+  width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center;
+  border: 1.5px solid var(--copper); color: var(--copper-text);
+}
+.tb-points strong { display: block; font-family: var(--font-head); font-weight: 600; font-size: 18px; }
+.tb-points span { color: var(--ink-2); }
+
+.stages {
+  list-style: none; padding: 0; margin: 30px 0 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+  counter-reset: st;
+}
+.stages li {
+  position: relative; display: flex; flex-direction: column; gap: 8px;
+  font-family: var(--font-head); font-size: 14px; font-weight: 500; line-height: 1.2; color: var(--muted);
+  padding-top: 14px; border-top: 3px solid var(--line);
+}
+.stages .ico { width: 22px; height: 22px; }
+.stages li.is-done { color: var(--ink); border-top-color: var(--creek); }
+.stages li.is-done .ico { color: var(--creek-text); }
+.stages li.is-now { border-top-color: var(--copper); }
+.stages li.is-now .ico { color: var(--copper-text); }
+@media (prefers-reduced-motion: no-preference) { .stages li { transition: border-color .3s ease, color .3s ease; } }
+.tb-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 22px; }
+.tb-controls .btn { min-height: 44px; font-size: 16px; }
+.tb-controls .btn .ico { width: 18px; height: 18px; }
+.tb-controls .fine { font-size: 14px; }
+
+.phone {
+  width: 100%; max-width: 340px; margin-inline: auto;
+  background: var(--phone-frame);
+  border-radius: 44px; padding: 11px;
+  box-shadow: 0 26px 52px var(--shadow-strong);
+}
+.phone-screen {
+  background: var(--phone-screen); border-radius: 34px; overflow: hidden;
+  display: flex; flex-direction: column; min-height: 580px;
+}
+.phone-status {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 22px 4px; font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--ink);
+  background: var(--phone-bar);
+}
+.notch { width: 88px; height: 22px; border-radius: 12px; background: var(--phone-frame); }
+.phone-head {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 8px 12px 12px; background: var(--phone-bar); border-bottom: 1px solid var(--line);
+}
+.avatar { width: 40px; height: 40px; }
+.phone-head b { font-family: var(--font-head); font-size: 14px; font-weight: 600; }
+.phone-head small { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+.thread {
+  list-style: none; margin: 0; padding: 14px 12px 18px;
+  display: flex; flex-direction: column; gap: 8px;
+  font-family: var(--font-head); font-size: 15px; line-height: 1.35;
+}
+.sys { align-self: center; text-align: center; font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); padding: 4px 0; }
+.sys.missed { display: inline-flex; gap: 6px; align-items: center; color: var(--danger); font-weight: 600; }
+.sys.missed .ico { width: 14px; height: 14px; stroke-width: 2.2; }
+.msg { max-width: 84%; padding: 9px 13px; border-radius: 18px; }
+.msg.in { align-self: flex-start; background: var(--bubble-in); color: var(--bubble-in-ink); border-bottom-left-radius: 6px; }
+.msg.out { align-self: flex-end; background: var(--bubble-out); color: var(--bubble-out-ink); border-bottom-right-radius: 6px; }
+.msg .link { text-decoration: underline; font-weight: 600; overflow-wrap: anywhere; }
+.msg-booked { display: flex; gap: 8px; align-items: flex-start; }
+.msg-booked .ico { width: 16px; height: 16px; margin-top: 2px; stroke-width: 2.4; }
+.typing { align-self: flex-end; display: inline-flex; gap: 4px; padding: 12px 14px; border-radius: 18px; border-bottom-right-radius: 6px; background: var(--bubble-out); }
+.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--bubble-out-ink); display: block; opacity: .8; }
+@media (prefers-reduced-motion: no-preference) {
+  .typing i { animation: blink 1s ease-in-out infinite; }
+  .typing i:nth-child(2) { animation-delay: .15s; }
+  .typing i:nth-child(3) { animation-delay: .3s; }
+  @keyframes blink { 0%, 100% { transform: translateY(0); opacity: .45; } 40% { transform: translateY(-3px); opacity: 1; } }
+  .thread .just-in { animation: pop .32s ease both; }
+  @keyframes pop { from { transform: translateY(8px) scale(.98); } to { transform: none; } }
+}
+
+/* ---------- Reviews ---------- */
+.reviews { background: var(--surface); border-block: 1px solid var(--line); }
+.sample-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1.5px dashed var(--brick); color: var(--brick);
+  font-family: var(--font-mono); font-weight: 500; font-size: 12px;
+  padding: 6px 12px; border-radius: 6px; margin-top: 16px;
+}
+.sample-tag .ico { width: 16px; height: 16px; }
+.rev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.review {
+  margin: 0; position: relative;
+  display: flex; flex-direction: column; gap: 14px;
+  background: var(--surface-raised); border: 1px solid var(--line); border-top: 3px solid var(--copper);
+  border-radius: 4px 4px 12px 12px; padding: 22px;
+}
+.review .tag {
+  position: absolute; top: 16px; right: 16px;
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 500;
+  color: var(--brick); border: 1px dashed var(--brick); border-radius: 4px; padding: 2px 6px;
+}
+.stars { display: flex; gap: 2px; color: var(--star); }
+.stars .ico { width: 18px; height: 18px; fill: currentColor; stroke-width: 1.2; }
+.review blockquote { margin: 0; font-size: 18px; font-style: italic; line-height: 1.5; color: var(--ink); }
+.review footer { color: var(--muted); font-size: 15px; font-family: var(--font-head); margin-top: auto; }
+.review footer b { color: var(--ink-2); font-weight: 600; }
+.review-ask {
+  margin-top: 20px; display: flex; gap: 12px; align-items: center;
+  color: var(--ink-2); font-size: 16px;
+}
+.review-ask .ico { color: var(--creek-text); }
+
+/* ---------- Why us ---------- */
+.why { background: var(--deep); color: var(--deep-ink); }
+.why .eyebrow { color: var(--deep-accent); }
+.why .lede { color: var(--deep-muted); }
+.why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 0; border-top: 1px solid var(--deep-line); }
+.why-card {
+  padding: 26px 22px 26px 0; display: flex; flex-direction: column; gap: 12px;
+  border-bottom: 1px solid var(--deep-line);
+}
+@media (min-width: 560px) {
+  .why-card { padding-left: 22px; border-left: 1px solid var(--deep-line); }
+}
+.why-card .tile {
+  width: 46px; height: 46px; border-radius: 10px; display: grid; place-items: center;
+  border: 1.5px solid var(--deep-accent); color: var(--deep-accent);
+}
+.why-card h3 { color: var(--deep-ink); font-size: 21px; }
+.why-card p { color: var(--deep-muted); font-size: 16px; }
+.lic {
+  align-self: flex-start; margin-top: 4px; font-family: var(--font-mono);
+  font-size: 12px; color: var(--deep-accent); border: 1px dashed var(--deep-line); border-radius: 6px; padding: 4px 9px;
+}
+
+/* ---------- Service area + map ---------- */
+.area { background: var(--bg); }
+.area-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 36px; align-items: start; }
+@media (max-width: 920px) { .area-layout { grid-template-columns: 1fr; } }
+.area-intro { grid-column: 1 / -1; }
+.map-card {
+  background: var(--surface-raised); border: 1px solid var(--line); border-radius: 16px; padding: 10px;
+}
+.map { display: block; width: 100%; height: auto; border-radius: 10px; }
+.m-land { fill: var(--map-land); }
+.m-ky { fill: var(--map-ky); }
+.m-in { fill: var(--map-in); }
+.m-hill { fill: none; stroke: var(--map-hill); stroke-width: 1.4; }
+.m-river { fill: none; stroke: var(--river); stroke-width: 10; stroke-linecap: round; }
+.m-trib { fill: none; stroke: var(--river); stroke-width: 4; stroke-linecap: round; }
+.m-creek { fill: none; stroke: var(--river); stroke-width: 3; stroke-linecap: round; }
+.m-state { fill: none; stroke: var(--line-strong); stroke-width: 1.2; stroke-dasharray: 4 5; }
+.m-road { fill: none; stroke: var(--road); stroke-width: 2.4; stroke-linecap: round; }
+.m-shield rect { fill: var(--surface-raised); stroke: var(--road); stroke-width: 1.4; }
+.m-shield text { font-family: var(--font-mono); font-size: 10px; font-weight: 600; fill: var(--ink-2); }
+.m-water { font-family: var(--font-body); font-style: italic; font-size: 13px; fill: var(--river-label); }
+.m-region { font-family: var(--font-mono); font-size: 11px; fill: var(--muted); }
+.m-note { font-family: var(--font-mono); font-size: 10.5px; fill: var(--muted); }
+.m-down { fill: var(--ink); }
+.m-compass path { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.m-dot { cursor: pointer; }
+.m-dot .hit { fill: transparent; }
+.m-dot .pt { fill: var(--dot); stroke: var(--creek); stroke-width: 2.2; }
+.m-dot[data-group="west"] .pt { fill: var(--creek); stroke: var(--dot); }
+.m-dot.grp-on .pt { stroke: var(--copper); stroke-width: 3; }
+.m-dot.is-on .pt { fill: var(--copper); stroke: var(--dot); stroke-width: 2.5; }
+@media (prefers-reduced-motion: no-preference) {
+  .m-dot .pt { transition: r .2s ease, fill .2s ease, stroke .2s ease; }
+}
+.m-flag text {
+  font-family: var(--font-head); font-weight: 700; font-size: 19px; fill: var(--ink);
+  paint-order: stroke; stroke: var(--map-land); stroke-width: 6px; stroke-linejoin: round;
+}
+.map-readout {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 12px 8px 4px; font-family: var(--font-head); font-size: 16px; color: var(--ink-2); min-height: 48px;
+}
+.map-readout .ico { color: var(--copper-text); }
+.map-readout b { color: var(--ink); font-weight: 700; }
+.map-readout .grp { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.map-readout .extra { font-size: 14.5px; color: var(--muted); flex-basis: 100%; padding-left: 34px; }
+
+.area-groups { display: grid; gap: 22px; }
+.area-groups h3 {
+  font-size: 17px; color: var(--ink); margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.area-groups h3 .sw { width: 12px; height: 12px; border-radius: 50%; border: 2.2px solid var(--creek); background: var(--surface-raised); flex: none; }
+.area-groups h3 .sw.fill { background: var(--creek); }
+.towns { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.town {
+  font-family: var(--font-head); font-weight: 500; font-size: 15px; line-height: 1.2;
+  padding: 7px 12px; min-height: 36px; border-radius: 999px; cursor: pointer;
+  background: var(--surface-raised); border: 1px solid var(--line); color: var(--ink);
+}
+.town:hover, .town.is-hover { border-color: var(--creek); color: var(--creek-text); }
+.town[aria-pressed="true"] { background: var(--copper); border-color: var(--copper); color: var(--copper-ink); }
+.zip-check { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
+.zip-check label { font-family: var(--font-head); font-weight: 600; display: block; margin-bottom: 8px; }
+.zip-row { display: flex; gap: 10px; }
+.zip-row input { flex: 1 1 auto; min-width: 0; font-family: var(--font-mono); font-size: 16px; }
+.zip-row .btn { flex: none; }
+.zip-result { margin-top: 10px; font-family: var(--font-head); font-weight: 600; min-height: 1.5em; }
+.zip-result.ok { color: var(--ok); }
+.zip-result.no { color: var(--ink-2); }
+
+/* ---------- FAQ ---------- */
+.faq { background: var(--bg-2); }
+.faq-layout { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); gap: 32px; align-items: start; }
+@media (max-width: 860px) { .faq-layout { grid-template-columns: 1fr; gap: 8px; } }
+.faq-list { display: grid; border-top: 1.5px solid var(--ink); }
+.faq details { border-bottom: 1px solid var(--line-strong); }
+.faq summary {
+  cursor: pointer; list-style: none; padding: 18px 40px 18px 0; position: relative;
+  font-family: var(--font-head); font-weight: 600; font-size: 19px; line-height: 1.3;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::before, .faq summary::after {
+  content: ""; position: absolute; right: 6px; top: 50%; width: 16px; height: 2px;
+  background: var(--copper-text); border-radius: 1px;
+}
+.faq summary::after { transform: rotate(90deg); }
+.faq details[open] summary::after { transform: rotate(0deg); }
+@media (prefers-reduced-motion: no-preference) { .faq summary::after { transition: transform .2s ease; } }
+.faq details p { padding: 0 40px 20px 0; color: var(--ink-2); }
+
+/* ---------- Footer ---------- */
+.site-footer { background: var(--deep); color: var(--deep-ink); border-top: 3px solid var(--copper); }
+.foot-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 32px;
+  padding-block: 48px 30px;
+}
+.site-footer h3 { font-size: 17px; color: var(--deep-accent); margin-bottom: 12px; }
+.site-footer p, .site-footer li { color: var(--deep-muted); font-size: 16px; }
+.site-footer a { color: var(--deep-ink); }
+.foot-name { font-family: var(--font-head); font-weight: 700; font-size: 26px; letter-spacing: -0.03em; color: var(--deep-ink); line-height: 1.05; }
+.foot-name i { font-family: var(--font-body); font-weight: 500; color: var(--deep-accent); letter-spacing: 0; }
+.hours { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.hours li { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--deep-line); padding-bottom: 6px; }
+.hours li b { color: var(--deep-ink); font-family: var(--font-mono); font-size: 13px; font-weight: 500; padding-top: 2px; }
+.hours .em b { color: var(--deep-accent); }
+.foot-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.foot-phone { font-family: var(--font-mono); font-size: clamp(24px, 6vw, 30px); font-weight: 600; color: var(--deep-accent); letter-spacing: -0.04em; }
+.disclaimer {
+  border-top: 1px solid var(--deep-line);
+  padding-block: 18px max(22px, env(safe-area-inset-bottom, 0px));
+  font-size: 14px; color: var(--deep-muted);
+  display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between;
+}
+.disclaimer strong { color: var(--deep-ink); font-family: var(--font-head); font-weight: 600; }
+</style>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- One icon set: 24px grid, stroke drawn by .ico (1.75px, round caps) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5.2 3.8h3.3l1.6 4.1-2.1 1.4a11.2 11.2 0 0 0 6.7 6.7l1.4-2.1 4.1 1.6v3.3a1.6 1.6 0 0 1-1.7 1.6A16.2 16.2 0 0 1 3.6 5.5a1.6 1.6 0 0 1 1.6-1.7z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.75"/><path d="M12 11v5.5M12 7.75v.1"/></symbol>
+  <symbol id="i-missed" viewBox="0 0 24 24"><path d="M3.5 7.5l6 6 4-4 6.5 6.5"/><path d="M15 16h5v-5"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 4.5h14a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1h-8l-5 4v-4H5a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 12h5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A7.75 7.75 0 0 1 9.5 4.5a7.75 7.75 0 1 0 10 10z"/></symbol>
+  <symbol id="i-drain" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.75"/><path d="M8 9.25h8M7 12h10M8 14.75h8"/></symbol>
+  <symbol id="i-heater" viewBox="0 0 24 24"><rect x="6.5" y="3" width="11" height="16" rx="3"/><path d="M9.5 19v2M14.5 19v2M9.5 6.5h5"/><path d="M12 10c-1.7 2-1.7 3.7 0 4.6 1.7-.9 1.7-2.6 0-4.6z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5c-4 5.2-6 8.3-6 11a6 6 0 0 0 12 0c0-2.7-2-5.8-6-11z"/><path d="M9.25 15a2.75 2.75 0 0 0 2.75 2.75"/></symbol>
+  <symbol id="i-sewer" viewBox="0 0 24 24"><path d="M3 6.5h8.5a7 7 0 0 1 7 7V21"/><path d="M3 11.5h8a2.5 2.5 0 0 1 2.5 2.5v7"/><path d="M3 4.5v9M11.5 21h9"/></symbol>
+  <symbol id="i-sump" viewBox="0 0 24 24"><rect x="5.5" y="12" width="13" height="9" rx="1.75"/><path d="M12 12V3M8.5 6.5L12 3l3.5 3.5M9 16.5h6"/></symbol>
+  <symbol id="i-faucet" viewBox="0 0 24 24"><path d="M4 11h9a5 5 0 0 1 5 5v1"/><path d="M4 8v6M10 11V6.5M7 6.5h6M18 20.25v.25"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.75"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 4h8.5l7.5 7.5-8.5 8.5L4 12.5z"/><circle cx="8.5" cy="8.5" r="1.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/><path d="M8.75 12l2.25 2.25 4.25-4.5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5M10 20v-5h4v5"/></symbol>
+  <symbol id="i-plunger" viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.5 16a5.5 5 0 0 1 11 0z"/><path d="M4.5 16h15M7 20h10"/></symbol>
+  <symbol id="i-cold" viewBox="0 0 24 24"><path d="M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z"/><path d="M12 16.5V14"/><path d="M17.5 5.5h3M17.5 9h2"/></symbol>
+  <symbol id="i-smell" viewBox="0 0 24 24"><path d="M4 20.5h16"/><path d="M8 17c-1.5-1.5 1.5-3 0-4.5s1.5-3 0-4.5M12 17c-1.5-1.5 1.5-3 0-4.5s1.5-3 0-4.5S13.5 5 12 3.5M16 17c-1.5-1.5 1.5-3 0-4.5s1.5-3 0-4.5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.25"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v4.5H9"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9.5h3.75L21 13v3h-7"/><circle cx="7" cy="17.5" r="1.75"/><circle cx="17" cy="17.5" r="1.75"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-7.5-5 16-3.5-6.5z"/><path d="M11.5 14l8.5-9.5"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 4v4M12 16v4M4 12h4M16 12h4M6.5 6.5l2 2M15.5 15.5l2 2M6.5 17.5l2-2M15.5 8.5l2-2"/></symbol>
+</svg>
+
+<header class="topbar on-dark" id="top">
+  <div class="wrap topbar-in">
+    <a class="logo" href="#main" id="logo-link" aria-label="Taylor Creek Plumbing, back to top">
+      <svg class="logo-mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+        <rect class="mark-bg" x="0" y="0" width="36" height="36" rx="8"/>
+        <path class="mark-pipe" d="M8 7.5v6a4 4 0 0 0 4 4h16"/>
+        <path class="mark-wave" d="M7 24c2.2-1.6 4.4-1.6 6.6 0s4.4 1.6 6.6 0 4.4-1.6 6.6 0"/>
+        <path class="mark-wave" d="M7 29c2.2-1.6 4.4-1.6 6.6 0s4.4 1.6 6.6 0 4.4-1.6 6.6 0"/>
+      </svg>
+      <span class="logo-text"><b>Taylor Creek</b><small>Plumbing</small></span>
+    </a>
+    <span class="badge" id="open-badge" role="status">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="open-badge-text">Emergency line open 24/7</span>
+    </span>
+    <div class="top-actions">
+      <a class="btn btn-copper" id="top-call" href="tel:+15135550142" aria-label="Call 513-555-0142">
+        <svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg><span class="num">513-555-0142</span>
+      </a>
+      <a class="btn btn-line-dark" id="top-book" href="#book">Book online</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- HERO -->
+<section class="hero" id="hero" aria-labelledby="hero-title">
+  <svg class="contours" viewBox="0 0 920 620" aria-hidden="true" focusable="false">
+    <path d="M40 560c90-40 150-120 260-130s170 60 270 30 140-150 250-170 100 10 100 10"/>
+    <path d="M70 610c110-50 170-140 280-150s180 50 280 20 150-160 260-185"/>
+    <path d="M10 500c80-30 130-100 240-112s160 52 262 26 130-136 240-158 168 2 168 2"/>
+    <path d="M0 438c70-22 120-80 220-92s150 46 250 22 120-122 230-146 220-4 220-4"/>
+    <path d="M30 372c60-16 100-60 190-70s140 40 236 18 110-110 214-132 250 2 250 2"/>
+    <path d="M90 300c50-10 80-40 160-48s126 34 216 14 100-96 196-118 258 6 258 6"/>
+    <path d="M180 226c40-6 60-22 120-28s110 28 190 12 90-80 176-100 254 10 254 10"/>
+    <path d="M300 150c30-2 46-10 92-12s90 20 158 8 82-64 160-82 210 14 210 14"/>
+  </svg>
+  <div class="wrap hero-in">
+    <div>
+      <p class="eyebrow">Plumbers for the West Side and the river towns</p>
+      <h1 id="hero-title">Leaks, clogs, cold showers. <span class="hl">Fixed today.</span></h1>
+      <p class="sub">Drain cleaning, water heaters, leak repair and sewer lines for homes on the West Side, in Northern Kentucky and across the Tri-State. You get a flat price before we pick up a wrench.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-copper" id="hero-call" href="tel:+15135550142">
+          <svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>Call now
+        </a>
+        <a class="btn btn-line" id="hero-book" href="#book">
+          <svg class="ico" aria-hidden="true"><use href="#i-cal"/></svg>Book a visit
+        </a>
+      </div>
+      <p class="phone-line">Call or text <strong>(513) 555-0142</strong>. A real plumber answers the emergency line 24/7.</p>
+      <ul class="trust">
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Licensed and insured</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Flat, upfront prices</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Same-day service</li>
+      </ul>
+    </div>
+
+    <div class="hero-side">
+      <div class="door" role="group" aria-label="Taylor Creek Plumbing contact card">
+        <p class="door-kicker">Family-owned · West Side · Northern Kentucky</p>
+        <p class="door-name">Taylor Creek</p>
+        <p class="door-trade">Plumbing</p>
+        <hr class="door-rule">
+        <p class="door-call">Call or text</p>
+        <p class="door-phone">513-555-0142</p>
+        <p class="door-foot">Licensed and insured · <span class="mono">License # [placeholder]</span></p>
+      </div>
+      <ul class="board" aria-label="Right now">
+        <li>
+          <svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>
+          <span class="k">Shop phones</span>
+          <span class="v live" id="board-shop">Mon to Fri 7am to 6pm, Sat 8am to 2pm</span>
+        </li>
+        <li>
+          <svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>
+          <span class="k">Emergency line</span>
+          <span class="v live"><span class="dot" aria-hidden="true"></span>Answered 24/7 by an on-call plumber</span>
+        </li>
+        <li>
+          <svg class="ico" aria-hidden="true"><use href="#i-cal"/></svg>
+          <span class="k">First window you can book online</span>
+          <span class="v"><a href="#book" id="board-next">See open windows</a></span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT'S WRONG PICKER -->
+<section class="picker" id="whats-wrong" aria-labelledby="pick-title">
+  <div class="wrap section">
+    <div class="pick-head">
+      <div>
+        <p class="eyebrow">Start here</p>
+        <h2 id="pick-title">What's going on at your place?</h2>
+      </div>
+      <p>Pick the closest match. We'll point you to the right service and fill it in on the booking form.</p>
+    </div>
+    <div class="pick-grid" role="group" aria-label="Choose your problem">
+      <button class="pick" type="button" aria-pressed="false" data-issue="leak" data-service="leak" data-card="svc-leak"><svg class="ico" aria-hidden="true"><use href="#i-drop"/></svg>A leak</button>
+      <button class="pick" type="button" aria-pressed="false" data-issue="clog" data-service="drain" data-card="svc-drain"><svg class="ico" aria-hidden="true"><use href="#i-plunger"/></svg>A clog</button>
+      <button class="pick" type="button" aria-pressed="false" data-issue="no hot water" data-service="heater" data-card="svc-heater"><svg class="ico" aria-hidden="true"><use href="#i-cold"/></svg>No hot water</button>
+      <button class="pick" type="button" aria-pressed="false" data-issue="sewer smell" data-service="sewer" data-card="svc-sewer"><svg class="ico" aria-hidden="true"><use href="#i-smell"/></svg>Sewer smell</button>
+      <button class="pick" type="button" aria-pressed="false" data-issue="sump pump trouble" data-service="sump" data-card="svc-sump"><svg class="ico" aria-hidden="true"><use href="#i-sump"/></svg>Sump pump trouble</button>
+    </div>
+    <div class="pick-result" id="pick-result" aria-live="polite">
+      <p class="pick-idle" id="pick-idle"><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg>Water on the floor right now? Skip this and call <span class="mono">513-555-0142</span>.</p>
+      <div id="pick-match" hidden>
+        <p class="k">Sounds like</p>
+        <h3 id="pick-match-title"></h3>
+        <p id="pick-match-text" style="margin-top:6px"></p>
+        <div class="pick-actions">
+          <a class="btn btn-creek" href="#book" id="pick-book"><svg class="ico" aria-hidden="true"><use href="#i-cal"/></svg><span id="pick-book-label">Book this</span></a>
+          <a class="btn btn-line" href="#services" id="pick-see">See it in the list</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="section services" id="services" aria-labelledby="services-title">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">What we fix</p>
+      <h2 id="services-title">Plumbing services</h2>
+      <p class="lede">Residential plumbing, start to finish. Every job gets a written flat price before any work begins.</p>
+    </div>
+    <div class="svc-list">
+      <article class="svc" id="svc-drain">
+        <span class="svc-tile"><svg class="ico" aria-hidden="true"><use href="#i-drain"/></svg></span>
+        <h3><span class="n">01</span>Drain cleaning</h3>
+        <p>Kitchen, bath and main line clogs cleared by cable or hydro-jet. If it keeps coming back, we run a camera to find out why.</p>
+        <a class="go" href="#book" data-service="drain">Book drain cleaning<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <span class="match-tag" hidden>Matches your pick</span>
+      </article>
+      <article class="svc" id="svc-heater">
+        <span class="svc-tile"><svg class="ico" aria-hidden="true"><use href="#i-heater"/></svg></span>
+        <h3><span class="n">02</span>Water heaters</h3>
+        <p>Tank and tankless repair or replacement. Most swaps are done the same day, and we haul the old unit away.</p>
+        <a class="go" href="#book" data-service="heater">Book water heater service<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <span class="match-tag" hidden>Matches your pick</span>
+      </article>
+      <article class="svc" id="svc-leak">
+        <span class="svc-tile"><svg class="ico" aria-hidden="true"><use href="#i-drop"/></svg></span>
+        <h3><span class="n">03</span>Leak repair</h3>
+        <p>Dripping supply lines, pinhole leaks, the stain spreading on the ceiling. We find the source, fix it, and show you what failed.</p>
+        <a class="go" href="#book" data-service="leak">Book leak repair<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <span class="match-tag" hidden>Matches your pick</span>
+      </article>
+      <article class="svc" id="svc-sewer">
+        <span class="svc-tile"><svg class="ico" aria-hidden="true"><use href="#i-sewer"/></svg></span>
+        <h3><span class="n">04</span>Sewer line</h3>
+        <p>Camera inspection, root cutting and spot repairs, so you don't dig up the whole yard for one bad joint.</p>
+        <a class="go" href="#book" data-service="sewer">Book a sewer inspection<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <span class="match-tag" hidden>Matches your pick</span>
+      </article>
+      <article class="svc" id="svc-sump">
+        <span class="svc-tile"><svg class="ico" aria-hidden="true"><use href="#i-sump"/></svg></span>
+        <h3><span class="n">05</span>Sump pumps</h3>
+        <p>New pumps, battery backups and check valves. Test yours before the spring rains, not during them.</p>
+        <a class="go" href="#book" data-service="sump">Book sump pump service<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <span class="match-tag" hidden>Matches your pick</span>
+      </article>
+      <article class="svc" id="svc-fixtures">
+        <span class="svc-tile"><svg class="ico" aria-hidden="true"><use href="#i-faucet"/></svg></span>
+        <h3><span class="n">06</span>Fixtures</h3>
+        <p>Faucets, toilets, garbage disposals and shut-off valves. Bring your own fixture or pick one from our truck.</p>
+        <a class="go" href="#book" data-service="fixtures">Book a fixture install<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+      <article class="svc svc-emergency on-dark" id="svc-emergency">
+        <span class="svc-tile"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg></span>
+        <h3><span class="n">24/7</span>Emergency line</h3>
+        <p>Burst pipe or sewage backup at 2am? The emergency line rings an on-call plumber, not an answering service.</p>
+        <a class="go" href="tel:+15135550142" id="svc-emergency-call">Call <span class="num">513-555-0142</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING -->
+<section class="section booking" id="book" aria-labelledby="book-title">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Online booking</p>
+      <h2 id="book-title">Book a visit in a minute</h2>
+      <p class="lede">Pick what you need and a two-hour window. We text you to confirm, then again when the plumber is on the way.</p>
+    </div>
+    <div class="book-layout">
+      <div class="card book-card">
+        <form id="booking-form" novalidate aria-describedby="bk-intro">
+          <p id="bk-intro" class="sr-only">All fields are required except notes.</p>
+          <div class="form-error" id="bk-form-error" role="alert" hidden>Please fix the highlighted fields below.</div>
+
+          <div class="field">
+            <label class="field-label" for="bk-service"><span class="step" aria-hidden="true">1</span>What do you need?<span class="prefill-tag" id="bk-prefill" hidden><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Filled in from your pick</span></label>
+            <select id="bk-service" name="service" aria-describedby="bk-service-err" required>
+              <option value="">Choose a service</option>
+              <option value="drain">Drain cleaning</option>
+              <option value="heater">Water heater</option>
+              <option value="leak">Leak repair</option>
+              <option value="sewer">Sewer line</option>
+              <option value="sump">Sump pump</option>
+              <option value="fixtures">Fixture install or repair</option>
+              <option value="other">Something else</option>
+            </select>
+            <p class="err" id="bk-service-err" hidden></p>
+          </div>
+
+          <fieldset id="bk-day-group" aria-describedby="bk-day-err">
+            <legend><span class="step" aria-hidden="true">2</span>Pick a day</legend>
+            <div class="chips chips-days" id="bk-days">
+              <input class="chip-input" type="radio" name="day" id="bk-day-0" value="0"><label class="chip" for="bk-day-0" id="bk-day-0-label"><span class="chip-top">Day 1</span><span class="chip-sub"></span></label>
+              <input class="chip-input" type="radio" name="day" id="bk-day-1" value="1"><label class="chip" for="bk-day-1" id="bk-day-1-label"><span class="chip-top">Day 2</span><span class="chip-sub"></span></label>
+              <input class="chip-input" type="radio" name="day" id="bk-day-2" value="2"><label class="chip" for="bk-day-2" id="bk-day-2-label"><span class="chip-top">Day 3</span><span class="chip-sub"></span></label>
+              <input class="chip-input" type="radio" name="day" id="bk-day-3" value="3"><label class="chip" for="bk-day-3" id="bk-day-3-label"><span class="chip-top">Day 4</span><span class="chip-sub"></span></label>
+              <input class="chip-input" type="radio" name="day" id="bk-day-4" value="4"><label class="chip" for="bk-day-4" id="bk-day-4-label"><span class="chip-top">Day 5</span><span class="chip-sub"></span></label>
+              <input class="chip-input" type="radio" name="day" id="bk-day-5" value="5"><label class="chip" for="bk-day-5" id="bk-day-5-label"><span class="chip-top">Day 6</span><span class="chip-sub"></span></label>
+              <input class="chip-input" type="radio" name="day" id="bk-day-6" value="6"><label class="chip" for="bk-day-6" id="bk-day-6-label"><span class="chip-top">Day 7</span><span class="chip-sub"></span></label>
+            </div>
+            <p class="err" id="bk-day-err" hidden></p>
+          </fieldset>
+
+          <fieldset id="bk-time-group" aria-describedby="bk-time-err bk-time-note">
+            <legend><span class="step" aria-hidden="true">3</span>Pick a time window</legend>
+            <div class="chips chips-times">
+              <input class="chip-input" type="radio" name="time" id="bk-time-8-10" value="8-10" data-start="8"><label class="chip" for="bk-time-8-10"><span class="chip-top">8–10</span><span class="chip-sub">Morning</span></label>
+              <input class="chip-input" type="radio" name="time" id="bk-time-10-12" value="10-12" data-start="10"><label class="chip" for="bk-time-10-12"><span class="chip-top">10–12</span><span class="chip-sub">Late morning</span></label>
+              <input class="chip-input" type="radio" name="time" id="bk-time-12-2" value="12-2" data-start="12"><label class="chip" for="bk-time-12-2"><span class="chip-top">12–2</span><span class="chip-sub">Early afternoon</span></label>
+              <input class="chip-input" type="radio" name="time" id="bk-time-2-4" value="2-4" data-start="14"><label class="chip" for="bk-time-2-4"><span class="chip-top">2–4</span><span class="chip-sub">Afternoon</span></label>
+            </div>
+            <p class="fine" id="bk-time-note" style="margin-top:8px">Windows that have already started today are greyed out.</p>
+            <p class="err" id="bk-time-err" hidden></p>
+          </fieldset>
+
+          <fieldset id="bk-contact-group">
+            <legend><span class="step" aria-hidden="true">4</span>Your details</legend>
+            <div class="two">
+              <div class="field">
+                <label for="bk-name">Name</label>
+                <input type="text" id="bk-name" name="name" autocomplete="name" aria-describedby="bk-name-err" required>
+                <p class="err" id="bk-name-err" hidden></p>
+              </div>
+              <div class="field">
+                <label for="bk-phone">Mobile phone <span class="hint">(we text to confirm)</span></label>
+                <input type="tel" id="bk-phone" name="phone" autocomplete="tel" inputmode="tel" placeholder="513-555-0199" aria-describedby="bk-phone-err" required>
+                <p class="err" id="bk-phone-err" hidden></p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="bk-address">Street address and ZIP</label>
+              <input type="text" id="bk-address" name="address" autocomplete="street-address" placeholder="e.g. Glenway Ave, 45238" aria-describedby="bk-address-err" required>
+              <p class="err" id="bk-address-err" hidden></p>
+            </div>
+            <div class="field">
+              <label for="bk-notes">What's going on? <span class="hint">(optional)</span></label>
+              <textarea id="bk-notes" name="notes" maxlength="500" placeholder="e.g. Basement floor drain backs up when the washer runs"></textarea>
+            </div>
+          </fieldset>
+
+          <div class="submit-row">
+            <button class="btn btn-copper" type="submit" id="bk-submit">Book my visit</button>
+            <p class="fine">No payment now. You approve the flat price on site before work starts.</p>
+          </div>
+        </form>
+
+        <div class="confirm" id="bk-confirm" hidden tabindex="-1" role="status" aria-live="polite">
+          <div class="confirm-badge"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></div>
+          <h3 id="bk-confirm-title">You're booked for <span class="when" id="bk-confirm-when"></span></h3>
+          <p class="lede" id="bk-confirm-text">We'll text you to confirm.</p>
+          <ul class="confirm-list">
+            <li><span>Service</span><span id="bk-confirm-service"></span></li>
+            <li><span>Name</span><span id="bk-confirm-name"></span></li>
+            <li><span>Text to</span><span id="bk-confirm-phone"></span></li>
+            <li><span>Address</span><span id="bk-confirm-address"></span></li>
+          </ul>
+          <p class="demo-note" id="bk-demo-note"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><span>Demo only: nothing was sent. On a live site this booking lands in the shop's calendar and a confirmation text goes out.</span></p>
+          <button class="btn btn-line" type="button" id="bk-again">Book another visit</button>
+        </div>
+      </div>
+
+      <aside class="side" aria-label="Booking help">
+        <div class="card ticket" id="ticket">
+          <div class="ticket-head"><h3>Your visit</h3><span class="mono" id="ticket-count">0 of 4 done</span></div>
+          <dl>
+            <div><dt>Service</dt><dd id="tk-service" class="empty">Not picked yet</dd></div>
+            <div><dt>Day</dt><dd id="tk-day" class="empty">Not picked yet</dd></div>
+            <div><dt>Window</dt><dd id="tk-time" class="empty">Not picked yet</dd></div>
+            <div><dt>Details</dt><dd id="tk-details" class="empty">Name, mobile and address</dd></div>
+          </dl>
+          <div class="meter" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        </div>
+        <div class="card">
+          <h3>What happens next</h3>
+          <ol class="next-steps">
+            <li><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg></span><div><strong>Text confirmation</strong>Within a few minutes, with your window and the plumber's name.</div></li>
+            <li><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-truck"/></svg></span><div><strong>On-the-way text</strong>About 30 minutes before arrival, so you're not stuck waiting all morning.</div></li>
+            <li><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-tag"/></svg></span><div><strong>Flat price first</strong>We look at the problem and quote it. Nothing starts until you say yes.</div></li>
+          </ol>
+        </div>
+        <div class="card side-call on-dark">
+          <p class="big">513-555-0142</p>
+          <p>Water on the floor right now? Skip the form and call. The emergency line is answered 24/7.</p>
+          <a class="btn btn-copper" id="side-call" href="tel:+15135550142"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>Call the emergency line</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- MISSED CALL TEXT-BACK -->
+<section class="section textback" id="text-back" aria-labelledby="tb-title">
+  <div class="wrap tb-layout">
+    <div>
+      <p class="eyebrow">Missed call text-back</p>
+      <h2 id="tb-title">Missed us? We text back in seconds.</h2>
+      <p class="lede">When we're under a sink and can't grab the phone, you don't land in voicemail. You get a text right away, and you can book from it.</p>
+      <ul class="tb-points">
+        <li><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg></span><div><strong>Instant reply</strong><span>A text goes out the moment a call is missed, day or night.</span></div></li>
+        <li><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg></span><div><strong>Tell us what's wrong</strong><span>Reply in plain words. A photo of the leak helps us bring the right parts.</span></div></li>
+        <li><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg></span><div><strong>Book after hours</strong><span>Grab the first open window from your couch at 10pm. No phone tag in the morning.</span></div></li>
+      </ul>
+      <ol class="stages" id="tb-stages" aria-label="How the text-back plays out">
+        <li class="is-done" data-stage="missed"><svg class="ico" aria-hidden="true"><use href="#i-missed"/></svg>Missed call</li>
+        <li class="is-done" data-stage="text"><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg>Text goes out</li>
+        <li class="is-done" data-stage="reply"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg>They reply</li>
+        <li class="is-done" data-stage="booked"><svg class="ico" aria-hidden="true"><use href="#i-cal"/></svg>Booked</li>
+      </ol>
+      <div class="tb-controls">
+        <button class="btn btn-line" type="button" id="tb-replay"><svg class="ico" aria-hidden="true"><use href="#i-replay"/></svg><span id="tb-replay-label">Replay the conversation</span></button>
+        <span class="fine">Plays the sample thread, 9:47 to 9:51 pm.</span>
+      </div>
+    </div>
+
+    <div class="phone" aria-label="Example text message conversation after a missed call" role="figure">
+      <div class="phone-screen">
+        <div class="phone-status" aria-hidden="true"><span>9:51</span><span class="notch"></span><span>5G</span></div>
+        <div class="phone-head">
+          <svg class="avatar" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+            <rect class="mark-bg" x="0" y="0" width="36" height="36" rx="18"/>
+            <path class="mark-pipe" d="M9 9v5a3.5 3.5 0 0 0 3.5 3.5H27"/>
+            <path class="mark-wave" d="M8 24c2.2-1.6 4.4-1.6 6.6 0s4.4 1.6 6.6 0 4.4-1.6 6.6 0"/>
+          </svg>
+          <b>Taylor Creek Plumbing</b>
+          <small>(513) 555-0142</small>
+        </div>
+        <ol class="thread" id="tb-thread">
+          <li class="sys missed" data-stage="missed"><svg class="ico" aria-hidden="true"><use href="#i-missed"/></svg>Missed call, 9:47 pm</li>
+          <li class="msg out" data-stage="text">Hi, this is Taylor Creek Plumbing. Sorry we missed your call! What's going on? You can reply here or book a time: <span class="link">tcplumbing.example/book</span></li>
+          <li class="sys">9:47 pm</li>
+          <li class="msg in" data-stage="reply">Water heater is leaking all over the basement floor</li>
+          <li class="msg out">Sorry to hear that. Turn the cold water valve on top of the tank clockwise to slow it down. Our first opening is tomorrow 8-10am. Want it?</li>
+          <li class="msg in">Yes please. I'm in Delhi, 45238</li>
+          <li class="msg out" data-stage="booked"><span class="msg-booked"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>You're booked for Wed 8-10am. We'll text when the plumber is on the way.</span></span></li>
+          <li class="sys">9:51 pm</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="section reviews" id="reviews" aria-labelledby="reviews-title">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">What neighbors say</p>
+      <h2 id="reviews-title">Reviews</h2>
+      <p class="sample-tag" id="reviews-sample-tag"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>Sample reviews for demo</p>
+      <p class="lede">Placeholder text written for this demo. These are not real customers or real reviews.</p>
+    </div>
+    <div class="rev-grid">
+      <figure class="review">
+        <span class="tag">Sample</span>
+        <div class="stars" role="img" aria-label="5 out of 5 stars"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg></div>
+        <blockquote>Kitchen drain backed up the night before a family dinner. They came out first thing, cleared it, and the price was exactly what they said on the phone.</blockquote>
+        <footer><b>Sample customer</b>, Delhi</footer>
+      </figure>
+      <figure class="review">
+        <span class="tag">Sample</span>
+        <div class="stars" role="img" aria-label="5 out of 5 stars"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg></div>
+        <blockquote>Called after hours and got a text back within a minute. Booked the water heater swap right from my phone. Done by lunch the next day.</blockquote>
+        <footer><b>Sample customer</b>, Florence, KY</footer>
+      </figure>
+      <figure class="review">
+        <span class="tag">Sample</span>
+        <div class="stars" role="img" aria-label="5 out of 5 stars"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg></div>
+        <blockquote>They showed me the camera footage of roots in our sewer line before quoting anything. Fixed the one bad section instead of replacing the whole run.</blockquote>
+        <footer><b>Sample customer</b>, Westwood</footer>
+      </figure>
+    </div>
+    <p class="review-ask"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg>After every job we text a short note asking how we did, with a link to leave a review.</p>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section class="section why on-dark" id="why" aria-labelledby="why-title">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Why Taylor Creek</p>
+      <h2 id="why-title">Straight answers. Clean work.</h2>
+      <p class="lede">A family shop that still picks up the phone, shows up in the window it promised, and cleans up before it leaves.</p>
+    </div>
+    <div class="why-grid">
+      <div class="why-card">
+        <span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-tag"/></svg></span>
+        <h3>Upfront pricing</h3>
+        <p>A flat price in writing before any work starts. No hourly meter running while we figure it out.</p>
+      </div>
+      <div class="why-card">
+        <span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg></span>
+        <h3>Licensed and insured</h3>
+        <p>Licensed plumbers in Ohio and Kentucky, fully insured, and every job is backed by a 1-year labor warranty.</p>
+        <span class="lic" id="license-placeholder">License # [placeholder]</span>
+      </div>
+      <div class="why-card">
+        <span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg></span>
+        <h3>Same-day service</h3>
+        <p>Book before noon and we can usually be there today. Trucks are stocked with the common parts.</p>
+      </div>
+      <div class="why-card">
+        <span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg></span>
+        <h3>Family-owned</h3>
+        <p>Started on the West Side and still run by the same family. You'll talk to an owner, not a call center.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICE AREA -->
+<section class="section area" id="area" aria-labelledby="area-title">
+  <div class="wrap area-layout">
+    <div class="area-intro">
+      <p class="eyebrow">Service area</p>
+      <h2 id="area-title">Where we work</h2>
+      <p class="lede">Serving the West Side, Northern Kentucky and the Tri-State. If your town isn't listed, call. We probably still come out.</p>
+    </div>
+
+    <div class="map-card">
+      <svg class="map" id="area-map" viewBox="0 0 640 520" role="img" aria-labelledby="map-title map-desc">
+        <title id="map-title">Schematic map of the Taylor Creek Plumbing service area, not to scale</title>
+        <desc id="map-desc">The Ohio River runs along the bottom with Northern Kentucky south of it and southeast Indiana to the west. West Side neighborhoods sit in the middle, with towns north of Cincinnati at the top. Interstates 74 and 275 are drawn as simple lines. The town list next to the map names every place shown.</desc>
+        <rect class="m-land" x="0" y="0" width="640" height="520"/>
+        <path class="m-in" d="M0 0H110V389C92 402 74 426 60 448C46 470 30 494 14 520H0Z"/>
+        <path class="m-ky" d="M640 312C600 322 548 345 492 348C452 350 430 360 396 380C356 402 300 402 262 392C232 384 222 356 200 352C176 348 150 372 118 388C92 402 74 426 60 448C46 470 30 494 14 520H640Z"/>
+        <!-- hills and hollows -->
+        <path class="m-hill" d="M226 120c30-14 70-10 96 6s60 22 92 8"/>
+        <path class="m-hill" d="M236 136c26-10 58-6 82 8s54 18 80 6"/>
+        <path class="m-hill" d="M150 300c18-26 40-40 66-38"/>
+        <path class="m-hill" d="M240 330c24-8 50-4 70 8s46 10 66-2"/>
+        <path class="m-hill" d="M250 346c20-6 42-2 58 8s38 8 56-2"/>
+        <path class="m-hill" d="M300 440c30-10 60-6 84 6"/>
+        <!-- water -->
+        <path class="m-trib" d="M286 0C276 60 262 110 242 160C222 210 196 250 178 300C164 340 140 372 116 390"/>
+        <path class="m-creek" d="M330 262C310 262 290 258 268 254C246 250 220 252 196 258"/>
+        <path class="m-river" d="M640 312C600 322 548 345 492 348C452 350 430 360 396 380C356 402 300 402 262 392C232 384 222 356 200 352C176 348 150 372 118 388C92 402 74 426 60 448C46 470 30 494 14 520"/>
+        <path class="m-state" d="M110 0V386"/>
+        <!-- roads -->
+        <path class="m-road" d="M0 140C60 146 110 152 160 162C220 176 270 196 320 206C380 220 430 226 480 228"/>
+        <path class="m-road" d="M330 152C260 150 196 166 168 222C140 280 132 350 150 410C168 470 260 492 360 486C440 482 520 462 572 420C620 382 628 320 626 260C624 190 600 130 540 112C470 92 390 140 330 152Z"/>
+        <g class="m-shield"><rect x="388" y="209" width="36" height="18" rx="5"/><text x="406" y="222" text-anchor="middle">I-74</text></g>
+        <g class="m-shield"><rect x="117" y="262" width="44" height="18" rx="5"/><text x="139" y="275" text-anchor="middle">I-275</text></g>
+        <g class="m-shield"><rect x="540" y="430" width="44" height="18" rx="5"/><text x="562" y="443" text-anchor="middle">I-275</text></g>
+        <!-- labels -->
+        <text class="m-water" x="282" y="424">Ohio River</text>
+        <text class="m-water" x="252" y="96" transform="rotate(-68 252 96)">Great Miami</text>
+        <text class="m-water" x="218" y="244">Taylor Creek</text>
+        <text class="m-region" x="16" y="232">Indiana</text>
+        <text class="m-region" x="540" y="204">Ohio</text>
+        <text class="m-region" x="196" y="460">Kentucky</text>
+        <rect class="m-down" x="466" y="326" width="8" height="8" transform="rotate(45 470 330)"/>
+        <text class="m-region" x="482" y="324">downtown</text>
+        <g class="m-compass" transform="translate(608 26)"><path d="M0 14V-6M-5 -1L0 -6 5 -1"/><text class="m-note" x="0" y="28" text-anchor="middle">N</text></g>
+        <text class="m-note" x="628" y="510" text-anchor="end">Not to scale</text>
+        <!-- towns -->
+        <g id="map-dots">
+          <g class="m-dot" data-town="westwood" data-group="west"><circle class="hit" cx="388" cy="296" r="14"/><circle class="pt" cx="388" cy="296" r="6"/></g>
+          <g class="m-dot" data-town="cheviot" data-group="west"><circle class="hit" cx="354" cy="280" r="14"/><circle class="pt" cx="354" cy="280" r="6"/></g>
+          <g class="m-dot" data-town="delhi" data-group="west"><circle class="hit" cx="340" cy="366" r="14"/><circle class="pt" cx="340" cy="366" r="6"/></g>
+          <g class="m-dot" data-town="price-hill" data-group="west"><circle class="hit" cx="412" cy="336" r="14"/><circle class="pt" cx="412" cy="336" r="6"/></g>
+          <g class="m-dot" data-town="green-twp" data-group="west"><circle class="hit" cx="296" cy="232" r="14"/><circle class="pt" cx="296" cy="232" r="6"/></g>
+          <g class="m-dot" data-town="bridgetown" data-group="west"><circle class="hit" cx="318" cy="300" r="14"/><circle class="pt" cx="318" cy="300" r="6"/></g>
+          <g class="m-dot" data-town="mount-airy" data-group="west"><circle class="hit" cx="420" cy="252" r="14"/><circle class="pt" cx="420" cy="252" r="6"/></g>
+          <g class="m-dot" data-town="sayler-park" data-group="west"><circle class="hit" cx="268" cy="372" r="14"/><circle class="pt" cx="268" cy="372" r="6"/></g>
+          <g class="m-dot" data-town="harrison" data-group="west"><circle class="hit" cx="128" cy="156" r="14"/><circle class="pt" cx="128" cy="156" r="6"/></g>
+          <g class="m-dot" data-town="cleves" data-group="west"><circle class="hit" cx="196" cy="306" r="14"/><circle class="pt" cx="196" cy="306" r="6"/></g>
+          <g class="m-dot" data-town="north-bend" data-group="west"><circle class="hit" cx="216" cy="334" r="14"/><circle class="pt" cx="216" cy="334" r="6"/></g>
+          <g class="m-dot" data-town="norwood" data-group="west"><circle class="hit" cx="522" cy="266" r="14"/><circle class="pt" cx="522" cy="266" r="6"/></g>
+          <g class="m-dot" data-town="anderson" data-group="west"><circle class="hit" cx="604" cy="298" r="14"/><circle class="pt" cx="604" cy="298" r="6"/></g>
+          <g class="m-dot" data-town="fairfield" data-group="north"><circle class="hit" cx="382" cy="96" r="14"/><circle class="pt" cx="382" cy="96" r="6"/></g>
+          <g class="m-dot" data-town="west-chester" data-group="north"><circle class="hit" cx="520" cy="80" r="14"/><circle class="pt" cx="520" cy="80" r="6"/></g>
+          <g class="m-dot" data-town="mason" data-group="north"><circle class="hit" cx="600" cy="58" r="14"/><circle class="pt" cx="600" cy="58" r="6"/></g>
+          <g class="m-dot" data-town="colerain" data-group="north"><circle class="hit" cx="330" cy="176" r="14"/><circle class="pt" cx="330" cy="176" r="6"/></g>
+          <g class="m-dot" data-town="springdale" data-group="north"><circle class="hit" cx="452" cy="128" r="14"/><circle class="pt" cx="452" cy="128" r="6"/></g>
+          <g class="m-dot" data-town="covington" data-group="nky"><circle class="hit" cx="456" cy="380" r="14"/><circle class="pt" cx="456" cy="380" r="6"/></g>
+          <g class="m-dot" data-town="newport" data-group="nky"><circle class="hit" cx="500" cy="374" r="14"/><circle class="pt" cx="500" cy="374" r="6"/></g>
+          <g class="m-dot" data-town="florence" data-group="nky"><circle class="hit" cx="360" cy="464" r="14"/><circle class="pt" cx="360" cy="464" r="6"/></g>
+          <g class="m-dot" data-town="erlanger" data-group="nky"><circle class="hit" cx="392" cy="436" r="14"/><circle class="pt" cx="392" cy="436" r="6"/></g>
+          <g class="m-dot" data-town="fort-mitchell" data-group="nky"><circle class="hit" cx="426" cy="410" r="14"/><circle class="pt" cx="426" cy="410" r="6"/></g>
+          <g class="m-dot" data-town="independence" data-group="nky"><circle class="hit" cx="452" cy="498" r="14"/><circle class="pt" cx="452" cy="498" r="6"/></g>
+          <g class="m-dot" data-town="union" data-group="nky"><circle class="hit" cx="300" cy="494" r="14"/><circle class="pt" cx="300" cy="494" r="6"/></g>
+          <g class="m-dot" data-town="lawrenceburg" data-group="ind"><circle class="hit" cx="86" cy="368" r="14"/><circle class="pt" cx="86" cy="368" r="6"/></g>
+          <g class="m-dot" data-town="greendale" data-group="ind"><circle class="hit" cx="60" cy="338" r="14"/><circle class="pt" cx="60" cy="338" r="6"/></g>
+          <g class="m-dot" data-town="aurora" data-group="ind"><circle class="hit" cx="40" cy="446" r="14"/><circle class="pt" cx="40" cy="446" r="6"/></g>
+        </g>
+        <g class="m-flag" id="map-flag" display="none"><text id="map-flag-text" x="0" y="0"></text></g>
+      </svg>
+      <p class="map-readout" id="map-readout" aria-live="polite"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg><span id="map-readout-text">Tap a town to find it on the map.</span></p>
+    </div>
+
+    <div>
+      <div class="area-groups" id="area-groups">
+        <div data-group="west">
+          <h3><span class="sw fill" aria-hidden="true"></span>West Side and Cincinnati</h3>
+          <ul class="towns">
+            <li><button class="town" type="button" aria-pressed="false" data-town="westwood">Westwood</button></li>
+            <li><button class="town" type="button" aria-pressed="false" data-town="cheviot">Cheviot</button></li>
+            <li><button class="town" type="button" aria-pressed="false" data-town="delhi">Delhi</button></li>
+            <li><button class="town" type="button" aria-pressed="false" data-town="price-hill">Price Hill</button></li>
+            <li><button class="town" type="button" aria-pressed="false" data-town="green-twp">Green Township</button></li>
+            <li><button class="town" type="button" aria-pressed="false" data-town="bridgetown">Bridgetown</button></li>
+            <li><button class="town" type="button" aria-pressed="false" data-town="mount-airy">Mount Airy</button></li>
+            <li><button class="town" type="button" aria-pressed="false" data-town="sayler-park">Sayler Park</button></li>
+            <li><button class="town" type="button" aria-pressed="false" data-town="harrison">Harrison</button></li>
+            <li><button class="town" type="button" aria-pressed="false" data-town="cleves">Cleves</button></li>
+            <li><button class="town" type="button" aria-pressed="false" data-town="north-bend">North Bend</button></li>
+            <li><button class="town" type="button" aria-pressed="false" data-town="norwood">Norwood</button></li>
+            <li><button class="town" type="button" aria-pressed="false" data-town="anderson">Anderson</button></li>
+          </ul>
+        </div>
+        <div data-group="north">
+          <h3><span class="sw" aria-hidden="true"></span>North of Cincinnati</h3>
+          <ul class="towns">
+            <li><button class="town" type="button" aria-pressed="false" data-town="fairfield">Fairfield</button></li>
+            <li><button class="town" type="button" aria-pressed="false" data-town="west-chester">West Chester</button></li>
+            <li><button class="town" type="button" aria-pressed="false" data-town="mason">Mason</button></li>
+            <li><button class="town" type="button" aria-pressed="false" data-town="colerain">Colerain</button></li>
+            <li><button class="town" type="button" aria-pressed="false" data-town="springdale">Springdale</button></li>
+          </ul>
+        </div>
+        <div data-group="nky">
+          <h3><span class="sw" aria-hidden="true"></span>Northern Kentucky</h3>
+          <ul class="towns">
+            <li><button class="town" type="button" aria-pressed="false" data-town="covington">Covington</button></li>
+            <li><button class="town" type="button" aria-pressed="false" data-town="newport">Newport</button></li>
+            <li><button class="town" type="button" aria-pressed="false" data-town="florence">Florence</button></li>
+            <li><button class="town" type="button" aria-pressed="false" data-town="erlanger">Erlanger</button></li>
+            <li><button class="town" type="button" aria-pressed="false" data-town="fort-mitchell">Fort Mitchell</button></li>
+            <li><button class="town" type="button" aria-pressed="false" data-town="independence">Independence</button></li>
+            <li><button class="town" type="button" aria-pressed="false" data-town="union">Union</button></li>
+          </ul>
+        </div>
+        <div data-group="ind">
+          <h3><span class="sw" aria-hidden="true"></span>Southeast Indiana</h3>
+          <ul class="towns">
+            <li><button class="town" type="button" aria-pressed="false" data-town="lawrenceburg">Lawrenceburg</button></li>
+            <li><button class="town" type="button" aria-pressed="false" data-town="greendale">Greendale</button></li>
+            <li><button class="town" type="button" aria-pressed="false" data-town="aurora">Aurora</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="zip-check">
+        <label for="zip-input">Check your ZIP code</label>
+        <div class="zip-row">
+          <input type="text" id="zip-input" inputmode="numeric" maxlength="5" placeholder="45238" autocomplete="postal-code" aria-describedby="zip-result">
+          <button class="btn btn-creek" type="button" id="zip-check-btn">Check</button>
+        </div>
+        <p class="zip-result" id="zip-result" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section faq" id="faq" aria-labelledby="faq-title">
+  <div class="wrap faq-layout">
+    <div class="section-head">
+      <p class="eyebrow">FAQ</p>
+      <h2 id="faq-title">Questions people ask us</h2>
+    </div>
+    <div class="faq-list">
+      <details id="faq-1">
+        <summary>How fast can you get here?</summary>
+        <p>Most calls booked before noon get a visit the same day. Emergencies like a burst pipe or sewage backup go straight to the on-call plumber, 24/7.</p>
+      </details>
+      <details id="faq-2">
+        <summary>Do you tell me the price before you start?</summary>
+        <p>Yes. The plumber looks at the problem, gives you a flat price in writing, and only starts once you approve it. If we find something else along the way, we stop and ask first.</p>
+      </details>
+      <details id="faq-3">
+        <summary>What if I call and nobody picks up?</summary>
+        <p>You get a text back within seconds. Reply with what's going on, or book a window right from the text. After hours, mark it urgent and the on-call plumber calls you back.</p>
+      </details>
+      <details id="faq-4">
+        <summary>Do you work in Northern Kentucky?</summary>
+        <p>Yes. We cover Covington, Newport, Florence, Erlanger and the rest of Boone, Kenton and Campbell counties, plus the West Side and nearby Indiana.</p>
+      </details>
+      <details id="faq-5">
+        <summary>Is there a charge just to come out?</summary>
+        <p>There's a trip fee, and we tell you the amount when you book. It's credited toward the job if you go ahead with the repair.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="site-footer on-dark" id="footer">
+  <div class="wrap foot-grid">
+    <div>
+      <p class="foot-name">Taylor Creek <i>Plumbing</i></p>
+      <p style="margin-top:10px">Serving the West Side, Northern Kentucky and the Tri-State.</p>
+      <p style="margin-top:14px">Call or text</p>
+      <p class="foot-phone">513-555-0142</p>
+      <p><a href="tel:+15135550142" id="foot-call">Tap to call</a> &middot; <a href="#book" id="foot-book">Book online</a></p>
+    </div>
+    <div>
+      <h3>Hours</h3>
+      <ul class="hours">
+        <li><span>Mon to Fri</span><b>7am to 6pm</b></li>
+        <li><span>Saturday</span><b>8am to 2pm</b></li>
+        <li><span>Sunday</span><b>Closed</b></li>
+        <li class="em"><span>Emergency line</span><b>24/7</b></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Services</h3>
+      <ul class="foot-list">
+        <li><a href="#svc-drain">Drain cleaning</a></li>
+        <li><a href="#svc-heater">Water heaters</a></li>
+        <li><a href="#svc-leak">Leak repair</a> and <a href="#svc-sewer">sewer lines</a></li>
+        <li><a href="#svc-sump">Sump pumps</a> and <a href="#svc-fixtures">fixtures</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="disclaimer" id="demo-disclaimer">
+      <span><strong>Demo site by Callback Crew. Taylor Creek Plumbing is a fictional business.</strong></span>
+      <span>Phone numbers use the fictional 555 range. Reviews and license number are placeholders. &copy; <span id="year">2026</span></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var SERVICE_LABELS = {
+    drain: "Drain cleaning",
+    heater: "Water heater",
+    leak: "Leak repair",
+    sewer: "Sewer line",
+    sump: "Sump pump",
+    fixtures: "Fixture install or repair",
+    other: "Something else"
+  };
+  var WINDOW_LABELS = { "8-10": "8–10am", "10-12": "10am–12pm", "12-2": "12–2pm", "2-4": "2–4pm" };
+  var DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  var DOW_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  function $(id) { return document.getElementById(id); }
+  function all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  /* ----- Year ----- */
+  var yearEl = $("year");
+  if (yearEl) { yearEl.textContent = String(new Date().getFullYear()); }
+
+  /* ----- Shop hours: Mon-Fri 7-18, Sat 8-14, Sun closed ----- */
+  var OPEN_HOURS = { 0: null, 1: [7, 18], 2: [7, 18], 3: [7, 18], 4: [7, 18], 5: [7, 18], 6: [8, 14] };
+  function hourLabel(h) { return h === 12 ? "noon" : (h > 12 ? (h - 12) + "pm" : h + "am"); }
+  function isOpen(now) {
+    var span = OPEN_HOURS[now.getDay()];
+    var h = now.getHours() + now.getMinutes() / 60;
+    return !!span && h >= span[0] && h < span[1];
+  }
+  function shopStatus(now) {
+    var d = now.getDay();
+    var h = now.getHours() + now.getMinutes() / 60;
+    if (isOpen(now)) { return "Open now, until " + hourLabel(OPEN_HOURS[d][1]); }
+    for (var k = 0; k < 8; k++) {
+      var day = (d + k) % 7;
+      var span = OPEN_HOURS[day];
+      if (!span) { continue; }
+      if (k === 0 && h >= span[0]) { continue; }
+      var when = k === 0 ? "today" : (k === 1 ? "tomorrow" : DOW_LONG[day]);
+      return "Closed now, opens " + when + " at " + hourLabel(span[0]);
+    }
+    return "Mon to Fri 7am to 6pm, Sat 8am to 2pm";
+  }
+
+  /* ----- Open now badge ----- */
+  function updateBadge() {
+    var now = new Date();
+    var el = $("open-badge-text");
+    if (el) {
+      var html = isOpen(now)
+        ? "Open now<span class=\"badge-long\">, emergency line 24/7</span>"
+        : "Emergency line open<span class=\"badge-long\"> now, 24/7</span>";
+      if (el.innerHTML !== html) { el.innerHTML = html; }
+    }
+    var shop = $("board-shop");
+    if (shop) { shop.textContent = shopStatus(now); }
+    updateNextWindow();
+  }
+
+  /* ----- Booking: days ----- */
+  var form = $("booking-form");
+  var confirmCard = $("bk-confirm");
+  var timeInputs = all("input[name='time']");
+  var dayInputs = all("input[name='day']");
+  var days = [];
+  var todayIndex = -1;
+
+  function windowOpenToday(input, now) {
+    var start = parseInt(input.getAttribute("data-start"), 10);
+    return start >= now.getHours() + 2;
+  }
+
+  function updateNextWindow() {
+    var el = $("board-next");
+    if (!el) { return; }
+    var now = new Date();
+    var firstToday = timeInputs.filter(function (t) { return windowOpenToday(t, now); })[0];
+    el.textContent = firstToday
+      ? "Today, " + WINDOW_LABELS[firstToday.value]
+      : "Tomorrow, " + WINDOW_LABELS[timeInputs[0].value];
+  }
+
+  function buildDays() {
+    var now = new Date();
+    var anyToday = timeInputs.some(function (t) { return windowOpenToday(t, now); });
+    var offset = anyToday ? 0 : 1;
+    todayIndex = anyToday ? 0 : -1;
+    days = [];
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset + i);
+      days.push(d);
+      var label = $("bk-day-" + i + "-label");
+      if (!label) { continue; }
+      var top = label.querySelector(".chip-top");
+      var sub = label.querySelector(".chip-sub");
+      var isToday = offset + i === 0;
+      var isTomorrow = offset + i === 1;
+      top.textContent = isToday ? "Today" : DOW[d.getDay()];
+      sub.textContent = (isTomorrow ? "Tmrw, " : "") + MON[d.getMonth()] + " " + d.getDate();
+      dayInputs[i].value = String(i);
+      dayInputs[i].setAttribute("aria-label", (isToday ? "Today, " : isTomorrow ? "Tomorrow, " : "") + DOW[d.getDay()] + " " + MON[d.getMonth()] + " " + d.getDate());
+    }
+  }
+
+  function syncTimes() {
+    var now = new Date();
+    var sel = form.querySelector("input[name='day']:checked");
+    var idx = sel ? parseInt(sel.value, 10) : -1;
+    timeInputs.forEach(function (t) {
+      var disable = idx === todayIndex && todayIndex !== -1 && !windowOpenToday(t, now);
+      t.disabled = disable;
+      if (disable && t.checked) { t.checked = false; }
+    });
+  }
+
+  buildDays();
+  updateBadge();
+  setInterval(updateBadge, 60000);
+
+  dayInputs.forEach(function (inp) {
+    inp.addEventListener("change", function () { syncTimes(); clearGroupError("day"); updateTicket(); });
+  });
+  timeInputs.forEach(function (inp) {
+    inp.addEventListener("change", function () { clearGroupError("time"); updateTicket(); });
+  });
+
+  /* ----- Service links pre-select ----- */
+  all("a[data-service]").forEach(function (a) {
+    a.addEventListener("click", function () {
+      setService(a.getAttribute("data-service"), false);
+    });
+  });
+
+  function setService(value, fromPicker) {
+    var s = $("bk-service");
+    if (!s) { return; }
+    s.value = value;
+    clearFieldError("bk-service");
+    var tag = $("bk-prefill");
+    if (tag) { tag.hidden = !fromPicker; }
+    if (fromPicker && !reduce) {
+      s.classList.remove("flash");
+      void s.offsetWidth;
+      s.classList.add("flash");
+    }
+    updateTicket();
+  }
+
+  /* ----- Validation helpers ----- */
+  function setFieldError(id, msg) {
+    var input = $(id);
+    var err = $(id + "-err");
+    if (input) { input.setAttribute("aria-invalid", "true"); }
+    if (err) {
+      err.textContent = msg;
+      err.hidden = false;
+    }
+  }
+  function clearFieldError(id) {
+    var input = $(id);
+    var err = $(id + "-err");
+    if (input) { input.removeAttribute("aria-invalid"); }
+    if (err) { err.textContent = ""; err.hidden = true; }
+  }
+  function setGroupError(name, msg) {
+    var group = $("bk-" + name + "-group");
+    var err = $("bk-" + name + "-err");
+    if (group) { group.classList.add("group-invalid"); }
+    if (err) { err.textContent = msg; err.hidden = false; }
+  }
+  function clearGroupError(name) {
+    var group = $("bk-" + name + "-group");
+    var err = $("bk-" + name + "-err");
+    if (group) { group.classList.remove("group-invalid"); }
+    if (err) { err.textContent = ""; err.hidden = true; }
+  }
+
+  function phoneDigits(v) {
+    var d = String(v || "").replace(/\D/g, "");
+    if (d.length === 11 && d.charAt(0) === "1") { d = d.slice(1); }
+    return d;
+  }
+  function formatPhone(d) {
+    return "(" + d.slice(0, 3) + ") " + d.slice(3, 6) + "-" + d.slice(6);
+  }
+
+  ["bk-service", "bk-name", "bk-phone", "bk-address"].forEach(function (id) {
+    var el = $(id);
+    if (!el) { return; }
+    el.addEventListener(id === "bk-service" ? "change" : "input", function () {
+      clearFieldError(id);
+      if (id === "bk-service") { var tag = $("bk-prefill"); if (tag) { tag.hidden = true; } }
+      updateTicket();
+    });
+  });
+
+  /* ----- Live "Your visit" ticket ----- */
+  function setTicket(id, text, emptyText) {
+    var el = $(id);
+    if (!el) { return false; }
+    if (text) { el.textContent = text; el.classList.remove("empty"); return true; }
+    el.textContent = emptyText; el.classList.add("empty"); return false;
+  }
+  function updateTicket() {
+    var svc = $("bk-service").value;
+    var day = form.querySelector("input[name='day']:checked");
+    var time = form.querySelector("input[name='time']:checked");
+    var name = $("bk-name").value.trim();
+    var phoneOk = phoneDigits($("bk-phone").value).length === 10;
+    var address = $("bk-address").value.trim();
+    var addrOk = address.length >= 5 && /\b\d{5}\b/.test(address);
+    var done = 0;
+    if (setTicket("tk-service", svc ? SERVICE_LABELS[svc] : "", "Not picked yet")) { done++; }
+    if (setTicket("tk-day", day ? day.getAttribute("aria-label") : "", "Not picked yet")) { done++; }
+    if (setTicket("tk-time", time ? WINDOW_LABELS[time.value] : "", "Not picked yet")) { done++; }
+    var detailsOk = name.length >= 2 && phoneOk && addrOk;
+    var missing = [];
+    if (name.length < 2) { missing.push("name"); }
+    if (!phoneOk) { missing.push("mobile"); }
+    if (!addrOk) { missing.push("address with ZIP"); }
+    if (setTicket("tk-details", detailsOk ? name + ", " + formatPhone(phoneDigits($("bk-phone").value)) : "", "Still need: " + missing.join(", "))) { done++; }
+    all("#ticket .meter span").forEach(function (s, i) { s.classList.toggle("on", i < done); });
+    var c = $("ticket-count");
+    if (c) { c.textContent = done + " of 4 done"; }
+  }
+  form.addEventListener("input", updateTicket);
+  updateTicket();
+
+  function validate() {
+    var firstBad = null;
+    var service = $("bk-service").value;
+    var day = form.querySelector("input[name='day']:checked");
+    var time = form.querySelector("input[name='time']:checked");
+    var name = $("bk-name").value.trim();
+    var phone = phoneDigits($("bk-phone").value);
+    var address = $("bk-address").value.trim();
+
+    if (!service) { setFieldError("bk-service", "Choose the service you need."); firstBad = firstBad || $("bk-service"); }
+    else { clearFieldError("bk-service"); }
+
+    if (!day) { setGroupError("day", "Pick a day for the visit."); firstBad = firstBad || dayInputs[0]; }
+    else { clearGroupError("day"); }
+
+    if (!time) {
+      setGroupError("time", "Pick a time window.");
+      firstBad = firstBad || timeInputs.filter(function (t) { return !t.disabled; })[0] || timeInputs[0];
+    } else { clearGroupError("time"); }
+
+    if (name.length < 2) { setFieldError("bk-name", "Enter your name so the plumber knows who to ask for."); firstBad = firstBad || $("bk-name"); }
+    else { clearFieldError("bk-name"); }
+
+    if (phone.length !== 10) { setFieldError("bk-phone", "Enter a 10-digit mobile number, like 513-555-0199."); firstBad = firstBad || $("bk-phone"); }
+    else { clearFieldError("bk-phone"); }
+
+    if (address.length < 5 || !/\b\d{5}\b/.test(address)) {
+      setFieldError("bk-address", "Enter the street address with a 5-digit ZIP code.");
+      firstBad = firstBad || $("bk-address");
+    } else { clearFieldError("bk-address"); }
+
+    return firstBad;
+  }
+
+  /* ----- Submit (never leaves the page) ----- */
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var bad = validate();
+    var formErr = $("bk-form-error");
+    if (bad) {
+      formErr.hidden = false;
+      bad.focus();
+      return;
+    }
+    formErr.hidden = true;
+
+    var dayIdx = parseInt(form.querySelector("input[name='day']:checked").value, 10);
+    var timeVal = form.querySelector("input[name='time']:checked").value;
+    var d = days[dayIdx];
+    var dayLabel = (dayIdx === todayIndex ? "today, " : "") + DOW[d.getDay()] + " " + MON[d.getMonth()] + " " + d.getDate();
+    var phone = formatPhone(phoneDigits($("bk-phone").value));
+
+    $("bk-confirm-when").textContent = dayLabel + ", " + timeVal;
+    $("bk-confirm-text").textContent = "We'll text you at " + phone + " to confirm.";
+    $("bk-confirm-service").textContent = SERVICE_LABELS[$("bk-service").value] || "Plumbing visit";
+    $("bk-confirm-name").textContent = $("bk-name").value.trim();
+    $("bk-confirm-phone").textContent = phone;
+    $("bk-confirm-address").textContent = $("bk-address").value.trim();
+
+    form.hidden = true;
+    confirmCard.hidden = false;
+    confirmCard.focus();
+  });
+
+  $("bk-again").addEventListener("click", function () {
+    form.reset();
+    ["bk-service", "bk-name", "bk-phone", "bk-address"].forEach(clearFieldError);
+    clearGroupError("day");
+    clearGroupError("time");
+    $("bk-prefill").hidden = true;
+    buildDays();
+    syncTimes();
+    updateTicket();
+    confirmCard.hidden = true;
+    form.hidden = false;
+    $("bk-service").focus();
+  });
+
+  /* ----- "What's going on?" picker ----- */
+  var picks = all(".pick");
+  var activeCard = null;
+  picks.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var on = btn.getAttribute("aria-pressed") !== "true";
+      picks.forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+      if (activeCard) {
+        activeCard.classList.remove("is-match");
+        var oldTag = activeCard.querySelector(".match-tag");
+        if (oldTag) { oldTag.hidden = true; }
+        activeCard = null;
+      }
+      if (!on) {
+        $("pick-match").hidden = true;
+        $("pick-idle").hidden = false;
+        return;
+      }
+      btn.setAttribute("aria-pressed", "true");
+      var card = $(btn.getAttribute("data-card"));
+      var service = btn.getAttribute("data-service");
+      if (card) {
+        card.classList.add("is-match");
+        var tag = card.querySelector(".match-tag");
+        if (tag) { tag.hidden = false; }
+        activeCard = card;
+        $("pick-match-title").textContent = card.querySelector("h3").lastChild.textContent;
+        $("pick-match-text").textContent = card.querySelector("p").textContent;
+        $("pick-book-label").textContent = card.querySelector("a.go").firstChild.textContent;
+        $("pick-see").setAttribute("href", "#" + card.id);
+      }
+      setService(service, true);
+      $("pick-idle").hidden = true;
+      $("pick-match").hidden = false;
+    });
+  });
+
+  /* ----- ZIP checker (local list, nothing sent) ----- */
+  var ZIP_PREFIXES = ["450", "451", "452", "410", "470"];
+  function checkZip() {
+    var v = $("zip-input").value.trim();
+    var out = $("zip-result");
+    out.className = "zip-result";
+    if (!/^\d{5}$/.test(v)) {
+      out.textContent = "Enter a 5-digit ZIP code.";
+      out.classList.add("no");
+      return;
+    }
+    var inArea = ZIP_PREFIXES.some(function (p) { return v.indexOf(p) === 0; });
+    if (inArea) {
+      out.textContent = "Yes, we cover " + v + ". Same-day visits are usually available.";
+      out.classList.add("ok");
+    } else {
+      out.textContent = v + " is outside our usual area. Call 513-555-0142 and we'll see what we can do.";
+      out.classList.add("no");
+    }
+  }
+  $("zip-check-btn").addEventListener("click", checkZip);
+  $("zip-input").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); checkZip(); }
+  });
+
+  /* ----- Service-area map ----- */
+  var GROUP_NAMES = { west: "West Side and Cincinnati", north: "North of Cincinnati", nky: "Northern Kentucky", ind: "Southeast Indiana" };
+  var EXTRA = { "green-twp": "Takes in Mack, Dent, Covedale and the Taylor Creek area." };
+  var dots = {};
+  all("#map-dots .m-dot").forEach(function (g) { dots[g.getAttribute("data-town")] = g; });
+  var townBtns = all(".town");
+  var names = {};
+  townBtns.forEach(function (b) { names[b.getAttribute("data-town")] = b.textContent; });
+  var pinned = null;
+  var flag = $("map-flag");
+  var flagText = $("map-flag-text");
+  var readout = $("map-readout-text");
+
+  function showTown(id) {
+    Object.keys(dots).forEach(function (k) {
+      dots[k].classList.toggle("is-on", k === id);
+      var pt = dots[k].querySelector(".pt");
+      pt.setAttribute("r", k === id ? "9" : "6");
+    });
+    townBtns.forEach(function (b) { b.classList.toggle("is-hover", b.getAttribute("data-town") === id); });
+    if (!id || !dots[id]) {
+      flag.setAttribute("display", "none");
+      readout.textContent = "Tap a town to find it on the map.";
+      return;
+    }
+    var pt = dots[id].querySelector(".pt");
+    var x = parseFloat(pt.getAttribute("cx"));
+    var y = parseFloat(pt.getAttribute("cy"));
+    var right = x > 470;
+    flagText.textContent = names[id];
+    flagText.setAttribute("x", String(right ? x - 14 : x + 14));
+    flagText.setAttribute("y", String(y < 30 ? y + 20 : y - 10));
+    flagText.setAttribute("text-anchor", right ? "end" : "start");
+    flag.setAttribute("display", "inline");
+    // keep the active dot on top
+    dots[id].parentNode.appendChild(dots[id]);
+    var group = dots[id].getAttribute("data-group");
+    readout.innerHTML = "";
+    var b = document.createElement("b"); b.textContent = names[id];
+    var g = document.createElement("span"); g.className = "grp"; g.textContent = GROUP_NAMES[group];
+    readout.appendChild(b); readout.appendChild(document.createTextNode(" ")); readout.appendChild(g);
+    if (EXTRA[id]) {
+      var x2 = document.createElement("span"); x2.className = "extra"; x2.textContent = EXTRA[id];
+      readout.appendChild(x2);
+    }
+  }
+  function pin(id) {
+    pinned = pinned === id ? null : id;
+    townBtns.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-town") === pinned ? "true" : "false"); });
+    showTown(pinned);
+  }
+  townBtns.forEach(function (b) {
+    var id = b.getAttribute("data-town");
+    b.addEventListener("mouseenter", function () { showTown(id); });
+    b.addEventListener("mouseleave", function () { showTown(pinned); });
+    b.addEventListener("focus", function () { showTown(id); });
+    b.addEventListener("blur", function () { showTown(pinned); });
+    b.addEventListener("click", function () { pin(id); });
+  });
+  Object.keys(dots).forEach(function (id) {
+    var g = dots[id];
+    g.addEventListener("mouseenter", function () { showTown(id); });
+    g.addEventListener("mouseleave", function () { showTown(pinned); });
+    g.addEventListener("click", function () { pin(id); });
+  });
+  all("#area-groups > div").forEach(function (wrap) {
+    var grp = wrap.getAttribute("data-group");
+    var h = wrap.querySelector("h3");
+    function hi(on) {
+      Object.keys(dots).forEach(function (k) {
+        dots[k].classList.toggle("grp-on", on && dots[k].getAttribute("data-group") === grp);
+      });
+    }
+    h.addEventListener("mouseenter", function () { hi(true); });
+    h.addEventListener("mouseleave", function () { hi(false); });
+    wrap.addEventListener("focusin", function () { hi(true); });
+    wrap.addEventListener("focusout", function () { hi(false); });
+  });
+
+  /* ----- Text-back player: missed call -> text -> reply -> booked ----- */
+  var thread = $("tb-thread");
+  var stages = all("#tb-stages li");
+  var replayBtn = $("tb-replay");
+  var replayLabel = $("tb-replay-label");
+  var timers = [];
+  var typingEl = null;
+  var played = false;
+
+  function setStage(name) {
+    var reached = true;
+    stages.forEach(function (s) {
+      s.classList.remove("is-now");
+      if (reached) { s.classList.add("is-done"); } else { s.classList.remove("is-done"); }
+      if (s.getAttribute("data-stage") === name) { s.classList.add("is-now"); reached = false; }
+    });
+  }
+  function clearStages() { stages.forEach(function (s) { s.classList.remove("is-done", "is-now"); }); }
+  function finishStages() { stages.forEach(function (s) { s.classList.add("is-done"); s.classList.remove("is-now"); }); }
+
+  function stopPlayer() {
+    timers.forEach(clearTimeout);
+    timers = [];
+    if (typingEl && typingEl.parentNode) { typingEl.parentNode.removeChild(typingEl); }
+    typingEl = null;
+  }
+  function restAll() {
+    stopPlayer();
+    Array.prototype.forEach.call(thread.children, function (li) { li.hidden = false; li.classList.remove("just-in"); });
+    thread.style.minHeight = "";
+    finishStages();
+    replayLabel.textContent = "Replay the conversation";
+  }
+  function at(ms, fn) { timers.push(setTimeout(fn, ms)); }
+
+  function play() {
+    stopPlayer();
+    played = true;
+    var items = Array.prototype.slice.call(thread.children);
+    thread.style.minHeight = thread.offsetHeight + "px";
+    items.forEach(function (li) { li.hidden = true; li.classList.remove("just-in"); });
+    clearStages();
+    replayLabel.textContent = "Playing…";
+    var t = 350;
+    items.forEach(function (li) {
+      var isOut = li.classList.contains("msg") && li.classList.contains("out");
+      if (isOut) {
+        at(t, function () {
+          typingEl = document.createElement("li");
+          typingEl.className = "typing";
+          typingEl.setAttribute("aria-hidden", "true");
+          typingEl.innerHTML = "<i></i><i></i><i></i>";
+          thread.insertBefore(typingEl, li);
+        });
+        t += 900;
+      }
+      at(t, function () {
+        if (typingEl && typingEl.parentNode) { typingEl.parentNode.removeChild(typingEl); typingEl = null; }
+        li.hidden = false;
+        if (!reduce) { li.classList.add("just-in"); }
+        var st = li.getAttribute("data-stage");
+        if (st) { setStage(st); }
+      });
+      t += li.classList.contains("sys") ? 500 : (li.classList.contains("in") ? 1300 : 1100);
+    });
+    at(t, restAll);
+  }
+
+  if (thread && replayBtn) {
+    replayBtn.addEventListener("click", play);
+    if (!reduce && "IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting && !played) { io.disconnect(); play(); }
+        });
+      }, { threshold: 0.4 });
+      io.observe(thread);
+    }
+  }
+})();
+</script>

@@ -1,0 +1,758 @@
+<title>Callback Crew report card</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap">
+<style>
+/* VOICE work: a crisp, trustworthy report card a shop owner reads on a phone between jobs
+   IDEA a school report card crossed with a payments dashboard: five graded subjects, one overall grade
+   PICTURE the live report card: a big overall dial and five subject bars that fill as the owner answers
+   COLOUR white canvas, deep navy ink, one indigo for the action, a pastel mesh band up top, green/amber/red for grades
+   TYPE Hanken Grotesk 300 for display with tight tracking, 400/600 for text, tabular figures for scores and money
+   LAYOUT laptop: headline + lookup left, report-card summary right over the mesh; phone: headline, lookup, summary, then detail */
+:root {
+  --bg: #ffffff; --soft: #f6f9fc; --ink: #0d253d; --ink2: #273951; --mute: #5b6b82; --line: #e3e8ee; --input: #a8c3de;
+  --pri: #533afd; --pri-press: #2e2b8c; --pri-soft: #ecebff; --navy: #1c1e54; --on: #ffffff;
+  --ok: #0a7d55; --ok-soft: #e3f6ee; --warn: #a35f00; --warn-soft: #fff3df; --fail: #d12a4b; --fail-soft: #fde8ec;
+  --m1: #f5e9d4; --m2: #ffb27a; --m3: #b9b9f9; --m4: #7a6bff; --m5: #f56a9a;
+  --shadow: 0 1px 3px rgba(0,55,112,.08); --shadow2: 0 10px 30px rgba(0,55,112,.10), 0 2px 6px rgba(0,55,112,.05);
+  --font: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1424; --soft: #101c30; --ink: #e8eef6; --ink2: #c9d4e3; --mute: #93a3b8; --line: #22324a; --input: #3a5170;
+    --pri: #7c6dff; --pri-press: #5b4ff0; --pri-soft: #221f4d; --navy: #151a44; --on: #ffffff;
+    --ok: #4cd39a; --ok-soft: #10301f; --warn: #f2b45a; --warn-soft: #33260f; --fail: #ff6f8a; --fail-soft: #3a1420;
+    --m1: #3a2f2a; --m2: #6b3d2a; --m3: #3a3a8a; --m4: #4a3fd0; --m5: #7a2a4f;
+    --shadow: 0 1px 3px rgba(0,0,0,.4); --shadow2: 0 10px 30px rgba(0,0,0,.45);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1424; --soft: #101c30; --ink: #e8eef6; --ink2: #c9d4e3; --mute: #93a3b8; --line: #22324a; --input: #3a5170;
+  --pri: #7c6dff; --pri-press: #5b4ff0; --pri-soft: #221f4d; --navy: #151a44; --on: #ffffff;
+  --ok: #4cd39a; --ok-soft: #10301f; --warn: #f2b45a; --warn-soft: #33260f; --fail: #ff6f8a; --fail-soft: #3a1420;
+  --m1: #3a2f2a; --m2: #6b3d2a; --m3: #3a3a8a; --m4: #4a3fd0; --m5: #7a2a4f;
+  --shadow: 0 1px 3px rgba(0,0,0,.4); --shadow2: 0 10px 30px rgba(0,0,0,.45);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 400 16px/1.55 var(--font); overflow-x: clip; }
+button, input, select { font: inherit; color: inherit; }
+.ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.band { padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px)); padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px)); }
+.in { max-width: 1180px; margin-inline: auto; }
+.num { font-variant-numeric: tabular-nums; }
+h1, h2, h3 { margin: 0; font-weight: 300; letter-spacing: -0.025em; line-height: 1.06; text-wrap: balance; }
+p { margin: 0; }
+:focus-visible { outline: 3px solid var(--pri); outline-offset: 2px; border-radius: 6px; }
+.pill { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 11px 20px; font-weight: 500; font-size: 16px; cursor: pointer; text-decoration: none; }
+.pill.go { background: var(--pri); color: var(--on); }
+.pill.go:hover { background: var(--pri-press); }
+.pill.line { background: transparent; color: var(--pri); box-shadow: inset 0 0 0 1px var(--pri); }
+.pill:disabled { opacity: .6; cursor: default; }
+
+/* hero with mesh band */
+.hero { position: relative; overflow: hidden; margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 28px); padding-bottom: 56px; }
+.mesh { position: absolute; left: -10%; right: -10%; top: -40px; height: 470px; transform: skewY(-7deg); transform-origin: 0 0; z-index: 0;
+  background:
+    radial-gradient(40% 70% at 12% 40%, var(--m1), transparent 70%),
+    radial-gradient(35% 80% at 35% 30%, var(--m2), transparent 70%),
+    radial-gradient(35% 80% at 58% 55%, var(--m3), transparent 70%),
+    radial-gradient(30% 75% at 78% 35%, var(--m4), transparent 70%),
+    radial-gradient(30% 80% at 96% 60%, var(--m5), transparent 70%), var(--bg); filter: saturate(1.05); }
+.mesh::after { content: ""; position: absolute; inset: auto 0 0 0; height: 140px; background: linear-gradient(to bottom, transparent, var(--bg)); }
+.hero .in { position: relative; z-index: 1; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 34px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; }
+.brand .mk { width: 32px; height: 32px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; }
+.brand .mk .ic { width: 17px; height: 17px; }
+.top small { color: var(--ink2); font-size: 14.5px; }
+.hgrid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 40px; align-items: start; }
+.hero h1 { font-size: clamp(38px, 5.6vw, 64px); max-width: 12em; }
+.lede { margin-top: 18px; font-size: 18.5px; color: var(--ink2); max-width: 31em; }
+.look { margin-top: 26px; background: var(--bg); border-radius: 14px; box-shadow: var(--shadow2); padding: 20px; display: grid; gap: 12px; border: 1px solid var(--line); }
+.look label.lb { font-weight: 600; font-size: 15px; }
+.trades { display: flex; flex-wrap: wrap; gap: 6px; }
+.trades button { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 6px 12px; font-size: 14px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.trades button .ic { width: 16px; height: 16px; }
+.trades button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.field { position: relative; display: flex; align-items: center; gap: 8px; border: 1px solid var(--input); border-radius: 8px; padding: 0 12px; background: var(--bg); }
+.field:focus-within { border-color: var(--pri); box-shadow: 0 0 0 3px var(--pri-soft); }
+.field input { border: 0; outline: 0; background: transparent; padding: 13px 0; font-size: 17px; width: 100%; }
+.field .x { border: 0; background: transparent; cursor: pointer; padding: 6px; color: var(--mute); }
+.list { list-style: none; margin: 0; padding: 6px; border: 1px solid var(--line); border-radius: 10px; max-height: 320px; overflow-y: auto; background: var(--bg); }
+.list li { display: flex; gap: 12px; align-items: center; padding: 9px 10px; border-radius: 8px; cursor: pointer; }
+.list li[aria-selected="true"], .list li:hover { background: var(--soft); }
+.list li .tb { width: 32px; height: 32px; border-radius: 50%; background: var(--pri-soft); color: var(--pri); display: grid; place-items: center; }
+.list li b { display: block; font-weight: 600; }
+.list li small { color: var(--mute); font-size: 13.5px; }
+.list li mark { background: var(--pri-soft); color: inherit; border-radius: 3px; }
+.list li.none { cursor: default; color: var(--mute); }
+.list li.none:hover { background: transparent; }
+.linkish { justify-self: start; border: 0; background: transparent; color: var(--pri); font-weight: 600; cursor: pointer; padding: 2px 0; font-size: 15px; display: inline-flex; gap: 6px; align-items: center; }
+.selfform { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; }
+.row3 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.inp { display: grid; gap: 5px; }
+.inp label { font-size: 14px; font-weight: 600; color: var(--ink2); }
+.inp input, .inp select { width: 100%; border: 1px solid var(--input); border-radius: 6px; padding: 10px 12px; background: var(--bg); font-size: 16px; }
+.inp input:focus, .inp select:focus { outline: 0; border-color: var(--pri); box-shadow: 0 0 0 3px var(--pri-soft); }
+
+/* summary card (the picture) */
+.sum { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow2); padding: 22px; display: grid; gap: 18px; }
+.sum .hd { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.sum .hd b { font-weight: 600; font-size: 18px; }
+.sum .hd span { color: var(--mute); font-size: 14px; }
+.tag { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 10px; font-size: 13px; font-weight: 600; background: var(--pri-soft); color: var(--pri); }
+.big { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; }
+.dial { position: relative; width: 150px; height: 150px; }
+.dial svg { width: 100%; height: 100%; display: block; }
+.dial .trk { fill: none; stroke: var(--line); stroke-width: 11; }
+.dial .val { fill: none; stroke: var(--c, var(--pri)); stroke-width: 11; stroke-linecap: round; transition: stroke-dasharray .7s ease; }
+.dial .mid { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; text-align: center; }
+.dial .mid b { font-size: 46px; font-weight: 300; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.dial .mid small { font-size: 13px; color: var(--mute); }
+.grade { font-size: 15px; color: var(--ink2); display: grid; gap: 6px; }
+.grade .lt { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; font-size: 26px; font-weight: 600; background: var(--cs, var(--pri-soft)); color: var(--c, var(--pri)); }
+.grade strong { font-size: 19px; font-weight: 600; color: var(--ink); line-height: 1.25; }
+.bars { display: grid; gap: 10px; }
+.bar { display: grid; grid-template-columns: 22px minmax(0, 9.5em) minmax(0, 1fr) 4.2em; gap: 10px; align-items: center; font-size: 14.5px; }
+.bar .ic { width: 18px; height: 18px; color: var(--mute); }
+.bar .tr { height: 8px; border-radius: 99px; background: var(--soft); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.bar .tr i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--c, var(--pri)); transition: width .7s ease; }
+.bar .tr.todo { background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 12px); box-shadow: none; }
+.bar output { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink2); white-space: nowrap; }
+.bar output.todo { color: var(--pri); font-weight: 600; }
+.ex { font-size: 13.5px; color: var(--mute); }
+
+/* report detail */
+.sec { padding-block: clamp(40px, 6vw, 80px); }
+.sec.soft { background: var(--soft); }
+.sechd { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.sechd h2 { font-size: clamp(30px, 4vw, 44px); }
+.sechd p { color: var(--ink2); max-width: 34em; }
+.cats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.cat { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 20px; display: grid; gap: 14px; align-content: start; }
+.cat.wide { grid-column: 1 / -1; }
+.cat .ch { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.cat .ch .ci { width: 44px; height: 44px; border-radius: 10px; background: var(--pri-soft); color: var(--pri); display: grid; place-items: center; }
+.cat .ch h3 { font-size: 22px; font-weight: 400; letter-spacing: -0.015em; }
+.cat .ch p { font-size: 14px; color: var(--mute); }
+.mini { position: relative; width: 64px; height: 64px; }
+.mini svg { width: 100%; height: 100%; display: block; }
+.mini .trk { fill: none; stroke: var(--line); stroke-width: 12; }
+.mini .val { fill: none; stroke: var(--c, var(--pri)); stroke-width: 12; stroke-linecap: round; transition: stroke-dasharray .7s ease; }
+.mini .mid { position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mini .mid.todo { color: var(--pri); font-size: 12.5px; text-align: center; line-height: 1.1; white-space: pre-line; }
+.ck { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding-top: 12px; border-top: 1px solid var(--line); }
+.ck .st { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; margin-top: 1px; }
+.ck .st .ic { width: 15px; height: 15px; stroke-width: 2.4; }
+.ck .st.y { background: var(--ok-soft); color: var(--ok); }
+.ck .st.n { background: var(--fail-soft); color: var(--fail); }
+.ck .st.p { background: var(--warn-soft); color: var(--warn); }
+.ck .st.q { background: var(--pri-soft); color: var(--pri); }
+.ck .tx b { font-weight: 600; display: block; line-height: 1.35; }
+.ck .tx small { color: var(--mute); font-size: 13.5px; }
+.ck .pts { font-size: 14px; color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; padding-top: 2px; }
+.ck .ask { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.ck .ask button { border: 1px solid var(--input); background: var(--bg); border-radius: 999px; padding: 6px 13px; font-size: 14.5px; cursor: pointer; }
+.ck .ask button:hover { border-color: var(--pri); color: var(--pri); }
+.ck .ask button[aria-pressed="true"] { background: var(--pri); border-color: var(--pri); color: var(--on); }
+.found { display: inline-flex; gap: 5px; align-items: center; font-size: 12.5px; color: var(--ink2); background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; margin-top: 4px; }
+.found .ic { width: 13px; height: 13px; }
+
+/* fixes + money */
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+.fixes { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 22px; display: grid; gap: 14px; align-content: start; box-shadow: var(--shadow); }
+.fixes h3, .money h3 { font-size: 26px; }
+.fixes ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: f; }
+.fixes li { counter-increment: f; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+.fixes li::before { content: counter(f); width: 34px; height: 34px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fixes li b { display: block; font-weight: 600; }
+.fixes li span { color: var(--ink2); font-size: 15px; }
+.fixes li em { font-style: normal; font-weight: 600; color: var(--ok); white-space: nowrap; font-variant-numeric: tabular-nums; padding-top: 6px; }
+.fixes .empty { color: var(--mute); }
+.money { background: var(--navy); color: #fff; border-radius: 12px; padding: 22px; display: grid; gap: 16px; align-content: start; }
+.money p.s { color: #c7cbf2; font-size: 15px; }
+.sl { display: grid; gap: 4px; }
+.sl .lr { display: flex; justify-content: space-between; gap: 10px; font-size: 14.5px; color: #dfe2ff; }
+.sl output { font-weight: 600; font-variant-numeric: tabular-nums; color: #fff; }
+.sl input[type=range] { width: 100%; accent-color: #9c90ff; }
+.mbig { font-size: clamp(54px, 7.5vw, 84px); font-weight: 300; letter-spacing: -0.045em; line-height: .95; font-variant-numeric: tabular-nums; }
+.msub { color: #c7cbf2; font-size: 15px; }
+.msplit { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border-top: 1px solid rgba(255,255,255,.16); padding-top: 14px; }
+.msplit b { display: block; font-size: 30px; font-weight: 300; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.msplit span { font-size: 13.5px; color: #c7cbf2; }
+
+/* lead */
+.lead { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 32px; align-items: start; }
+.lead h2 { font-size: clamp(30px, 4vw, 44px); }
+.lead .copy p { margin-top: 14px; color: var(--ink2); }
+.gets { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
+.gets li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; color: var(--ink2); }
+.gets .ic { color: var(--pri); }
+form.lf, .done { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow2); padding: 22px; display: grid; gap: 14px; }
+.shopline { display: flex; gap: 10px; align-items: center; background: var(--soft); border-radius: 8px; padding: 10px 12px; font-size: 15px; }
+.shopline .ic { color: var(--pri); }
+.duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+fieldset.prefer { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+fieldset.prefer legend { font-size: 14px; font-weight: 600; color: var(--ink2); padding: 0; margin-bottom: 6px; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opts label { display: inline-flex; gap: 8px; align-items: center; border: 1px solid var(--input); border-radius: 999px; padding: 7px 14px; cursor: pointer; font-size: 15px; }
+.opts label:has(input:checked) { border-color: var(--pri); background: var(--pri-soft); color: var(--pri); }
+.opts input { accent-color: var(--pri); margin: 0; }
+.consent { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; font-size: 14.5px; color: var(--ink2); cursor: pointer; }
+.consent input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--pri); }
+.formnote { min-height: 1.3em; font-size: 14.5px; color: var(--ink2); }
+.formnote.err { color: var(--fail); }
+.done .okm { width: 44px; height: 44px; border-radius: 50%; background: var(--ok-soft); color: var(--ok); display: grid; place-items: center; }
+.done h3 { font-size: 26px; }
+
+/* behind */
+.behind { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.quote { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 26px; display: grid; gap: 14px; }
+.quote p { font-size: clamp(19px, 2.2vw, 23px); font-weight: 300; letter-spacing: -0.01em; line-height: 1.35; }
+.quote .sig { color: var(--mute); font-size: 14.5px; }
+.incl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.incl > div { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.incl .ic { color: var(--pri); width: 22px; height: 22px; margin-bottom: 4px; }
+.incl b { font-weight: 600; }
+.incl span { color: var(--ink2); font-size: 14.5px; }
+.price { grid-column: 1 / -1; font-size: 17px; color: var(--ink2); }
+.price b { color: var(--ink); font-weight: 600; }
+
+.owner { border: 1px dashed var(--input); border-radius: 12px; padding: 18px; display: grid; gap: 10px; }
+.owner h3 { font-size: 22px; }
+.ltable { overflow-x: auto; }
+.ltable table { border-collapse: collapse; width: 100%; font-size: 14.5px; min-width: 640px; }
+.ltable th, .ltable td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.ltable th { font-size: 13px; color: var(--mute); font-weight: 600; }
+footer { border-top: 1px solid var(--line); padding-block: 36px 48px; color: var(--mute); font-size: 14px; }
+footer .in { display: grid; gap: 10px; max-width: 900px; margin-inline: 0; }
+footer h3 { font-size: 20px; color: var(--ink); font-weight: 400; }
+
+@media (max-width: 920px) {
+  .hgrid, .two, .lead, .behind { grid-template-columns: minmax(0, 1fr); }
+  .cats { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .row3, .duo { grid-template-columns: minmax(0, 1fr); }
+  .big { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  .bar { grid-template-columns: 20px minmax(0, 1fr) 4.2em; }
+  .bar .tr { grid-column: 2 / -1; grid-row: 2; }
+  .incl { grid-template-columns: minmax(0, 1fr); }
+  .ck { grid-template-columns: 26px minmax(0, 1fr); }
+  .ck .pts { grid-column: 2; padding-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .dial .val, .mini .val, .bar .tr i { transition: none; } }
+</style>
+
+<!--SPRITE-->
+
+<header class="hero band">
+  <div class="mesh" aria-hidden="true"></div>
+  <div class="in">
+    <div class="top">
+      <span class="brand"><span class="mk"><svg class="ic"><use href="#i-phone"/></svg></span>Callback Crew</span>
+      <small>Free report card for handymen and trades around Cincinnati</small>
+    </div>
+    <div class="hgrid">
+      <div>
+        <h1>How easy are you to find, book and call back?</h1>
+        <p class="lede">Trade contractors are focused on delivering, not on being found. This free report card grades the five things that decide whether a customer calls you or the next shop, from Delhi to Mason.</p>
+        <div class="look" id="look">
+          <label class="lb" for="q">Look up your business</label>
+          <div class="trades" role="group" aria-label="Filter by trade">
+            <button type="button" data-t="" aria-pressed="true">All</button>
+            <button type="button" data-t="Plumbing" aria-pressed="false"><svg class="ic"><use href="#i-drop"/></svg>Plumbing</button>
+            <button type="button" data-t="HVAC" aria-pressed="false"><svg class="ic"><use href="#i-fan"/></svg>HVAC</button>
+            <button type="button" data-t="Electrical" aria-pressed="false"><svg class="ic"><use href="#i-bolt"/></svg>Electrical</button>
+            <button type="button" data-t="Roofing" aria-pressed="false"><svg class="ic"><use href="#i-roof"/></svg>Roofing</button>
+          </div>
+          <div class="field">
+            <svg class="ic"><use href="#i-search"/></svg>
+            <input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list" autocomplete="off" placeholder="Business name">
+            <button type="button" class="x" id="clearQ" aria-label="Clear" hidden><svg class="ic"><use href="#i-x"/></svg></button>
+          </div>
+          <ul class="list" id="results" role="listbox" hidden></ul>
+          <button type="button" class="linkish" id="openSelf"><svg class="ic"><use href="#i-wrench"/></svg>Handyman, or not on the list? Grade it yourself</button>
+          <div class="selfform" id="selfForm" hidden>
+            <div class="row3">
+              <div class="inp"><label for="sName">Business name</label><input id="sName" type="text" autocomplete="organization"></div>
+              <div class="inp"><label for="sTrade">Trade</label>
+                <select id="sTrade"><option>Handyman</option><option>Plumbing</option><option>HVAC</option><option>Electrical</option><option>Roofing</option><option>Painting</option><option>Other trade</option></select></div>
+              <div class="inp"><label for="sTown">Town</label><input id="sTown" type="text" placeholder="Westwood"></div>
+            </div>
+            <button type="button" class="pill go" id="startSelf" style="justify-self:start">Start my report card</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="sum" aria-live="polite">
+        <div class="hd"><b id="sumName">Example Handyman Co.</b><span id="sumMeta">Handyman · Westwood</span></div>
+        <div class="big">
+          <div class="dial" id="dial"></div>
+          <div class="grade">
+            <span class="lt" id="sumLetter">C</span>
+            <strong id="sumVerdict">Leaving calls on the table</strong>
+            <span id="sumNote">5 of 5 sections graded</span>
+          </div>
+        </div>
+        <div class="bars" id="bars"></div>
+        <p class="ex" id="sumEx">This is a made-up example. Look up your business to see your own.</p>
+      </aside>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="sec band soft" id="report">
+    <div class="in">
+      <div class="sechd">
+        <h2 id="repTitle">The full report card</h2>
+        <p id="repNote">Some answers come from what we found on your site. The rest only you know, so tap an answer and your grade updates as you go.</p>
+      </div>
+      <div class="cats" id="cats"></div>
+    </div>
+  </section>
+
+  <section class="sec band">
+    <div class="in two">
+      <div class="fixes">
+        <h3>Your top fixes</h3>
+        <ol id="fixes"></ol>
+      </div>
+      <div class="money">
+        <h3>What missed calls could cost</h3>
+        <p class="s">About 27% of calls to home service shops go unanswered, and under 3% of those callers leave a voicemail. Move the sliders to fit your shop.</p>
+        <div class="sl"><div class="lr"><label for="cCalls">Calls a week</label><output id="oCalls" class="num">25</output></div><input id="cCalls" type="range" min="5" max="120" step="1" value="25"></div>
+        <div class="sl"><div class="lr"><label for="cBook">Calls that turn into jobs</label><output id="oBook" class="num">40%</output></div><input id="cBook" type="range" min="10" max="80" step="5" value="40"></div>
+        <div class="sl"><div class="lr"><label for="cJob">Average job</label><output id="oJob" class="num">$350</output></div><input id="cJob" type="range" min="100" max="3000" step="50" value="350"></div>
+        <div>
+          <div class="mbig" id="mMonth">$0</div>
+          <p class="msub">in jobs a month that may go to the next shop</p>
+        </div>
+        <div class="msplit">
+          <div><b id="mCalls">0</b><span>missed calls a month with no message</span></div>
+          <div><b id="mYear">$0</b><span>a year, at the same pace</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec band soft" id="leadSec">
+    <div class="in lead">
+      <div class="copy">
+        <h2>Want someone to walk you through it?</h2>
+        <p>The report card is the quick version. Ask for the full one and a real person looks at your Google listing, the searches your customers type and who shows up instead of you. It's free.</p>
+        <ul class="gets">
+          <li><svg class="ic"><use href="#i-search"/></svg><span>The local searches a customer would type, and who shows up first</span></li>
+          <li><svg class="ic"><use href="#i-copy"/></svg><span>Listings that disagree on your name, hours or phone</span></li>
+          <li><svg class="ic"><use href="#i-list"/></svg><span>A short fix list in the order we'd do it, whether you hire us or not</span></li>
+        </ul>
+      </div>
+      <div>
+        <form class="lf" id="leadForm" novalidate>
+          <div class="shopline"><svg class="ic"><use href="#i-pin"/></svg><span id="leadShop">Look up your business first, or grade it yourself</span></div>
+          <div class="duo">
+            <div class="inp"><label for="lName">Your name</label><input id="lName" type="text" autocomplete="name"></div>
+            <div class="inp"><label for="lPhone">Cell phone</label><input id="lPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(513) "></div>
+          </div>
+          <div class="inp"><label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="email"></div>
+          <fieldset class="prefer">
+            <legend>Best way to reach you</legend>
+            <div class="opts">
+              <label><input type="radio" name="pref" value="text" checked> Text</label>
+              <label><input type="radio" name="pref" value="email"> Email</label>
+              <label><input type="radio" name="pref" value="call"> Give me a call</label>
+            </div>
+          </fieldset>
+          <label class="consent" for="lConsent"><input id="lConsent" type="checkbox"><span>It's OK to text me about my report. A few messages at most, and reply STOP anytime.</span></label>
+          <button type="submit" class="pill go" id="lSend" style="justify-self:start"><svg class="ic"><use href="#i-send"/></svg>Send me the full report</button>
+          <p class="formnote" id="formNote" role="status"></p>
+        </form>
+        <div class="done" id="leadDone" hidden>
+          <div class="okm"><svg class="ic"><use href="#i-check"/></svg></div>
+          <h3>Got it. Talk soon.</h3>
+          <p id="doneText">[Your name] will put together your full report and reach out the way you picked.</p>
+          <button type="button" class="pill line" id="editLead" style="justify-self:start">Change my details</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec band">
+    <div class="in behind">
+      <div class="quote">
+        <p>I'm a local Cincinnati marketer with 20 years of experience who's helped dozens of local companies with their web presence.</p>
+        <p>I want to lend a helping hand to local companies without breaking the bank, not sell you on a crazy marketing platform and strategy you don't need.</p>
+        <span class="sig">[Your name], Callback Crew · Cincinnati</span>
+      </div>
+      <div class="incl">
+        <div><svg class="ic"><use href="#i-globe"/></svg><b>A fast website with booking</b><span>So a customer can call, book or ask for an estimate from a phone.</span></div>
+        <div><svg class="ic"><use href="#i-map"/></svg><b>Google profile upkeep</b><span>Hours, photos and posts kept current, so the listings match.</span></div>
+        <div><svg class="ic"><use href="#i-chat"/></svg><b>Text back on missed calls</b><span>It reaches back out if you can't pick up the phone.</span></div>
+        <div><svg class="ic"><use href="#i-star"/></svg><b>Review requests</b><span>A friendly ask after each job, so good work shows up online.</span></div>
+        <p class="price">For a few hundred dollars a month it's hands off: <b>$450 a month, no setup fee, 6-month minimum.</b></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec band" id="ownerSec" hidden>
+    <div class="in owner">
+      <h3>Requests from this page</h3>
+      <p class="ex">Only you see this panel. Each row is a business that asked for its full report.</p>
+      <div class="ltable"><table><thead><tr><th>When</th><th>Business</th><th>Grade</th><th>Name</th><th>Phone</th><th>Email</th><th>Reach by</th><th>Texts OK</th></tr></thead><tbody id="leadRows"><tr><td colspan="8">Loading...</td></tr></tbody></table></div>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <div class="in">
+    <h3>How the grade works</h3>
+    <p>Five sections add up to 100: website 25, online booking 20, Google profile 20, reviews 20, missed-call follow-up 15. Letter grades: A is 90 and up, B 80, C 70, D 60, F below 60.</p>
+    <p>Website and booking answers for listed businesses come from each shop's own site, read on Nov 10, 2026 (222 plumbing, HVAC, electrical and roofing shops). Handymen aren't on that list yet, so they grade themselves. Google ratings show only where a public page stated them. Nobody contacted any business. We didn't measure page speed or Google Maps rank, and we don't read Google profiles automatically, so those questions are yours to answer.</p>
+    <p>Missed-call figures: Invoca's home services call data, May 2024 (27% of calls unanswered; under 3% of callers who reach voicemail leave a message).</p>
+  </div>
+</footer>
+
+<script id="shopData" type="application/json"><!--DATA--></script>
+<script>
+(function () {
+  "use strict";
+  var DATA = JSON.parse(document.getElementById("shopData").textContent);
+  function $(id) { return document.getElementById(id); }
+  function norm(s) { return String(s || "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9 ]+/g, " ").replace(/\b(llc|inc|co|company|corp|the|ltd)\b/g, " ").replace(/\s+/g, " ").trim(); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function icon(id) { var ns = "http://www.w3.org/2000/svg"; var s = document.createElementNS(ns, "svg"); s.setAttribute("class", "ic"); s.setAttribute("aria-hidden", "true"); var u = document.createElementNS(ns, "use"); u.setAttribute("href", "#" + id); s.appendChild(u); return s; }
+  var SHOPS = DATA.shops.map(function (s, i) { s.id = i; s.key = norm(s.n); return s; });
+  var TRADE_ICON = { Plumbing: "i-drop", HVAC: "i-fan", Electrical: "i-bolt", Roofing: "i-roof" };
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---- grading model
+  var YN = [["Yes", true], ["No", false]];
+  var C = {
+    hasSite: { label: "You have a website", q: "Do you have a website?", opts: YN, max: 0, gate: true },
+    tap: { label: "Tap-to-call phone number", q: "Can a customer tap your number to call from your site?", opts: YN, max: 7, fix: ["Make your number tap-to-call", "A customer on a phone should be able to call you in one tap."] },
+    cta: { label: "Call button up top", q: "Is there a call button before any scrolling?", opts: YN, max: 6, fix: ["Put a call button at the top of every page", "Most people decide in the first screen."] },
+    text: { label: "A way to text you", q: "Can customers text you from the site?", opts: YN, max: 4, fix: ["Add a way to text you", "Plenty of homeowners would rather text than call."] },
+    hrs: { label: "Hours or after-hours info", q: "Does the site list your hours or what happens after hours?", opts: YN, max: 4, fix: ["List your hours and after-hours plan", "So people know when to expect a call back."] },
+    https: { label: "Secure site (https)", q: "Does your web address start with https, with a padlock?", opts: YN, max: 4, fix: ["Turn on a secure connection", "Browsers warn people away from sites without https."] },
+    book: { label: "Book or ask for an estimate online", q: "Can a customer book a time or ask for an estimate online?", opts: [["Book online", "sched"], ["A contact form", "form"], ["Neither", "none"]], pts: { sched: 20, form: 10, none: 0 }, max: 20,
+      fix: ["Let customers book online", "A job lands on your calendar without phone tag, even at 10 at night."] },
+    gclaim: { label: "Google profile claimed and verified", q: "Have you claimed and verified your Google business profile?", opts: [["Yes", true], ["No", false], ["Not sure", false]], max: 8, fix: ["Claim your Google business profile", "It's free, and it's where most local searches end up."] },
+    gmatch: { label: "Google hours and phone match your site", q: "Do your hours and phone on Google match your website?", opts: [["Yes", true], ["No", false], ["Not sure", false]], max: 6, fix: ["Make Google match your website", "Same hours, same phone, same service area everywhere."] },
+    gphotos: { label: "New photos in the last 3 months", q: "Have you added photos to Google in the last 3 months?", opts: YN, max: 3, fix: ["Add a few real job photos to Google", "Fresh photos of real work make a listing feel alive."] },
+    gposts: { label: "A Google post in the last month", q: "Have you posted an update on Google in the last month?", opts: YN, max: 3, fix: ["Post on Google once a month", "A recent job or a seasonal tip is plenty."] },
+    rating: { label: "Google rating", q: "What's your Google rating?", opts: [["4.7 or higher", "a"], ["4.3 to 4.6", "b"], ["4.0 to 4.2", "c"], ["Under 4, or none", "d"]], pts: { a: 8, b: 6, c: 4, d: 0 }, max: 8, fix: ["Lift your rating", "Ask your happiest customers first, right after the job."] },
+    count: { label: "Number of Google reviews", q: "About how many Google reviews do you have?", opts: [["100 or more", "a"], ["40 to 99", "b"], ["10 to 39", "c"], ["Under 10", "d"]], pts: { a: 8, b: 6, c: 4, d: 1 }, max: 8, fix: ["Get more reviews", "Shops with dozens of recent reviews get picked first."] },
+    askrev: { label: "A review request after every job", q: "Do you ask for a review after every job?", opts: [["Every job", true], ["Sometimes", "some"], ["Not really", false]], pts: { "true": 4, some: 2, "false": 0 }, max: 4, fix: ["Ask for a review after every job", "A friendly text the same day gets the most yeses."] },
+    follow: { label: "What happens when you miss a call", q: "When you can't pick up, what happens?", opts: [["A text goes out automatically", "auto"], ["Voicemail, I call back same day", "same"], ["I call back when I can", "later"], ["Nothing reliable", "none"]], pts: { auto: 15, same: 7, later: 3, none: 0 }, max: 15,
+      fix: ["Text back every missed call", "An automatic text keeps the customer from calling the next shop."] }
+  };
+  var CATS = [
+    { k: "site", icon: "i-globe", name: "Website", sub: "Can a customer on a phone reach you fast?", max: 25, checks: ["hasSite", "tap", "cta", "text", "hrs", "https"] },
+    { k: "book", icon: "i-calendar", name: "Online booking", sub: "Can they get on your schedule without a phone call?", max: 20, checks: ["book"] },
+    { k: "gbp", icon: "i-map", name: "Google profile", sub: "What people see before they ever reach your site", max: 20, checks: ["gclaim", "gmatch", "gphotos", "gposts"] },
+    { k: "rev", icon: "i-star", name: "Reviews", sub: "Whether strangers trust you on first look", max: 20, checks: ["rating", "count", "askrev"] },
+    { k: "miss", icon: "i-voicemail", name: "Missed-call follow-up", sub: "What happens when you're on a ladder and the phone rings", max: 15, checks: ["follow"] }
+  ];
+  var SITE_KEYS = ["tap", "cta", "text", "hrs", "https", "book"];
+
+  var cur = null, ans = {}, found = {};
+  function ptsOf(k) {
+    var c = C[k], v = ans[k];
+    if (c.gate) return 0;
+    if (ans.hasSite === false && SITE_KEYS.indexOf(k) >= 0) return 0;
+    if (v === undefined) return null;
+    if (c.pts) return c.pts[String(v)] || 0;
+    return v === true ? c.max : 0;
+  }
+  function needs(k) { if (C[k].gate) return ans.hasSite === undefined; if (ans.hasSite === false && SITE_KEYS.indexOf(k) >= 0) return false; return ans[k] === undefined; }
+  function catScore(cat) {
+    var s = 0, open = 0;
+    cat.checks.forEach(function (k) { if (needs(k)) open++; else s += ptsOf(k) || 0; });
+    return { pts: s, open: open };
+  }
+  function letter(p) { return p >= 90 ? "A" : p >= 80 ? "B" : p >= 70 ? "C" : p >= 60 ? "D" : "F"; }
+  function tone(p) { return p >= 80 ? ["var(--ok)", "var(--ok-soft)"] : p >= 60 ? ["var(--warn)", "var(--warn-soft)"] : ["var(--fail)", "var(--fail-soft)"]; }
+  function verdict(p) { return p >= 90 ? "Easy to find, book and call back" : p >= 80 ? "In good shape, with a few leaks" : p >= 70 ? "Solid, but calls are slipping through" : p >= 60 ? "Leaving calls on the table" : "Hard to find and hard to book"; }
+  function ring(pct, cls) {
+    var r = cls === "mini" ? 50 : 52;
+    var v = pct == null ? "" : '<circle cx="60" cy="60" r="' + r + '" class="val" pathLength="100" stroke-dasharray="' + Math.max(0.01, pct) + ' 100" transform="rotate(-90 60 60)"/>';
+    return '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="' + r + '" class="trk"/>' + v + "</svg>";
+  }
+
+  // ---- render
+  function totals() {
+    var got = 0, max = 0, done = 0;
+    var per = CATS.map(function (cat) { var s = catScore(cat); if (!s.open) { got += s.pts; max += cat.max; done++; } return s; });
+    return { per: per, done: done, pct: max ? Math.round(got / max * 100) : null, all: done === CATS.length, got: got };
+  }
+  function renderSummary(t) {
+    $("sumName").textContent = cur.name;
+    $("sumMeta").textContent = cur.trade + (cur.town ? " · " + cur.town : "");
+    var d = $("dial");
+    var col = t.pct == null ? null : tone(t.pct);
+    d.innerHTML = ring(t.pct, "dial");
+    d.style.setProperty("--c", col ? col[0] : "var(--pri)");
+    var mid = el("div", "mid"); mid.appendChild(el("b", "", t.pct == null ? "–" : String(t.pct))); mid.appendChild(el("small", "", "out of 100")); d.appendChild(mid);
+    var L = $("sumLetter"); L.textContent = t.pct == null ? "?" : letter(t.pct);
+    L.style.setProperty("--c", col ? col[0] : "var(--pri)"); L.style.setProperty("--cs", col ? col[1] : "var(--pri-soft)");
+    $("sumVerdict").textContent = t.pct == null ? "Answer a few questions to get your grade" : verdict(t.pct);
+    $("sumNote").textContent = t.all ? "All 5 sections graded" : t.done + " of 5 sections graded so far";
+    var bars = $("bars"); bars.textContent = "";
+    CATS.forEach(function (cat, i) {
+      var s = t.per[i], row = el("div", "bar");
+      row.appendChild(icon(cat.icon)); row.appendChild(el("span", "", cat.name));
+      var tr = el("div", "tr" + (s.open ? " todo" : "")), fill = el("i");
+      if (!s.open) { var p = s.pts / cat.max * 100; fill.style.setProperty("--c", tone(p)[0]); fill.style.width = (reduce ? p : 0) + "%"; requestAnimationFrame(function () { fill.style.width = p + "%"; }); }
+      tr.appendChild(fill); row.appendChild(tr);
+      var o = el("output", s.open ? "todo" : "", s.open ? s.open + " to answer" : s.pts + " / " + cat.max); row.appendChild(o);
+      bars.appendChild(row);
+    });
+    $("sumEx").hidden = cur.source !== "example";
+  }
+  function renderCats(t) {
+    var wrap = $("cats"); wrap.textContent = "";
+    CATS.forEach(function (cat, i) {
+      var s = t.per[i], card = el("article", "cat" + (cat.k === "miss" ? " wide" : ""));
+      var ch = el("div", "ch"), ci = el("span", "ci"); ci.appendChild(icon(cat.icon)); ch.appendChild(ci);
+      var hd = el("div"); hd.appendChild(el("h3", "", cat.name)); hd.appendChild(el("p", "", cat.sub)); ch.appendChild(hd);
+      var mini = el("div", "mini"), p = s.open ? null : s.pts / cat.max * 100;
+      mini.innerHTML = ring(p, "mini"); if (p != null) mini.style.setProperty("--c", tone(p)[0]);
+      mini.appendChild(el("div", "mid" + (s.open ? " todo" : ""), s.open ? s.open + " to\nanswer" : s.pts + "/" + cat.max));
+      ch.appendChild(mini); card.appendChild(ch);
+      cat.checks.forEach(function (k) {
+        var c = C[k];
+        if (c.gate && found.hasSite && ans.hasSite === true) return;
+        if (!c.gate && ans.hasSite === false && SITE_KEYS.indexOf(k) >= 0) {
+          card.appendChild(row(k, "n", c.label, "Needs a website first", "0 / " + c.max, false)); return;
+        }
+        var v = ans[k], pt = ptsOf(k), st = v === undefined ? "q" : c.gate ? (v ? "y" : "n") : pt >= c.max ? "y" : pt > 0 ? "p" : "n";
+        var sub = found[k] ? "" : v === undefined ? c.q : "";
+        card.appendChild(row(k, st, v === undefined ? c.label : labelFor(k, v), sub, c.gate ? "" : (pt == null ? c.max + " pts" : pt + " / " + c.max), !found[k]));
+      });
+      wrap.appendChild(card);
+    });
+  }
+  function labelFor(k, v) {
+    var c = C[k];
+    if (k === "hasSite") return v ? "You have a website" : "No website yet";
+    if (c.pts) { var o = c.opts.filter(function (x) { return String(x[1]) === String(v); })[0]; return c.label + ": " + (o ? o[0].toLowerCase() : ""); }
+    return v === true ? c.label : "No " + c.label.charAt(0).toLowerCase() + c.label.slice(1);
+  }
+  function row(k, st, label, sub, pts, askable) {
+    var r = el("div", "ck"), s = el("span", "st " + st);
+    s.appendChild(icon(st === "y" ? "i-check" : st === "q" ? "i-q" : st === "p" ? "i-warn" : "i-x")); r.appendChild(s);
+    var tx = el("div", "tx"); tx.appendChild(el("b", "", label)); if (sub) tx.appendChild(el("small", "", sub));
+    if (found[k]) { var f = el("span", "found"); f.appendChild(icon("i-search")); f.appendChild(document.createTextNode(found[k])); tx.appendChild(f); }
+    r.appendChild(tx); r.appendChild(el("span", "pts", pts));
+    if (askable) {
+      var a = el("div", "ask");
+      C[k].opts.forEach(function (o) {
+        var b = el("button", "", o[0]); b.type = "button";
+        var first = C[k].opts.filter(function (x) { return x[1] === ans[k]; })[0];
+        var on = ans[k] !== undefined && (ansLabel[k] !== undefined ? ansLabel[k] === o[0] : !!first && first[0] === o[0]);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        b.addEventListener("click", function () { ans[k] = o[1]; ansLabel[k] = o[0]; update(k); });
+        a.appendChild(b);
+      });
+      r.appendChild(a);
+    }
+    return r;
+  }
+  var ansLabel = {};
+  function renderFixes() {
+    var list = [];
+    Object.keys(C).forEach(function (k) {
+      var c = C[k]; if (!c.fix) return;
+      if (ans.hasSite === false && SITE_KEYS.indexOf(k) >= 0) return;
+      var p = ptsOf(k); if (p == null || p >= c.max) return;
+      list.push({ k: k, gain: c.max - p, fix: c.fix });
+    });
+    if (ans.hasSite === false) list.push({ k: "site", gain: 45, fix: ["Get a simple, fast website with booking", "Most customers look you up before they call. It's worth up to 45 points here."] });
+    list.sort(function (a, b) { return b.gain - a.gain; });
+    var ol = $("fixes"); ol.textContent = "";
+    if (!list.length) { ol.appendChild(el("li", "empty", "Nothing to fix in what's graded so far. Answer the open questions to see the rest.")); return; }
+    list.slice(0, 4).forEach(function (f) {
+      var li = el("li"), d = el("div"); d.appendChild(el("b", "", f.fix[0])); d.appendChild(el("span", "", f.fix[1]));
+      li.appendChild(d); li.appendChild(el("em", "", "+" + f.gain + " pts")); ol.appendChild(li);
+    });
+  }
+  function update(changed) {
+    var t = totals();
+    renderSummary(t); renderCats(t); renderFixes();
+    $("leadShop").textContent = cur.source === "example" ? "Look up your business first, or grade it yourself" : cur.name + (cur.town ? ", " + cur.town : "") + (t.pct == null ? "" : " · grade " + letter(t.pct) + " (" + t.pct + ")");
+    if (changed) {
+      var nextQ = document.querySelector(".ck .st.q");
+      if (nextQ && !reduce) { var r = nextQ.getBoundingClientRect(); if (r.top > innerHeight - 80 || r.top < 0) nextQ.parentNode.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    }
+  }
+  function load(r) {
+    cur = r; ans = {}; found = {}; ansLabel = {};
+    if (r.shop) {
+      var s = r.shop;
+      if (s.k === "nosite") { ans.hasSite = false; found.hasSite = "No website found in our Nov 10 check"; }
+      else if (s.k === "read") {
+        ans.hasSite = true; found.hasSite = "Found";
+        var c = s.c;
+        ans.tap = !!c.tap; ans.cta = !!c.cta; ans.text = !!c.text; ans.hrs = c.hrs !== "none"; ans.https = !!c.https; ans.book = c.book || "none";
+        SITE_KEYS.forEach(function (k) { found[k] = "Found on your site, Nov 10"; });
+      } else { ans.hasSite = true; found.hasSite = "Found"; }
+      if (s.g) {
+        var rt = s.g[0], n = s.g[1];
+        ans.rating = rt >= 4.7 ? "a" : rt >= 4.3 ? "b" : rt >= 4 ? "c" : "d"; found.rating = rt.toFixed(1) + " stars on a public page";
+        ans.count = n >= 100 ? "a" : n >= 40 ? "b" : n >= 10 ? "c" : "d"; found.count = n + " reviews on a public page";
+      }
+    }
+    if (r.preset) { Object.keys(r.preset).forEach(function (k) { ans[k] = r.preset[k]; }); }
+    $("repTitle").textContent = r.source === "example" ? "The full report card (example)" : "Report card for " + r.name;
+    update(false);
+  }
+
+  // ---- lookup
+  var tradeFilter = "", active = -1, shown = [];
+  var q = $("q"), list = $("results");
+  function search(text) {
+    var t = norm(text); if (!t) return [];
+    var words = t.split(" "), out = [];
+    SHOPS.forEach(function (s) {
+      if (tradeFilter && s.t !== tradeFilter) return;
+      if (!words.every(function (w) { return s.key.indexOf(w) >= 0; })) return;
+      out.push([s.key.indexOf(t) === 0 ? 0 : s.key.indexOf(t) > 0 ? 1 : 2, s]);
+    });
+    out.sort(function (a, b) { return a[0] - b[0] || a[1].n.localeCompare(b[1].n); });
+    return out.slice(0, 8).map(function (x) { return x[1]; });
+  }
+  function hl(name, text) {
+    var frag = document.createDocumentFragment(), t = String(text || "").trim().toLowerCase(), i = t ? name.toLowerCase().indexOf(t) : -1;
+    if (i < 0) { frag.appendChild(document.createTextNode(name)); return frag; }
+    frag.appendChild(document.createTextNode(name.slice(0, i))); frag.appendChild(el("mark", "", name.slice(i, i + t.length))); frag.appendChild(document.createTextNode(name.slice(i + t.length)));
+    return frag;
+  }
+  function showList() {
+    var text = q.value; $("clearQ").hidden = !text; list.textContent = ""; active = -1;
+    if (!norm(text)) { list.hidden = true; q.setAttribute("aria-expanded", "false"); return; }
+    shown = search(text);
+    if (!shown.length) list.appendChild(el("li", "none", "No match on our list. Use \"grade it yourself\" below."));
+    shown.forEach(function (s, i) {
+      var li = el("li"); li.id = "opt" + i; li.setAttribute("role", "option"); li.setAttribute("aria-selected", "false");
+      var tb = el("span", "tb"); tb.appendChild(icon(TRADE_ICON[s.t] || "i-wrench")); li.appendChild(tb);
+      var d = el("div"), b = el("b"); b.appendChild(hl(s.n, text)); d.appendChild(b); d.appendChild(el("small", "", s.t + " · " + s.town + ", " + s.st)); li.appendChild(d);
+      li.addEventListener("mousedown", function (e) { e.preventDefault(); pick(s); });
+      list.appendChild(li);
+    });
+    list.hidden = false; q.setAttribute("aria-expanded", "true");
+  }
+  function setActive(i) {
+    var items = list.querySelectorAll("li[role=option]"); if (!items.length) return;
+    active = (i + items.length) % items.length;
+    items.forEach(function (n, j) { n.setAttribute("aria-selected", j === active ? "true" : "false"); });
+    q.setAttribute("aria-activedescendant", "opt" + active);
+  }
+  function goReport() { $("report").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }
+  function pick(s) {
+    q.value = s.n; list.hidden = true; q.setAttribute("aria-expanded", "false"); $("selfForm").hidden = true;
+    load({ source: "list", name: s.n, trade: s.t, town: s.town, shop: s });
+    if (innerWidth < 920) $("dial").parentNode.parentNode.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }
+  q.addEventListener("input", showList);
+  q.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown") { e.preventDefault(); if (list.hidden) showList(); setActive(active + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
+    else if (e.key === "Enter") { e.preventDefault(); if (active >= 0 && shown[active]) pick(shown[active]); else if (shown.length === 1) pick(shown[0]); }
+    else if (e.key === "Escape") { list.hidden = true; q.setAttribute("aria-expanded", "false"); }
+  });
+  q.addEventListener("blur", function () { setTimeout(function () { list.hidden = true; q.setAttribute("aria-expanded", "false"); }, 120); });
+  $("clearQ").addEventListener("click", function () { q.value = ""; showList(); q.focus(); });
+  document.querySelectorAll(".trades button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      tradeFilter = b.getAttribute("data-t");
+      document.querySelectorAll(".trades button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      if (q.value) showList();
+    });
+  });
+  $("openSelf").addEventListener("click", function () { var f = $("selfForm"); f.hidden = !f.hidden; if (!f.hidden) { if (q.value && !$("sName").value) $("sName").value = q.value; $("sName").focus(); } });
+  $("startSelf").addEventListener("click", function () {
+    var n = $("sName").value.trim();
+    if (!n) { $("sName").focus(); return; }
+    load({ source: "self", name: n, trade: $("sTrade").value, town: $("sTown").value.trim() });
+    goReport();
+  });
+
+  // ---- missed-call money
+  var FMT = new Intl.NumberFormat("en-US");
+  function calc() {
+    var calls = +$("cCalls").value, book = +$("cBook").value / 100, job = +$("cJob").value;
+    $("oCalls").textContent = calls; $("oBook").textContent = Math.round(book * 100) + "%"; $("oJob").textContent = "$" + FMT.format(job);
+    var missed = calls * 52 / 12 * 0.27 * (1 - 0.03), month = missed * book * job;
+    $("mCalls").textContent = FMT.format(Math.round(missed));
+    $("mMonth").textContent = "$" + FMT.format(Math.round(month / 10) * 10);
+    $("mYear").textContent = "$" + FMT.format(Math.round(month * 12 / 100) * 100);
+  }
+  ["cCalls", "cBook", "cJob"].forEach(function (id) { $(id).addEventListener("input", calc); });
+  calc();
+
+  // ---- example on load (made up)
+  load({ source: "example", name: "Example Handyman Co.", trade: "Handyman", town: "Westwood",
+    preset: { hasSite: true, tap: true, cta: false, text: false, hrs: true, https: true, book: "form", gclaim: true, gmatch: false, gphotos: false, gposts: false, rating: "a", count: "c", askrev: "some", follow: "later" } });
+
+  // ---- lead capture (db) and owner panel
+  var db = null, user = null, uid = null;
+  function note(msg, err) { var n = $("formNote"); n.textContent = msg; n.className = "formnote" + (err ? " err" : ""); }
+  function prefVal() { var x = document.querySelector("input[name=pref]:checked"); return x ? x.value : "text"; }
+  var capsReady = (window.claude && typeof window.claude.use === "function")
+    ? Promise.all([window.claude.use("db"), window.claude.use("user")]).then(function (r) { db = r[0]; user = r[1]; return user && user.id ? user.id() : null; }).then(function (id) { uid = id; return startOwner(); }).catch(function () {})
+    : Promise.resolve();
+  function msgRow(rows, text) { rows.textContent = ""; var tr = el("tr"), td = el("td", "", text); td.colSpan = 8; tr.appendChild(td); rows.appendChild(tr); }
+  function startOwner() {
+    if (!db || !user || typeof user.isOwner !== "function") return;
+    return Promise.resolve(user.isOwner()).then(function (own) {
+      if (!own) return;
+      $("ownerSec").hidden = false;
+      var rows = $("leadRows"), timer = setTimeout(function () { msgRow(rows, "Requests didn't load. Reopen the page to try again."); }, 10000);
+      db.collection("leads").orderBy("at", "desc").limit(200).onSnapshot(function (snap) {
+        clearTimeout(timer); rows.textContent = "";
+        if (!snap.docs.length) { msgRow(rows, "No requests yet. When a business asks for its full report, it shows up here."); return; }
+        snap.docs.forEach(function (d) {
+          var x = d.data() || {}, tr = el("tr");
+          var when = x.at ? new Date(x.at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+          [when, (x.shop || "") + (x.town ? " · " + x.town : "") + (x.trade ? " · " + x.trade : ""), x.score != null ? (x.grade || "") + " " + x.score : "", x.name || "", x.phone || "", x.email || "", x.prefer || "", x.textOk ? "Yes" : "No"]
+            .forEach(function (v) { tr.appendChild(el("td", "", String(v))); });
+          rows.appendChild(tr);
+        });
+      }, function () { clearTimeout(timer); msgRow(rows, "Requests couldn't load in this view."); });
+    });
+  }
+  $("leadForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = $("lName").value.trim(), phone = $("lPhone").value.trim(), email = $("lEmail").value.trim(), pref = prefVal(), textOk = $("lConsent").checked;
+    if (!cur || cur.source === "example") { note("Look up your business above first, or grade it yourself, so we know which report to send.", true); q.focus(); return; }
+    if (!name) { note("Add your name so we know who to ask for.", true); $("lName").focus(); return; }
+    if (!phone && !email) { note("Add a cell phone or an email so we can reach you.", true); $("lPhone").focus(); return; }
+    if (phone && phone.replace(/\D/g, "").length < 10) { note("That phone number looks short. Include the area code.", true); $("lPhone").focus(); return; }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { note("That email doesn't look complete. Check it and try again.", true); $("lEmail").focus(); return; }
+    if ((pref === "text" || pref === "call") && !phone) { note("Add a cell phone for a " + pref + ", or pick email.", true); $("lPhone").focus(); return; }
+    if (pref === "email" && !email) { note("Add an email, or pick text or a call.", true); $("lEmail").focus(); return; }
+    if (pref === "text" && !textOk) { note("Tick the box to say texts are OK, or pick email or a call.", true); return; }
+    $("lSend").disabled = true; note("Saving...");
+    capsReady.then(function () {
+      if (!db || !uid) { $("lSend").disabled = false; note("Saving isn't turned on in this view yet. Reach [Your name] at [Phone number] or [Email] and mention your business.", true); return; }
+      var t = totals(), answers = {};
+      Object.keys(ans).forEach(function (k) { answers[k] = ans[k]; });
+      var doc = { shop: cur.name, trade: cur.trade, town: cur.town || "", source: cur.source, shopIndex: cur.shop ? cur.shop.id : null,
+        score: t.pct, grade: t.pct == null ? "" : letter(t.pct), sectionsDone: t.done, answers: answers,
+        name: name, phone: phone, email: email, prefer: pref, textOk: textOk, at: new Date().toISOString() };
+      return db.collection("leads").doc(uid).set(doc).then(function () {
+        $("leadForm").hidden = true; $("leadDone").hidden = false;
+        $("doneText").textContent = "[Your name] will put together the full report for " + cur.name + " and reach out by " + (pref === "call" ? "phone" : pref) + ".";
+        $("lSend").disabled = false; note("");
+      }, function () { $("lSend").disabled = false; note("That didn't save. Try once more, or reach [Your name] at [Phone number].", true); });
+    });
+  });
+  $("editLead").addEventListener("click", function () { $("leadDone").hidden = true; $("leadForm").hidden = false; });
+})();
+</script>

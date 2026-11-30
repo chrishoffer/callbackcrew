@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Missed Money Check | Callback Crew, Cincinnati</title>
+<meta name="description" content="A free check for Greater Cincinnati plumbers, HVAC shops, electricians and roofers: look up your shop and see how many calls and jobs may be slipping away.">
+<meta name="theme-color" content="#0e0f0c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap">
+<style>
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+/* Layout: money-first. A near-black band carries the lookup and a heavy headline; the report sits on a
+   sage canvas in big rounded white cards; one lime-green accent marks the thing to do and the money figure. */
+:root {
+  --ground: #e8ebe6; --paper: #ffffff; --ink: #0e0f0c; --muted: #454745; --line: #d3d8cf;
+  --hero: #0e0f0c; --hero-ink: #e8ebe6; --hero-muted: #a9ada5; --hero-line: #2c2f29;
+  --bridge: #163300; --bridge-soft: #e2f6d5; --van: #9fe870; --van-ink: #0e0f0c;
+  --fail: #a72027; --fail-soft: #fbe1e1; --warn: #8a4d00; --warn-soft: #fff1bf; --ok: #054d28; --ok-soft: #e2f6d5;
+  --display: "Figtree", "Helvetica Neue", Arial, sans-serif;
+  --body: "Figtree", "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #121410; --paper: #1c1f1a; --ink: #e8ebe6; --muted: #a9ada5; --line: #30342c;
+    --hero: #0a0b09; --hero-ink: #e8ebe6; --hero-muted: #a9ada5; --hero-line: #2c2f29;
+    --bridge: #9fe870; --bridge-soft: #22301a; --van: #9fe870; --van-ink: #0e0f0c;
+    --fail: #ff7a7e; --fail-soft: #3a1214; --warn: #ffd11a; --warn-soft: #3a300f; --ok: #7fdc93; --ok-soft: #173020;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #121410; --paper: #1c1f1a; --ink: #e8ebe6; --muted: #a9ada5; --line: #30342c;
+  --hero: #0a0b09; --hero-ink: #e8ebe6; --hero-muted: #a9ada5; --hero-line: #2c2f29;
+  --bridge: #9fe870; --bridge-soft: #22301a; --van: #9fe870; --van-ink: #0e0f0c;
+  --fail: #ff7a7e; --fail-soft: #3a1214; --warn: #ffd11a; --warn-soft: #3a300f; --ok: #7fdc93; --ok-soft: #173020;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--ground); color: var(--ink); font-family: var(--body); font-size: 16.5px; line-height: 1.55; margin: 0; }
+.wrap { max-width: 1060px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3, h4 { font-family: var(--display); font-weight: 900; line-height: 1; margin: 0; text-wrap: balance; letter-spacing: -0.02em; }
+p { margin: 0; }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+:focus-visible { outline: 3px solid var(--van); outline-offset: 2px; border-radius: 4px; }
+.num { font-variant-numeric: tabular-nums; }
+.card { background: var(--paper); border: 0; border-radius: 24px; }
+
+/* hero */
+.hero { background-color: var(--hero); color: var(--hero-ink); position: relative;
+  background-image:
+    repeating-radial-gradient(ellipse 120% 90% at 88% 118%, transparent 0 26px, rgba(255,255,255,.055) 26px 27.5px),
+    repeating-radial-gradient(ellipse 110% 80% at -6% 130%, transparent 0 34px, rgba(255,255,255,.04) 34px 35.5px); }
+.hero .wrap { padding-block: 26px 44px; display: grid; gap: 30px; }
+.ticket { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 13.5px; color: var(--hero-muted); border-bottom: 1px solid var(--hero-line); padding-bottom: 12px; }
+.ticket b { color: var(--van); font-weight: 700; }
+.ticket span { display: inline-flex; gap: 6px; align-items: center; }
+.ticket .ic { width: 16px; height: 16px; }
+.hgrid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 34px; align-items: start; }
+.hero h1 { font-size: clamp(42px, 7vw, 84px); line-height: .94; letter-spacing: -0.03em; }
+.hero h1 em { font-style: normal; color: var(--van); }
+.lede { margin-top: 20px; font-size: 19px; line-height: 1.5; color: var(--hero-muted); max-width: 32em; }
+.ways { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.way { display: inline-flex; gap: 8px; align-items: center; border: 0; background: #1b1d19; border-radius: 999px; padding: 6px 13px 5px; font-weight: 600; font-size: 14.5px; }
+.way .ic { width: 18px; height: 18px; color: var(--van); }
+
+/* lookup */
+.look { background: var(--paper); color: var(--ink); border-radius: 24px; padding: 24px; display: grid; gap: 14px; }
+.look h2 { font-size: 32px; }
+.look .sub { color: var(--muted); font-size: 15px; }
+.trades { display: flex; flex-wrap: wrap; gap: 6px; }
+.trades button { display: inline-flex; gap: 6px; align-items: center; border: 1px solid transparent; background: var(--ground); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--muted); }
+.trades button .ic { width: 17px; height: 17px; }
+.trades button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.combo { position: relative; }
+.field { display: flex; gap: 10px; align-items: center; border: 1.5px solid var(--ink); border-radius: 12px; padding: 4px 6px 4px 14px; background: var(--paper); }
+.field .ic { color: var(--ink); }
+.field input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 10px 0; font-size: 18px; outline: none; }
+.field input::placeholder { color: var(--muted); opacity: .8; }
+.field:focus-within { box-shadow: 0 0 0 4px var(--bridge-soft); }
+.clear { border: 0; background: transparent; padding: 8px; border-radius: 10px; cursor: pointer; color: var(--muted); display: grid; place-items: center; }
+.list { list-style: none; margin: 8px 0 0; padding: 6px; border: 1.5px solid var(--ink); border-radius: 16px; background: var(--paper); max-height: 330px; overflow-y: auto; display: grid; gap: 2px; }
+.list li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; cursor: pointer; }
+.list li .tb { width: 34px; height: 34px; border-radius: 10px; background: var(--bridge-soft); color: var(--bridge); display: grid; place-items: center; }
+.list li .tb .ic { width: 19px; height: 19px; }
+.list li b { display: block; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.list li b mark { background: var(--warn-soft); color: inherit; border-radius: 3px; padding: 0 1px; }
+.list li small { color: var(--muted); font-size: 13.5px; }
+.list li[aria-selected="true"], .list li:hover { background: var(--bridge-soft); }
+.list .none { cursor: default; grid-template-columns: minmax(0, 1fr); color: var(--muted); font-size: 15px; }
+.list .none:hover { background: transparent; }
+.notlisted { justify-self: start; border: 0; background: transparent; padding: 2px 0; color: var(--bridge); font-weight: 700; font-size: 15px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.look .fine { font-size: 13px; color: var(--muted); }
+
+/* local strip */
+.strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.st { border: 0; border-radius: 24px; padding: 18px; background: #1b1d19; display: grid; gap: 4px; align-content: start; min-width: 0; }
+.st b { font-family: var(--display); font-weight: 900; color: var(--van); letter-spacing: -0.03em; font-size: clamp(40px, 5.5vw, 64px); line-height: 1; font-variant-numeric: tabular-nums; }
+.st b small { font-size: .5em; color: var(--hero-muted); font-family: var(--body); font-weight: 600; }
+.st span { font-size: 14px; color: var(--hero-muted); line-height: 1.35; }
+.strip-note { font-size: 13px; color: var(--hero-muted); }
+
+/* report */
+section.block { padding-block: 40px; }
+section.block + section.block { border-top: 1px solid var(--line); }
+.kicker { display: inline-flex; gap: 8px; align-items: center; color: var(--bridge); font-weight: 700; font-size: 15px; }
+.kicker .ic { width: 20px; height: 20px; }
+.head { display: grid; gap: 8px; margin-bottom: 20px; }
+.head h2 { font-size: clamp(32px, 5vw, 56px); letter-spacing: -0.025em; }
+.head p { color: var(--muted); max-width: 46em; }
+.example { display: inline-flex; gap: 6px; align-items: center; background: var(--warn-soft); color: var(--warn); font-weight: 700; font-size: 13.5px; border-radius: 999px; padding: 4px 12px 4px 8px; justify-self: start; }
+.example .ic { width: 16px; height: 16px; }
+.rtop { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 24px; padding: 28px; align-items: center; }
+.who { display: grid; gap: 10px; align-content: start; }
+.who .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: 15px; }
+.who .meta span { display: inline-flex; gap: 6px; align-items: center; }
+.who .meta .ic { width: 17px; height: 17px; }
+.who h3 { font-size: clamp(34px, 5vw, 56px); letter-spacing: -0.025em; }
+.who .verdict { font-size: 18px; max-width: 32em; }
+.who .verdict b { color: var(--fail); }
+.who .verdict b.good { color: var(--ok); }
+.dial { display: grid; justify-items: center; gap: 4px; text-align: center; }
+.dial svg { width: 100%; max-width: 280px; height: auto; }
+.dial .arc-bg { stroke: var(--line); }
+.dial .arc { stroke: var(--fail); transition: stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1), stroke .4s; }
+.dial .med { stroke: var(--muted); stroke-width: 3; }
+.dial .medt { fill: var(--muted); font-family: var(--body); font-size: 11.5px; }
+.dial .needle { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; transform-origin: 140px 140px; transition: transform 1.1s cubic-bezier(.2,.8,.2,1); }
+.dial .hub { fill: var(--ink); }
+.dial .score { fill: var(--ink); font-family: var(--display); font-size: 52px; font-weight: 900; letter-spacing: -1px; }
+.dial .of { fill: var(--muted); font-family: var(--body); font-size: 13px; }
+.dial p { font-size: 14px; color: var(--muted); max-width: 22em; }
+@media (prefers-reduced-motion: reduce) { .dial .needle, .dial .arc { transition: none; } }
+
+.rgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; margin-top: 28px; align-items: start; }
+.checks { padding: 8px; display: grid; gap: 2px; }
+.ck { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px; border-radius: 10px; }
+.ck + .ck { border-top: 1px solid var(--ground); border-radius: 0; }
+.ck > .ic { color: var(--bridge); justify-self: center; }
+.ck b { display: block; font-weight: 600; }
+.ck span { color: var(--muted); font-size: 14px; display: block; }
+.pill { display: inline-flex; gap: 4px; align-items: center; font-size: 12.5px; font-weight: 700; padding: 3px 9px 3px 6px; border-radius: 999px; white-space: nowrap; }
+.pill .ic { width: 15px; height: 15px; stroke-width: 2.4; }
+.pill.fail { background: var(--fail-soft); color: var(--fail); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.pill.pass { background: var(--ok-soft); color: var(--ok); }
+.pill.na { background: var(--ground); color: var(--muted); }
+
+.fixes { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: f; }
+.fixes li { counter-increment: f; display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 14px; padding: 14px 16px; align-items: start; }
+.fixes .n { position: relative; width: 48px; height: 48px; border-radius: 50%; background: var(--bridge-soft); color: var(--bridge); display: grid; place-items: center; }
+.fixes .n::after { content: counter(f); position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; border-radius: 50%; background: var(--van); color: var(--van-ink); font: 700 12px/22px var(--body); text-align: center; }
+.fixes h4 { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+.fixes p { color: var(--muted); margin-top: 3px; font-size: 15px; }
+.subh { font-family: var(--display); font-size: 26px; margin: 0 0 12px; font-weight: 900; letter-spacing: -0.02em; }
+
+/* calculator */
+.calc { padding: 28px; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 28px; align-items: center; margin-top: 20px; }
+.sl { display: grid; gap: 6px; }
+.sl + .sl { margin-top: 16px; }
+.sl label { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; font-size: 15px; }
+.sl output { font-weight: 700; color: var(--bridge); font-variant-numeric: tabular-nums; }
+.sl input[type=range] { width: 100%; accent-color: var(--bridge); }
+.money { background: var(--hero); color: var(--hero-ink); border-radius: 24px; padding: 28px; display: grid; gap: 18px; }
+.money .big { font-family: var(--display); font-weight: 900; letter-spacing: -0.04em; font-size: clamp(60px, 10vw, 116px); line-height: .9; color: var(--van); font-variant-numeric: tabular-nums; }
+.money .sub { color: var(--hero-muted); font-size: 17px; margin-top: 8px; }
+.money .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; border-top: 1px solid var(--hero-line); padding-top: 16px; }
+.money .split b { display: block; font-family: var(--display); font-weight: 900; letter-spacing: -0.02em; font-size: clamp(32px, 4.5vw, 48px); line-height: 1; color: var(--hero-ink); font-variant-numeric: tabular-nums; }
+.money .split span { font-size: 13.5px; color: var(--hero-muted); }
+.calc .fine { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
+
+/* self-check */
+.self { padding: 28px; display: grid; gap: 18px; }
+.self .row2 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.inp { display: grid; gap: 6px; min-width: 0; }
+.inp label { font-weight: 600; font-size: 15px; }
+.inp input, .inp select { width: 100%; border: 1.5px solid var(--ink); border-radius: 12px; padding: 12px 14px; background: var(--paper); min-width: 0; }
+.inp input:focus, .inp select:focus { outline: none; border-color: var(--bridge); box-shadow: 0 0 0 3px var(--bridge-soft); }
+.qs { display: grid; gap: 8px; }
+.q { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px; border: 0; border-radius: 16px; background: var(--ground); }
+.q > .ic { color: var(--bridge); justify-self: center; }
+.q b { font-weight: 600; display: block; line-height: 1.3; }
+.q span { font-size: 13.5px; color: var(--muted); }
+.yn { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); gap: 2px; }
+.yn button { border: 0; background: transparent; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; cursor: pointer; color: var(--muted); }
+.yn button[aria-pressed="true"].y { background: var(--ok-soft); color: var(--ok); }
+.yn button[aria-pressed="true"].p { background: var(--warn-soft); color: var(--warn); }
+.yn button[aria-pressed="true"].n { background: var(--fail-soft); color: var(--fail); }
+.self .go { justify-self: start; }
+
+/* lead form */
+.lead { background: var(--hero); color: var(--hero-ink); }
+.lead .wrap { padding-block: 36px; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 30px; align-items: start; }
+.lead h2 { font-size: clamp(36px, 5.5vw, 64px); letter-spacing: -0.03em; }
+.lead h2 em { font-style: normal; color: var(--van); }
+.lead .copy { display: grid; gap: 14px; }
+.lead .copy p { color: var(--hero-muted); }
+.lead .gets { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lead .gets li { display: flex; gap: 10px; align-items: flex-start; }
+.lead .gets .ic { color: var(--van); width: 20px; height: 20px; margin-top: 2px; }
+form.lf { background: var(--paper); color: var(--ink); border-radius: 24px; padding: 28px; display: grid; gap: 14px; }
+form.lf .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.shopline { display: flex; gap: 10px; align-items: center; background: var(--ground); color: var(--ink); border-radius: 16px; padding: 10px 12px; font-weight: 600; font-size: 15px; min-width: 0; }
+.shopline span { overflow-wrap: anywhere; min-width: 0; }
+.prefer { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
+.prefer legend { font-weight: 600; font-size: 15px; padding: 0; margin-bottom: 6px; }
+.prefer .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.prefer label { display: inline-flex; gap: 8px; align-items: center; border: 1.5px solid var(--ink); border-radius: 999px; padding: 7px 14px; cursor: pointer; font-weight: 600; font-size: 14.5px; background: var(--ground); }
+.prefer label:has(input:checked) { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.prefer input { accent-color: var(--bridge); margin: 0; }
+.consent { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; font-size: 14px; color: var(--muted); align-items: start; }
+.consent input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--bridge); }
+.btn { display: inline-flex; gap: 10px; align-items: center; justify-content: center; border: 0; border-radius: 24px; padding: 14px 26px; font-weight: 700; font-size: 17px; cursor: pointer; }
+.btn .ic { width: 20px; height: 20px; }
+.btn.go { background: var(--van); color: var(--van-ink); }
+.btn.go:hover { background: #cdffad; }
+.btn.quiet { background: var(--bridge-soft); color: var(--bridge); }
+.formnote { font-size: 14px; min-height: 1.4em; }
+.formnote.err { color: var(--fail); }
+.done { display: grid; gap: 10px; justify-items: start; }
+.done .mark { width: 52px; height: 52px; border-radius: 50%; background: var(--ok-soft); color: var(--ok); display: grid; place-items: center; }
+.done .mark .ic { width: 28px; height: 28px; stroke-width: 2.4; }
+.done h3 { font-size: 26px; }
+.done p { color: var(--muted); }
+
+/* behind */
+.behind > .card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; padding: 32px; align-items: start; }
+.behind .mk { width: 56px; height: 56px; border-radius: 50%; background: var(--van); color: var(--van-ink); display: grid; place-items: center; }
+.behind .mk .ic { width: 28px; height: 28px; }
+.behind blockquote { margin: 0; display: grid; gap: 12px; }
+.behind blockquote p { font-family: var(--display); font-weight: 700; letter-spacing: -0.01em; font-size: clamp(21px, 2.8vw, 30px); line-height: 1.25; text-wrap: pretty; max-width: 34em; }
+.behind .sig { color: var(--muted); font-size: 14px; }
+.incl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.incl > .card { padding: 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.incl .ic { flex: none; box-sizing: content-box; width: 24px; height: 24px; padding: 12px; border-radius: 50%; background: var(--van); color: var(--van-ink); margin-bottom: 4px; }
+.incl b { font-family: var(--display); font-size: 20px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; }
+.incl b, .incl span { display: block; }
+.incl span { color: var(--muted); font-size: 15px; line-height: 1.45; }
+.price { margin-top: 18px; font-weight: 600; font-size: 18px; }
+.price b { background: var(--van); color: var(--van-ink); padding: 2px 8px; border-radius: 8px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+/* owner panel */
+.owner { border: 1.5px dashed var(--ink); border-radius: 24px; padding: 18px; display: grid; gap: 12px; }
+.owner h3 { font-size: 22px; }
+.owner .tag { font-size: 13px; color: var(--muted); }
+.ltable { overflow-x: auto; }
+.ltable table { border-collapse: collapse; width: 100%; font-size: 14.5px; min-width: 620px; }
+.ltable th, .ltable td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.ltable th { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+.how { font-size: 14px; display: grid; gap: 10px; }
+.how h3 { font-size: 22px; }
+footer.how { background: var(--hero); color: var(--hero-muted); max-width: none; padding-block: 40px 48px; }
+footer.how > * { max-width: 1060px; margin-inline: auto; width: 100%; }
+footer.how h3 { color: var(--hero-ink); }
+footer.how .reach a { color: var(--van); font-weight: 700; }
+.hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+@media (max-width: 880px) {
+  .hgrid, .rgrid, .lead .wrap, .calc { grid-template-columns: minmax(0, 1fr); }
+  .rtop { grid-template-columns: minmax(0, 1fr); }
+  .strip, .incl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .self .row2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  form.lf .two { grid-template-columns: minmax(0, 1fr); }
+  .q { grid-template-columns: 26px minmax(0, 1fr); }
+  .q .yn { grid-column: 2; justify-self: start; }
+  .behind > .card { grid-template-columns: minmax(0, 1fr); }
+  .incl { grid-template-columns: minmax(0, 1fr); }
+  .ck { grid-template-columns: 28px minmax(0, 1fr); }
+  .ck .pill { grid-column: 2; justify-self: start; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1.2"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.01"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 10.5h8"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol><symbol id="i-pointer" viewBox="0 0 24 24"><path d="M9 4v9.5l-1.6-1.6a1.8 1.8 0 0 0-2.6 2.5L9 19h8l1.5-6.5a1.6 1.6 0 0 0-1.3-1.9L12 10V4a1.5 1.5 0 0 0-3 0z"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 16a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5a3.8 3.8 0 0 1 .5 7.5z"/><path d="M11 18.5l-1.5 2.5M15 18.5l-1.5 2.5"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-5.8 6.5-11a6.5 6.5 0 0 0-13 0c0 5.2 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 6.5v7M12 17.5v.01"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/></symbol><symbol id="i-roof" viewBox="0 0 24 24"><path d="M3 11.5L12 4l9 7.5M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></symbol><symbol id="i-voicemail" viewBox="0 0 24 24"><circle cx="7" cy="12" r="3.5"/><circle cx="17" cy="12" r="3.5"/><path d="M7 15.5h10"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></symbol><symbol id="i-money" viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="11" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5v.01M4.5 12v.01M4.5 17.5v.01"/></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5z"/><path d="M9 4.5v13M15 6.5v13"/></symbol><symbol id="i-fan" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.6"/><path d="M12 10.4c-1-3.2-.4-6 1.6-6.4 2.4-.4 3 2.6.2 5.2M13.6 12c3.2-1 6-.4 6.4 1.6.4 2.4-2.6 3-5.2.2M12 13.6c1 3.2.4 6-1.6 6.4-2.4.4-3-2.6-.2-5.2M10.4 12c-3.2 1-6 .4-6.4-1.6-.4-2.4 2.6-3 5.2-.2"/></symbol></svg>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="ticket">
+      <span><b>Free missed money check</b></span>
+      <span><svg class="ic"><use href="#i-pin"/></svg>Greater Cincinnati, the 513</span>
+      <span><svg class="ic"><use href="#i-clock"/></svg>About a minute, no call needed</span>
+    </div>
+    <div class="hgrid">
+      <div>
+        <h1>You're busy doing the work. <em>Are you easy to find?</em></h1>
+        <p class="lede">Trade contractors are focused on delivering, not on being found. You know a good job brings word of mouth and referrals. But it's easy to overlook the other ways new business comes in, like Google Maps, a quick bare-bones website, and your phone number on the listings. Look your shop up and see what a customer finds today.</p>
+        <div class="ways" aria-label="What the check looks at">
+          <span class="way"><svg class="ic"><use href="#i-globe"/></svg>Your website</span>
+          <span class="way"><svg class="ic"><use href="#i-phone"/></svg>Tap to call</span>
+          <span class="way"><svg class="ic"><use href="#i-calendar"/></svg>Booking</span>
+          <span class="way"><svg class="ic"><use href="#i-chat"/></svg>Text</span>
+          <span class="way"><svg class="ic"><use href="#i-clock"/></svg>Hours</span>
+          <span class="way"><svg class="ic"><use href="#i-star"/></svg>Reviews</span>
+        </div>
+      </div>
+
+      <div class="look" id="look">
+        <h2>Look up your shop</h2>
+        <p class="sub">Start typing your business name. We've already looked at <span class="num" id="nShops">222</span> plumbers, HVAC, electrical and roofing shops around town.</p>
+        <div class="trades" role="group" aria-label="Filter by trade">
+          <button type="button" data-t="" aria-pressed="true">All trades</button>
+          <button type="button" data-t="Plumbing" aria-pressed="false"><svg class="ic"><use href="#i-drop"/></svg>Plumbing</button>
+          <button type="button" data-t="HVAC" aria-pressed="false"><svg class="ic"><use href="#i-fan"/></svg>HVAC</button>
+          <button type="button" data-t="Electrical" aria-pressed="false"><svg class="ic"><use href="#i-bolt"/></svg>Electrical</button>
+          <button type="button" data-t="Roofing" aria-pressed="false"><svg class="ic"><use href="#i-roof"/></svg>Roofing</button>
+        </div>
+        <div class="combo">
+          <div class="field">
+            <svg class="ic"><use href="#i-search"/></svg>
+            <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Your shop's name" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results" aria-label="Your shop's name">
+            <button type="button" class="clear" id="clearQ" aria-label="Clear" hidden><svg class="ic"><use href="#i-x"/></svg></button>
+          </div>
+          <ul class="list" id="results" role="listbox" aria-label="Matching shops" hidden></ul>
+        </div>
+        <button type="button" class="notlisted" id="notListed">Not on the list? Do the quick self-check</button>
+        <p class="fine">Built from public pages we read on Nov 10, 2026. Nobody called your shop.</p>
+      </div>
+    </div>
+
+    <div class="strip" id="strip">
+      <div class="st"><b class="num" id="sNo">53</b><span>shops with no website of their own</span></div>
+      <div class="st"><b class="num"><span id="sBook">11</span> <small>of <span id="sRead">152</span></small></b><span>sites that let a customer book a time online</span></div>
+      <div class="st"><b class="num"><span id="sText">20</span> <small>of <span id="sRead2">152</span></small></b><span>sites that offer a way to text</span></div>
+      <div class="st"><b class="num">27%</b><span>of calls to home service businesses go unanswered</span></div>
+    </div>
+    <p class="strip-note">Shop counts are from the sites we could read. The 27% is from Invoca's home services call data (May 2024), not from any one shop.</p>
+  </div>
+</header>
+
+<main>
+  <section class="block wrap" id="report" aria-live="polite">
+    <div class="head">
+      <span class="example" id="exampleTag"><svg class="ic"><use href="#i-alert"/></svg>Example report, not a real shop. Look yours up above.</span>
+      <span class="kicker"><svg class="ic"><use href="#i-gauge"/></svg><span id="rKicker">Your missed money report</span></span>
+    </div>
+
+    <div class="card rtop">
+      <div class="who">
+        <div class="meta" id="rMeta"></div>
+        <h3 id="rName">Example Plumbing</h3>
+        <p class="verdict" id="rVerdict"></p>
+        <p id="rRating" class="who-rating" hidden></p>
+      </div>
+      <div class="dial">
+        <svg viewBox="0 0 280 168" role="img" aria-labelledby="dialLabel">
+          <title id="dialLabel">Website score</title>
+          <path class="arc-bg" d="M 30 140 A 110 110 0 0 1 250 140" fill="none" stroke-width="18" stroke-linecap="round"/>
+          <path class="arc" id="arc" d="M 30 140 A 110 110 0 0 1 250 140" fill="none" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+          <g id="medMark"><line class="med" id="medLine" x1="140" y1="18" x2="140" y2="44"/><text class="medt" id="medText" x="140" y="12" text-anchor="middle">local median</text></g>
+          <line class="needle" id="needle" x1="140" y1="140" x2="140" y2="52" transform="rotate(-90 140 140)"/>
+          <circle class="hub" cx="140" cy="140" r="7"/>
+          <text class="score num" id="dScore" x="140" y="118" text-anchor="middle">0</text>
+          <text class="of" x="140" y="162" text-anchor="middle">website score out of 100</text>
+        </svg>
+        <p id="dNote"></p>
+      </div>
+    </div>
+
+    <div class="card calc">
+      <div>
+        <h3 class="subh">What missed calls could be costing you</h3>
+        <div class="sl"><label for="cCalls">Calls to your shop in a week <output id="oCalls" class="num">20</output></label><input type="range" id="cCalls" min="5" max="120" step="1" value="20"></div>
+        <div class="sl"><label for="cBook">Share of callers you'd book <output id="oBook" class="num">40%</output></label><input type="range" id="cBook" min="10" max="90" step="5" value="40"></div>
+        <div class="sl"><label for="cJob">Average job <output id="oJob" class="num">$350</output></label><input type="range" id="cJob" min="100" max="5000" step="50" value="350"></div>
+      </div>
+      <div class="money">
+        <div><div class="big num" id="mMonth">$0</div><div class="sub">a month in jobs that missed callers could have been</div></div>
+        <div class="split">
+          <div><b class="num" id="mCalls">0</b><span>calls a month likely go unanswered</span></div>
+          <div><b class="num" id="mYear">$0</b><span>a year</span></div>
+        </div>
+      </div>
+      <p class="fine">We can't see your call log, so this runs on your numbers. The starting positions are only examples. Math: weekly calls × 52 ÷ 12 × 27% unanswered, less the under 3% who leave a voicemail, × the share you'd book × your average job. The 27% and 3% are from Invoca's home services data (May 2024).</p>
+    </div>
+    <div class="rgrid">
+      <div>
+        <h3 class="subh">What a customer runs into</h3>
+        <div class="card checks" id="checks"></div>
+      </div>
+      <div>
+        <h3 class="subh">What we'd fix first</h3>
+        <ol class="fixes" id="fixes"></ol>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="block wrap" id="selfcheck" hidden>
+    <div class="head">
+      <span class="kicker"><svg class="ic"><use href="#i-list"/></svg>Quick self-check</span>
+      <h2>Not on our list yet? Answer seven quick ones.</h2>
+      <p>We haven't looked at your shop yet. Tell us what's there today and you'll get the same score the other shops got. Then we'll take a real look and send you the full report.</p>
+    </div>
+    <div class="card self">
+      <div class="row2">
+        <div class="inp"><label for="sName">Shop name</label><input id="sName" type="text" autocomplete="organization"></div>
+        <div class="inp"><label for="sTrade">Trade</label>
+          <select id="sTrade"><option value="Plumbing">Plumbing</option><option value="HVAC">HVAC</option><option value="Electrical">Electrical</option><option value="Roofing">Roofing</option><option value="Other">Something else</option></select></div>
+        <div class="inp"><label for="sTown">Town or neighborhood</label><input id="sTown" type="text" placeholder="Delhi, Norwood, Florence..."></div>
+      </div>
+      <div class="qs" id="qs"></div>
+      <button type="button" class="btn go" id="seeScore"><svg class="ic"><use href="#i-gauge"/></svg>See my score</button>
+    </div>
+  </section>
+
+  <section class="lead" id="leadSec" aria-labelledby="leadH">
+    <div class="wrap">
+      <div class="copy">
+        <h2 id="leadH">Want the <em>full report</em>?</h2>
+        <p>The check above is the quick version. The full report is put together by a person, not a machine, and it's free.</p>
+        <ul class="gets">
+          <li><svg class="ic"><use href="#i-search"/></svg><span>The local searches a customer would type, and who shows up instead of you</span></li>
+          <li><svg class="ic"><use href="#i-copy"/></svg><span>Listings that disagree on your name, town, hours or phone</span></li>
+          <li><svg class="ic"><use href="#i-star"/></svg><span>Your reviews next to the shop that ranks near you</span></li>
+          <li><svg class="ic"><use href="#i-list"/></svg><span>A short fix list in the order we'd do it, whether you hire us or not</span></li>
+        </ul>
+      </div>
+
+      <form class="lf" id="leadForm" action="send.php" method="post" novalidate>
+        <div class="hp" aria-hidden="true"><label for="lWebsite">Leave this empty</label><input id="lWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <div class="shopline"><svg class="ic"><use href="#i-pin"/></svg><span id="leadShop">Look up your shop first, or fill in the self-check</span></div>
+        <div class="two">
+          <div class="inp"><label for="lName">Your name</label><input id="lName" type="text" autocomplete="name" required></div>
+          <div class="inp"><label for="lPhone">Cell phone</label><input id="lPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(513) "></div>
+        </div>
+        <div class="inp"><label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="email"></div>
+        <fieldset class="prefer">
+          <legend>Best way to send it</legend>
+          <div class="opts">
+            <label><input type="radio" name="pref" value="text" checked> Text</label>
+            <label><input type="radio" name="pref" value="email"> Email</label>
+            <label><input type="radio" name="pref" value="call"> Give me a call</label>
+          </div>
+        </fieldset>
+        <label class="consent" for="lConsent"><input id="lConsent" type="checkbox"><span>It's OK to text me about my report. A few messages at most, and reply STOP anytime.</span></label>
+        <button type="submit" class="btn go" id="lSend"><svg class="ic"><use href="#i-send"/></svg>Send me my full report</button>
+        <p class="formnote" id="formNote" role="status"></p>
+      </form>
+      <div class="lf done" id="leadDone" hidden style="background:var(--paper);color:var(--ink);border-radius:24px;padding:28px">
+        <div class="mark"><svg class="ic"><use href="#i-check"/></svg></div>
+        <h3>Got it. Your report is on its way.</h3>
+        <p id="doneText"><span data-site="name">[Your name]</span> will put together your full report and reach out the way you picked.</p>
+        <button type="button" class="btn quiet" id="editLead">Change my details</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="block wrap behind">
+    <div class="head"><span class="kicker"><svg class="ic"><use href="#i-pin"/></svg>Who's behind this</span></div>
+    <div class="card">
+      <div class="mk"><svg class="ic"><use href="#i-phone"/></svg></div>
+      <blockquote>
+        <p>I'm a local Cincinnati marketer with 20 years of experience who's helped dozens of local companies with their web presence.</p>
+        <p>I want to lend a helping hand to local companies without breaking the bank. I want to build something useful that will help growth and interest, not sell you on a crazy marketing platform and strategy you don't need.</p>
+        <span class="sig"><span data-site="name">[Your name]</span>, Callback Crew · Cincinnati</span>
+      </blockquote>
+    </div>
+    <div class="incl">
+      <div class="card"><svg class="ic"><use href="#i-globe"/></svg><b>A fast website with booking</b><span>So a customer can call, book or ask for an estimate from a phone.</span></div>
+      <div class="card"><svg class="ic"><use href="#i-map"/></svg><b>Google profile upkeep</b><span>Hours, photos and posts kept current, so the listings match.</span></div>
+      <div class="card"><svg class="ic"><use href="#i-chat"/></svg><b>Text back on missed calls</b><span>It reaches back out if you can't pick up the phone.</span></div>
+      <div class="card"><svg class="ic"><use href="#i-star"/></svg><b>Review requests</b><span>A friendly ask after each job, so good work shows up online.</span></div>
+    </div>
+    <p class="price">For a few hundred dollars a month it's hands off, and it gets sharper over time: <b>$450 a month, no setup fee, 6-month minimum.</b></p>
+  </section>
+
+</main>
+
+<footer class="how wrap">
+  <h3>How this check works</h3>
+  <p>Shop results come from public pages (each shop's own website, plus directories like the BBB and Angi) read on Nov 10, 2026. Nobody called or contacted any shop. The website score adds up seven things a customer looks for on a phone: tap-to-call 20, online booking 25 (or a request form 12), a call button up top 15, text or chat 15, hours or after-hours info 10, a secure site 10, reviews shown 5. We didn't measure page speed or Google Maps rank. Google ratings appear only where a public page stated them.</p>
+  <p>Missed-call figures: Invoca's home services call data, May 2024 (27% of calls unanswered; under 3% of callers who reach voicemail leave a message).</p>
+  <p>If something about your shop is wrong or out of date, use the form and say so. We'll fix it.</p>
+  <p class="reach">Questions? Call or text <a data-site="phone" href="#">[Phone number]</a> or email <a data-site="email" href="#">[Email]</a>.</p>
+</footer>
+
+<script id="shopData" type="application/json">{"checked":"2026-11-10","stats":{"Plumbing":{"shops":55,"nosite":17,"read":35,"median":62,"sched":2,"text":5,"tap":25,"hrs":21},"HVAC":{"shops":55,"nosite":11,"read":42,"median":67.0,"sched":3,"text":5,"tap":36,"hrs":28},"Electrical":{"shops":50,"nosite":11,"read":34,"median":58.5,"sched":5,"text":6,"tap":26,"hrs":16},"Roofing":{"shops":62,"nosite":14,"read":41,"median":62,"sched":1,"text":4,"tap":33,"hrs":21},"all":{"shops":222,"nosite":53,"read":152,"median":62.0,"sched":11,"text":20,"tap":120,"hrs":86}},"shops":[{"n":"513-Plumbing & Gas Solutions","t":"Plumbing","town":"Blue Ash","st":"OH","a":"Central/North","k":"read","s":72,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"hrs","rev":true,"https":true}},{"n":"A & W Roofing & Siding, Inc.","t":"Roofing","town":"Batavia","st":"OH","a":"East Side","k":"nosite","s":0},{"n":"A 2 Z Roofing & Siding","t":"Roofing","town":"Hamilton","st":"OH","a":"Butler County","k":"read","s":35,"c":{"tap":false,"book":"none","cta":true,"text":false,"hrs":"hrs","rev":false,"https":true}},{"n":"AA Plumbing","t":"Plumbing","town":"Fairfield","st":"OH","a":"Butler County","k":"read","s":25,"c":{"tap":false,"book":"none","cta":false,"text":false,"hrs":"247","rev":true,"https":true}},{"n":"Aaron Smith Electric","t":"Electrical","town":"Springboro","st":"OH","a":"Warren County","k":"read","s":65,"c":{"tap":true,"book":"none","cta":true,"text":true,"hrs":"none","rev":true,"https":true}},{"n":"Action Electric Service (Bob Bishop's)","t":"Electrical","town":"Loveland","st":"OH","a":"East Side","k":"read","s":82,"c":{"tap":true,"book":"form","cta":true,"text":true,"hrs":"hrs","rev":false,"https":true}},{"n":"Adams Heating & Cooling","t":"HVAC","town":"Cincinnati","st":"OH","a":"East Side","k":"read","s":62,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":true,"https":true}},{"n":"ADCO Heating and Air Conditioning","t":"HVAC","town":"Cincinnati","st":"OH","a":"West Side","k":"read","s":67,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"247","rev":false,"https":true}},{"n":"Advantage Roofing, LLC","t":"Roofing","town":"Norwood","st":"OH","a":"Central/North","k":"read","s":42,"c":{"tap":false,"book":"form","cta":true,"text":false,"hrs":"none","rev":true,"https":true},"g":[5.0,300]},{"n":"Air Authority Heating & Air Conditioning, Inc.","t":"HVAC","town":"Mason","st":"OH","a":"Warren County","k":"read","s":62,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":true,"https":true}},{"n":"Air One Heating","t":"HVAC","town":"Cincinnati","st":"OH","a":"East Side","k":"nosite","s":0},{"n":"Al the Plumber, LLC","t":"Plumbing","town":"West Chester","st":"OH","a":"Butler County","k":"nosite","s":0},{"n":"Alliance Heating & Cooling","t":"HVAC","town":"Florence","st":"KY","a":"Northern KY","k":"read","s":72,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"hrs","rev":true,"https":true},"g":[4.9,103]},{"n":"Always Affordable Air","t":"HVAC","town":"Batavia / Union Twp","st":"OH","a":"East Side","k":"read","s":72,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"247","rev":true,"https":true}},{"n":"American Heating and Air Conditioning Co.","t":"HVAC","town":"Cincinnati","st":"OH","a":"Central/North","k":"read","s":62,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":true,"https":true}},{"n":"Anderson Automatic Heating & Cooling","t":"HVAC","town":"Cleves","st":"OH","a":"West Side","k":"read","s":37,"c":{"tap":false,"book":"form","cta":false,"text":false,"hrs":"247","rev":true,"https":true}},{"n":"Apex Electrical Service","t":"Electrical","town":"Union Twp / Mt Carmel","st":"OH","a":"East Side","k":"read","s":50,"c":{"tap":false,"book":"sched","cta":true,"text":false,"hrs":"none","rev":false,"https":true},"g":[4.9,318]},{"n":"Arc Electric Air Conditioning and Heating, Inc.","t":"HVAC","town":"Northern KY","st":"KY","a":"Northern KY","k":"read","s":10,"c":{"tap":false,"book":"none","cta":false,"text":false,"hrs":"none","rev":false,"https":true}},{"n":"B & B Plumbing & Heating Company","t":"Plumbing","town":"Oxford","st":"OH","a":"Butler County","k":"read","s":67,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"247","rev":false,"https":true}},{"n":"B & B Plumbing and Heating Co.","t":"HVAC","town":"Oxford","st":"OH","a":"Butler County","k":"nosite","s":0},{"n":"B & L Construction (B&L Roof Construction)","t":"Roofing","town":"Harrison","st":"OH","a":"West Side","k":"nosite","s":0},{"n":"Barnes Electric","t":"Electrical","town":"Hamilton","st":"OH","a":"Butler County","k":"read","s":15,"c":{"tap":false,"book":"none","cta":true,"text":false,"hrs":"none","rev":false,"https":false}},{"n":"Bartels Heating & Cooling","t":"HVAC","town":"Hamilton","st":"OH","a":"Butler County","k":"read","s":72,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"247","rev":true,"https":true}},{"n":"Better Quality Roofing, LLC","t":"Roofing","town":"Blue Ash","st":"OH","a":"Central/North","k":"read","s":72,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"hrs","rev":true,"https":true}},{"n":"BG Electrical Services","t":"Electrical","town":"Green Twp","st":"OH","a":"West Side","k":"read","s":32,"c":{"tap":false,"book":"form","cta":true,"text":false,"hrs":"none","rev":true,"https":false},"g":[4.4,31]},{"n":"Blashock Plumbing, Inc.","t":"Plumbing","town":"Middletown","st":"OH","a":"Butler County","k":"nosite","s":0},{"n":"Bob Cropper Plumbing","t":"Plumbing","town":"Cincinnati","st":"OH","a":"East Side","k":"nosite","s":0},{"n":"Bohannon Roofing Company Inc","t":"Roofing","town":"Middletown","st":"OH","a":"Butler County","k":"read","s":57,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":false,"https":true}},{"n":"Boyer Plumbing, Inc.","t":"Plumbing","town":"Batavia","st":"OH","a":"East Side","k":"unread"},{"n":"Brandstetter's KangaRoof","t":"Roofing","town":"Amelia","st":"OH","a":"East Side","k":"unread"},{"n":"Bresser & Sons Roofing Inc.","t":"Roofing","town":"Elsmere/Erlanger","st":"KY","a":"Northern KY","k":"read","s":67,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"hrs","rev":false,"https":true}},{"n":"Brodbeck Electric","t":"Electrical","town":"Anderson Twp / Newtown","st":"OH","a":"East Side","k":"read","s":57,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":false,"https":true},"g":[5.0,18]},{"n":"Browning and Sons Restoration, LLC","t":"Roofing","town":"Lebanon","st":"OH","a":"Warren County","k":"read","s":67,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"247","rev":false,"https":true}},{"n":"Bryan Addis Roofing","t":"Roofing","town":"Maineville","st":"OH","a":"Warren County","k":"read","s":10,"c":{"tap":false,"book":"none","cta":false,"text":false,"hrs":"none","rev":false,"https":true}},{"n":"Butler County Roofing","t":"Roofing","town":"Oxford","st":"OH","a":"Butler County","k":"unread"},{"n":"C.J. Hughes & Sons Plumbing Inc.","t":"Plumbing","town":"Fairfield","st":"OH","a":"Butler County","k":"read","s":72,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"247","rev":true,"https":true}},{"n":"Call Now Heating and Cooling LLC","t":"HVAC","town":"Independence","st":"KY","a":"Northern KY","k":"read","s":82,"c":{"tap":true,"book":"form","cta":true,"text":true,"hrs":"hrs","rev":false,"https":true}},{"n":"Campbell Electric","t":"Electrical","town":"Delhi / Covedale","st":"OH","a":"West Side","k":"nosite","s":0},{"n":"Campbell Roofing","t":"Roofing","town":"Anderson Twp / Clermont","st":"OH","a":"East Side","k":"read","s":67,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"hrs","rev":false,"https":true}},{"n":"Chrisman Roofing","t":"Roofing","town":"Anderson Township","st":"OH","a":"East Side","k":"nosite","s":0},{"n":"Chuck's Electric","t":"Electrical","town":"Oxford","st":"OH","a":"Butler County","k":"read","s":37,"c":{"tap":false,"book":"form","cta":true,"text":false,"hrs":"247","rev":false,"https":false}},{"n":"Cincinnati Roofing","t":"Roofing","town":"Delhi Township","st":"OH","a":"West Side","k":"read","s":52,"c":{"tap":true,"book":"form","cta":false,"text":false,"hrs":"hrs","rev":false,"https":true}},{"n":"Climate Control Specialists","t":"HVAC","town":"Lebanon","st":"OH","a":"Warren County","k":"read","s":62,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":true,"https":true}},{"n":"Comfort Experts Heating & Air","t":"HVAC","town":"Cincinnati","st":"OH","a":"West Side","k":"nosite","s":0},{"n":"Comfort Solutions Heating & Cooling (Comfort Solutions Inc)","t":"HVAC","town":"Lebanon","st":"OH","a":"Warren County","k":"read","s":72,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"247","rev":true,"https":true}},{"n":"Cooper Electric","t":"Electrical","town":"Northside","st":"OH","a":"Central/North","k":"read","s":72,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"247","rev":true,"https":true},"g":[4.7,308]},{"n":"Copper Pipe Plumbing Services, Inc.","t":"Plumbing","town":"Maineville","st":"OH","a":"Warren County","k":"read","s":22,"c":{"tap":false,"book":"form","cta":false,"text":false,"hrs":"none","rev":false,"https":true}},{"n":"Cornett's Heating and Air Conditioning","t":"HVAC","town":"Hamilton","st":"OH","a":"Butler County","k":"read","s":75,"c":{"tap":true,"book":"sched","cta":true,"text":false,"hrs":"none","rev":true,"https":true}},{"n":"Covenant Roofing Co, LLC","t":"Roofing","town":"Lebanon","st":"OH","a":"Warren County","k":"unread"},{"n":"Coverall Roofing, LLC","t":"Roofing","town":"Green Township","st":"OH","a":"West Side","k":"read","s":72,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"hrs","rev":true,"https":true}},{"n":"Crane Heating and Air Conditioning","t":"HVAC","town":"Cincinnati","st":"OH","a":"Central/North","k":"nosite","s":0},{"n":"Cullen Electric","t":"Electrical","town":"Milford / Union Twp","st":"OH","a":"East Side","k":"read","s":67,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"hrs","rev":false,"https":true},"g":[4.4,80]},{"n":"Curry Electric","t":"Electrical","town":"Union Twp / Mt Carmel","st":"OH","a":"East Side","k":"unread"},{"n":"D & P Plumbing Inc.","t":"Plumbing","town":"Batavia","st":"OH","a":"East Side","k":"read","s":60,"c":{"tap":true,"book":"none","cta":true,"text":false,"hrs":"hrs","rev":true,"https":true}},{"n":"Dan Cain Heating & Cooling","t":"HVAC","town":"Cincinnati","st":"OH","a":"West Side","k":"nosite","s":0},{"n":"DCB Plumbing","t":"Plumbing","town":"Independence","st":"KY","a":"Northern KY","k":"read","s":87,"c":{"tap":true,"book":"form","cta":true,"text":true,"hrs":"hrs","rev":true,"https":true}},{"n":"Dietrich Electric","t":"Electrical","town":"West Chester","st":"OH","a":"Butler County","k":"read","s":67,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"hrs","rev":false,"https":true},"g":[4.8,21]},{"n":"Drain Patrol Plumbing","t":"Plumbing","town":"Morrow","st":"OH","a":"Warren County","k":"read","s":10,"c":{"tap":false,"book":"none","cta":false,"text":false,"hrs":"none","rev":false,"https":true}},{"n":"Duff Plumbing Company","t":"Plumbing","town":"Middletown","st":"OH","a":"Butler County","k":"read","s":67,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"hrs","rev":false,"https":true}},{"n":"DuPont Plumbing, Inc.","t":"Plumbing","town":"Southgate","st":"KY","a":"Northern KY","k":"unread"},{"n":"Dylan's Electric LLC","t":"Electrical","town":"Mason","st":"OH","a":"Warren County","k":"nosite","s":0,"g":[5.0,4]},{"n":"E.C. Schmidt Plumbing Contractor, Inc.","t":"Plumbing","town":"Alexandria","st":"KY","a":"Northern KY","k":"read","s":52,"c":{"tap":false,"book":"form","cta":true,"text":true,"hrs":"none","rev":false,"https":true}},{"n":"Eagleye Roofing","t":"Roofing","town":"North Bend","st":"OH","a":"West Side","k":"read","s":57,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":false,"https":true}},{"n":"Easy Breezy Heating and Air","t":"HVAC","town":"Florence","st":"KY","a":"Northern KY","k":"read","s":80,"c":{"tap":true,"book":"sched","cta":true,"text":false,"hrs":"hrs","rev":false,"https":true}},{"n":"Echler Electric","t":"Electrical","town":"Norwood","st":"OH","a":"Central/North","k":"read","s":10,"c":{"tap":false,"book":"none","cta":false,"text":false,"hrs":"none","rev":false,"https":true},"g":[4.5,25]},{"n":"ElectricMasters","t":"Electrical","town":"Covington","st":"KY","a":"Northern KY","k":"read","s":60,"c":{"tap":true,"book":"none","cta":true,"text":false,"hrs":"247","rev":true,"https":true}},{"n":"Encompass Roofing","t":"Roofing","town":"Florence","st":"KY","a":"Northern KY","k":"unread"},{"n":"Esperanza's Roofing, LLC","t":"Roofing","town":"Covington","st":"KY","a":"Northern KY","k":"unread"},{"n":"Everlasting Electric (Cincinnati's Everlasting Electric)","t":"Electrical","town":"Delhi Twp","st":"OH","a":"West Side","k":"read","s":60,"c":{"tap":true,"book":"none","cta":true,"text":false,"hrs":"hrs","rev":true,"https":true}},{"n":"Executive Electric","t":"Electrical","town":"Fort Wright / Covington","st":"KY","a":"Northern KY","k":"read","s":10,"c":{"tap":false,"book":"none","cta":false,"text":false,"hrs":"none","rev":false,"https":true}},{"n":"Fasten-Pro Roofing, LLC","t":"Roofing","town":"Loveland","st":"OH","a":"East Side","k":"read","s":47,"c":{"tap":true,"book":"form","cta":false,"text":false,"hrs":"none","rev":true,"https":true}},{"n":"Fasto Roofing","t":"Roofing","town":"Mason","st":"OH","a":"Warren County","k":"read","s":62,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":true,"https":true}},{"n":"Fixit Electric","t":"Electrical","town":"Hamilton / Fairfield Twp","st":"OH","a":"Butler County","k":"nosite","s":0},{"n":"Flow-Rite Plumbing","t":"Plumbing","town":"Cincinnati","st":"OH","a":"West Side","k":"read","s":80,"c":{"tap":false,"book":"sched","cta":true,"text":true,"hrs":"hrs","rev":true,"https":true}},{"n":"Ford & Son Roofing Company","t":"Roofing","town":"Mt Washington area; 2nd office Alexandria KY","st":"OH","a":"East Side","k":"read","s":67,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"hrs","rev":false,"https":true}},{"n":"Forsee Plumbing","t":"Plumbing","town":"Cincinnati","st":"OH","a":"East Side","k":"read","s":72,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"247","rev":true,"https":true}},{"n":"Fred Espenscheid Plumbing, Inc.","t":"Plumbing","town":"Southgate","st":"KY","a":"Northern KY","k":"nosite","s":0},{"n":"French Creek Roofing, LLC","t":"Roofing","town":"Mason","st":"OH","a":"Warren County","k":"read","s":72,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"hrs","rev":true,"https":true},"g":[5.0,38]},{"n":"G & R Plumbing Inc.","t":"Plumbing","town":"Cincinnati","st":"OH","a":"East Side","k":"read","s":62,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":true,"https":true}},{"n":"Gary St. Clair Exteriors","t":"Roofing","town":"St. Bernard","st":"OH","a":"Central/North","k":"nosite","s":0},{"n":"Gerke Electric","t":"Electrical","town":"St. Bernard / Elmwood Place","st":"OH","a":"Central/North","k":"read","s":22,"c":{"tap":false,"book":"form","cta":false,"text":false,"hrs":"none","rev":false,"https":true},"g":[5.0,17]},{"n":"Gillespie's Heating & Cooling","t":"HVAC","town":"Highland Heights","st":"KY","a":"Northern KY","k":"read","s":55,"c":{"tap":true,"book":"none","cta":true,"text":false,"hrs":"247","rev":false,"https":true}},{"n":"Ground Zero Electric","t":"Electrical","town":"Cincinnati","st":"OH","a":"Central/North","k":"read","s":80,"c":{"tap":true,"book":"sched","cta":true,"text":false,"hrs":"hrs","rev":false,"https":true},"g":[5.0,31]},{"n":"Hader Solutions (Hader Roofing & Furnace)","t":"HVAC","town":"Cincinnati","st":"OH","a":"West Side","k":"read","s":72,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"247","rev":true,"https":true}},{"n":"Hausman Plumbing Inc.","t":"Plumbing","town":"Cleves","st":"OH","a":"West Side","k":"nosite","s":0},{"n":"Hayes Electric Services","t":"Electrical","town":"California / Alexandria area","st":"KY","a":"Northern KY","k":"read","s":47,"c":{"tap":false,"book":"form","cta":true,"text":false,"hrs":"hrs","rev":false,"https":true}},{"n":"HD Roofing and Restoration, LLC","t":"Roofing","town":"Fairfield","st":"OH","a":"Butler County","k":"read","s":72,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"247","rev":true,"https":true}},{"n":"Heavenly Roofers","t":"Roofing","town":"Springdale","st":"OH","a":"Central/North","k":"nosite","s":0},{"n":"Hill-Air Heating & Air Conditioning","t":"HVAC","town":"Fairfield","st":"OH","a":"Butler County","k":"read","s":62,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":true,"https":true}},{"n":"Holtmeier Plumbing Company Inc.","t":"Plumbing","town":"Cincinnati","st":"OH","a":"East Side","k":"read","s":45,"c":{"tap":true,"book":"none","cta":true,"text":false,"hrs":"none","rev":false,"https":true}},{"n":"Honest Roofing, LLC","t":"Roofing","town":"Loveland","st":"OH","a":"East Side","k":"read","s":27,"c":{"tap":false,"book":"form","cta":false,"text":false,"hrs":"none","rev":true,"https":true}},{"n":"Howe Heating & Cooling","t":"HVAC","town":"Florence","st":"KY","a":"Northern KY","k":"read","s":57,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":false,"https":true}},{"n":"HTC Roofing LLC","t":"Roofing","town":"Milford","st":"OH","a":"East Side","k":"read","s":67,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"hrs","rev":false,"https":true}},{"n":"Hufford Heating & Air Conditioning (Hufford Inc)","t":"HVAC","town":"Milford","st":"OH","a":"East Side","k":"unread"},{"n":"IC Roofing","t":"Roofing","town":"Mason","st":"OH","a":"Warren County","k":"read","s":57,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":false,"https":true}},{"n":"ICON Heating & Cooling","t":"HVAC","town":"West Chester","st":"OH","a":"Butler County","k":"read","s":67,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"247","rev":false,"https":true}},{"n":"Inloes Heating and Cooling","t":"HVAC","town":"Hamilton","st":"OH","a":"Butler County","k":"read","s":62,"c":{"tap":false,"book":"form","cta":true,"text":true,"hrs":"247","rev":false,"https":true}},{"n":"Innovative Electric Service","t":"Electrical","town":"Colerain / Green Twp","st":"OH","a":"West Side","k":"nosite","s":0},{"n":"Integrity Plumbing and Drain Service LLC","t":"Plumbing","town":"Lebanon","st":"OH","a":"Warren County","k":"read","s":67,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"247","rev":false,"https":true}},{"n":"J & J Electrical Solutions","t":"Electrical","town":"Springboro","st":"OH","a":"Warren County","k":"read","s":60,"c":{"tap":true,"book":"none","cta":true,"text":false,"hrs":"247","rev":true,"https":true}},{"n":"J. Gill Roofing","t":"Roofing","town":"California KY","st":"KY","a":"Northern KY","k":"read","s":62,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":true,"https":true}},{"n":"JAF Roofing, LLC","t":"Roofing","town":"Delhi/Price Hill area","st":"OH","a":"West Side","k":"read","s":87,"c":{"tap":true,"book":"form","cta":true,"text":true,"hrs":"hrs","rev":true,"https":true}},{"n":"James W. Smith & Sons","t":"Roofing","town":"Newport","st":"KY","a":"Northern KY","k":"nosite","s":0},{"n":"Jamie Franke Plumbing, LLC","t":"Plumbing","town":"Cincinnati","st":"OH","a":"West Side","k":"nosite","s":0},{"n":"Jason Napier Plumbing","t":"Plumbing","town":"Loveland","st":"OH","a":"East Side","k":"read","s":42,"c":{"tap":false,"book":"form","cta":true,"text":false,"hrs":"none","rev":true,"https":true}},{"n":"JCS Mechanical","t":"HVAC","town":"Cincinnati","st":"OH","a":"West Side","k":"nosite","s":0},{"n":"Jeff Bernhardt Plumbing, LLC","t":"Plumbing","town":"Cincinnati","st":"OH","a":"West Side","k":"nosite","s":0},{"n":"Joe Klosterman Plumbing Inc.","t":"Plumbing","town":"Hooven","st":"OH","a":"West Side","k":"read","s":57,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":false,"https":true}},{"n":"Joe Lay & Sons Plumbing","t":"Plumbing","town":"Walton","st":"KY","a":"Northern KY","k":"read","s":82,"c":{"tap":true,"book":"form","cta":true,"text":true,"hrs":"hrs","rev":false,"https":true}},{"n":"Johann Plumbing Company, Inc.","t":"Plumbing","town":"Cleves","st":"OH","a":"West Side","k":"nosite","s":0},{"n":"John Robertson Plumbing, Inc.","t":"Plumbing","town":"Burlington","st":"KY","a":"Northern KY","k":"unread"},{"n":"Johnson Heating, Cooling & Electrical","t":"HVAC","town":"Butler","st":"KY","a":"Northern KY","k":"read","s":72,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"247","rev":true,"https":true}},{"n":"JonLe Heating & Cooling","t":"HVAC","town":"Cincinnati","st":"OH","a":"West Side","k":"read","s":72,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"247","rev":true,"https":true},"g":[4.9,945]},{"n":"JTL Electric","t":"Electrical","town":"College Hill / Mt Airy","st":"OH","a":"Central/North","k":"unread"},{"n":"Ken Herbert Plumbing, LLC","t":"Plumbing","town":"Cincinnati","st":"OH","a":"Central/North","k":"read","s":72,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"hrs","rev":true,"https":true}},{"n":"Ken Houston Electric","t":"Electrical","town":"Wilder","st":"KY","a":"Northern KY","k":"nosite","s":0},{"n":"KenMarc Electric","t":"Electrical","town":"Camp Washington / Northside","st":"OH","a":"Central/North","k":"read","s":45,"c":{"tap":true,"book":"none","cta":true,"text":false,"hrs":"none","rev":false,"https":true},"g":[3.0,7]},{"n":"Kens Heating and Air Conditioning","t":"HVAC","town":"Bethel","st":"OH","a":"East Side","k":"read","s":77,"c":{"tap":true,"book":"form","cta":true,"text":true,"hrs":"none","rev":true,"https":true}},{"n":"Kingdom Roofing & Home Improvements, LLC","t":"Roofing","town":"Middletown","st":"OH","a":"Butler County","k":"read","s":62,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":true,"https":true}},{"n":"Knock Knock Heating & Cooling","t":"HVAC","town":"Cincinnati","st":"OH","a":"Central/North","k":"read","s":57,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":false,"https":true}},{"n":"Kramer Plumbing, Inc","t":"Plumbing","town":"Cleves","st":"OH","a":"West Side","k":"read","s":37,"c":{"tap":false,"book":"form","cta":true,"text":false,"hrs":"none","rev":false,"https":true}},{"n":"Lambert Heating and Cooling","t":"HVAC","town":"Cincinnati","st":"OH","a":"East Side","k":"nosite","s":0},{"n":"Lipps Electric Services (Ron Lipps Electric Service)","t":"Electrical","town":"Forest Park / Springdale","st":"OH","a":"Central/North","k":"read","s":75,"c":{"tap":true,"book":"sched","cta":true,"text":false,"hrs":"none","rev":true,"https":true},"g":[4.9,864]},{"n":"Lipscomb Plumbing, LLC","t":"Plumbing","town":"Hamilton","st":"OH","a":"Butler County","k":"nosite","s":0},{"n":"Lonnie Mills Construction","t":"Roofing","town":"Hamilton","st":"OH","a":"Butler County","k":"nosite","s":0},{"n":"Lord's Roofing Company, LLC","t":"Roofing","town":"Milford","st":"OH","a":"East Side","k":"read","s":72,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"hrs","rev":true,"https":true}},{"n":"Lowes Roofing and Remodeling LLC","t":"Roofing","town":"Forest Park/Springdale area","st":"OH","a":"Central/North","k":"nosite","s":0},{"n":"Mark's Finest Electric","t":"Electrical","town":"Colerain Twp","st":"OH","a":"West Side","k":"nosite","s":0,"g":[4.8,59]},{"n":"Massey's Roofing & Home Improvement","t":"Roofing","town":"Lebanon","st":"OH","a":"Warren County","k":"nosite","s":0},{"n":"McGee Heating and Air Conditioning","t":"HVAC","town":"Cincinnati","st":"OH","a":"Central/North","k":"unread"},{"n":"McGowan Electric","t":"Electrical","town":"Delhi Twp","st":"OH","a":"West Side","k":"nosite","s":0},{"n":"McKay Roofing","t":"Roofing","town":"Milford","st":"OH","a":"East Side","k":"read","s":62,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":true,"https":true}},{"n":"McPeek Construction Services, LLC","t":"Roofing","town":"Harrison","st":"OH","a":"West Side","k":"read","s":70,"c":{"tap":false,"book":"sched","cta":true,"text":true,"hrs":"none","rev":true,"https":true}},{"n":"Middie Roofing, LLC","t":"Roofing","town":"Middletown/Hamilton","st":"OH","a":"Butler County","k":"nosite","s":0},{"n":"Morris Electric Contracting & Service","t":"Electrical","town":"Fairfield","st":"OH","a":"Butler County","k":"unread","g":[4.5,40]},{"n":"Morris Heating & Cooling","t":"HVAC","town":"Burlington","st":"KY","a":"Northern KY","k":"nosite","s":0},{"n":"Motz Heating & Cooling","t":"HVAC","town":"Bethel / Cincinnati","st":"OH","a":"East Side","k":"read","s":72,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"247","rev":true,"https":true}},{"n":"Mr. Comfort Heating-Cooling & Duct Cleaning","t":"HVAC","town":"Miamisburg","st":"OH","a":"Warren County","k":"read","s":72,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"247","rev":true,"https":true}},{"n":"Nabi Electric","t":"Electrical","town":"Madisonville / Mariemont area","st":"OH","a":"East Side","k":"read","s":82,"c":{"tap":true,"book":"form","cta":true,"text":true,"hrs":"247","rev":false,"https":true},"g":[4.7,60]},{"n":"National Heating & Air Conditioning","t":"HVAC","town":"Blue Ash","st":"OH","a":"Central/North","k":"read","s":72,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"247","rev":true,"https":true}},{"n":"NEFCO Electric","t":"Electrical","town":"Wilder","st":"KY","a":"Northern KY","k":"read","s":75,"c":{"tap":true,"book":"sched","cta":true,"text":false,"hrs":"none","rev":true,"https":true},"g":[5.0,187]},{"n":"NGM Exterior House Mechanics","t":"Roofing","town":"Independence","st":"KY","a":"Northern KY","k":"unread"},{"n":"Nieman Plumbing","t":"Plumbing","town":"Cincinnati","st":"OH","a":"Central/North","k":"read","s":62,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":true,"https":true},"g":[4.8,537]},{"n":"Nothin' To It Electrical (Lindon Electrical Services)","t":"Electrical","town":"Middletown","st":"OH","a":"Butler County","k":"read","s":85,"c":{"tap":true,"book":"sched","cta":true,"text":false,"hrs":"hrs","rev":true,"https":true}},{"n":"O'Brien Home Improvement, Inc.","t":"Roofing","town":"Covington","st":"KY","a":"Northern KY","k":"read","s":22,"c":{"tap":false,"book":"form","cta":false,"text":false,"hrs":"none","rev":false,"https":true}},{"n":"OHI Electric","t":"Electrical","town":"Springdale / Sharonville area","st":"OH","a":"Central/North","k":"unread","g":[4.1,8]},{"n":"Orth Electrical Services","t":"Electrical","town":"Carlisle","st":"OH","a":"Warren County","k":"read","s":75,"c":{"tap":true,"book":"none","cta":true,"text":true,"hrs":"247","rev":true,"https":true}},{"n":"Paff Electric & Solar","t":"Electrical","town":"Delhi / Green Twp area","st":"OH","a":"West Side","k":"read","s":55,"c":{"tap":true,"book":"none","cta":true,"text":false,"hrs":"hrs","rev":false,"https":true}},{"n":"Panther Roofing, LLC","t":"Roofing","town":"Green Township","st":"OH","a":"West Side","k":"unread"},{"n":"Paradise Heating & Cooling","t":"HVAC","town":"Mason","st":"OH","a":"Warren County","k":"read","s":62,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":true,"https":true}},{"n":"Pate Electric Service","t":"Electrical","town":"Hamilton","st":"OH","a":"Butler County","k":"read","s":60,"c":{"tap":true,"book":"none","cta":true,"text":true,"hrs":"none","rev":false,"https":true}},{"n":"Patriot Home Contracting, LLC","t":"Roofing","town":"Blue Ash","st":"OH","a":"Central/North","k":"read","s":35,"c":{"tap":false,"book":"none","cta":true,"text":false,"hrs":"hrs","rev":false,"https":true}},{"n":"Patriotic Plumbing, LLC","t":"Plumbing","town":"Lebanon","st":"OH","a":"Warren County","k":"nosite","s":0},{"n":"Pelfrey Heating & Cooling","t":"HVAC","town":"Florence","st":"KY","a":"Northern KY","k":"read","s":82,"c":{"tap":true,"book":"form","cta":true,"text":true,"hrs":"247","rev":false,"https":true}},{"n":"Pembroke Plumbing, LLC","t":"Plumbing","town":"Fairfield Twp","st":"OH","a":"Butler County","k":"read","s":55,"c":{"tap":true,"book":"none","cta":true,"text":false,"hrs":"247","rev":false,"https":true}},{"n":"Perry Kelly Plumbing, Inc.","t":"Plumbing","town":"Cincinnati","st":"OH","a":"East Side","k":"nosite","s":0},{"n":"Perry St. Clair Roofing Co.","t":"Roofing","town":"Westwood/Cincinnati 45211","st":"OH","a":"West Side","k":"nosite","s":0},{"n":"Pete the Plumber, Inc.","t":"Plumbing","town":"Lebanon","st":"OH","a":"Warren County","k":"read","s":75,"c":{"tap":true,"book":"sched","cta":true,"text":false,"hrs":"none","rev":true,"https":true}},{"n":"Pinnacle Air Solutions Inc","t":"HVAC","town":"Cincinnati","st":"OH","a":"Central/North","k":"nosite","s":0},{"n":"Plumb Tech Services, LLC","t":"Plumbing","town":"Batavia","st":"OH","a":"East Side","k":"nosite","s":0},{"n":"Precision Comfort Heating & Cooling","t":"HVAC","town":"Cincinnati","st":"OH","a":"West Side","k":"read","s":100,"c":{"tap":true,"book":"sched","cta":true,"text":true,"hrs":"hrs","rev":true,"https":true}},{"n":"Premiere Electric","t":"Electrical","town":"Cold Spring","st":"KY","a":"Northern KY","k":"read","s":50,"c":{"tap":true,"book":"none","cta":true,"text":false,"hrs":"none","rev":true,"https":true}},{"n":"Professional Plumbing Services of Cincinnati, LLC","t":"Plumbing","town":"Mason","st":"OH","a":"Warren County","k":"nosite","s":0},{"n":"Quality Plumbing, LLC","t":"Plumbing","town":"Alexandria","st":"KY","a":"Northern KY","k":"read","s":62,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":true,"https":true}},{"n":"Quinn Electric","t":"Electrical","town":"Erlanger","st":"KY","a":"Northern KY","k":"read","s":45,"c":{"tap":true,"book":"none","cta":true,"text":false,"hrs":"none","rev":false,"https":true}},{"n":"Radin Electric","t":"Electrical","town":"Hamilton","st":"OH","a":"Butler County","k":"read","s":40,"c":{"tap":true,"book":"none","cta":false,"text":false,"hrs":"hrs","rev":false,"https":true},"g":[5.0,322]},{"n":"Raiden Electric","t":"Electrical","town":"Mason","st":"OH","a":"Warren County","k":"read","s":60,"c":{"tap":true,"book":"none","cta":true,"text":false,"hrs":"247","rev":true,"https":true}},{"n":"Rapid Plumbing Inc.","t":"Plumbing","town":"Loveland","st":"OH","a":"East Side","k":"read","s":60,"c":{"tap":true,"book":"none","cta":true,"text":false,"hrs":"hrs","rev":true,"https":true}},{"n":"Rasheed's Roofing","t":"Roofing","town":"Cincinnati 45207","st":"OH","a":"Central/North","k":"nosite","s":0},{"n":"RDK Electrical Service","t":"Electrical","town":"Green Twp","st":"OH","a":"West Side","k":"read","s":60,"c":{"tap":true,"book":"none","cta":true,"text":true,"hrs":"none","rev":false,"https":true},"g":[5.0,30]},{"n":"Reading Heating & Air","t":"HVAC","town":"Cincinnati","st":"OH","a":"Central/North","k":"read","s":72,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"hrs","rev":true,"https":true}},{"n":"Rembrandt Roofing & Restoration, LLC","t":"Roofing","town":"Springboro","st":"OH","a":"Warren County","k":"read","s":87,"c":{"tap":true,"book":"form","cta":true,"text":true,"hrs":"hrs","rev":true,"https":true},"g":[4.9,295]},{"n":"Reupert Heating & Air Conditioning","t":"HVAC","town":"Cincinnati","st":"OH","a":"West Side","k":"read","s":52,"c":{"tap":false,"book":"form","cta":true,"text":false,"hrs":"hrs","rev":true,"https":true}},{"n":"Rich Holthaus Plumbing","t":"Plumbing","town":"Cincinnati","st":"OH","a":"Central/North","k":"read","s":67,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"247","rev":false,"https":true}},{"n":"Richardson Plumbing","t":"Plumbing","town":"Florence","st":"KY","a":"Northern KY","k":"read","s":82,"c":{"tap":true,"book":"form","cta":true,"text":true,"hrs":"hrs","rev":false,"https":true}},{"n":"Riehle Good Plumbing","t":"Plumbing","town":"Bethel","st":"OH","a":"East Side","k":"nosite","s":0},{"n":"Risen Electric","t":"Electrical","town":"Florence","st":"KY","a":"Northern KY","k":"nosite","s":0,"g":[5.0,413]},{"n":"RLR Plumbing & Drain Cleaning","t":"Plumbing","town":"Cincinnati","st":"OH","a":"Central/North","k":"nosite","s":0},{"n":"Robert Jones Plumbing Inc.","t":"Plumbing","town":"Cleves","st":"OH","a":"West Side","k":"read","s":45,"c":{"tap":true,"book":"none","cta":true,"text":false,"hrs":"none","rev":false,"https":true}},{"n":"Roof Line, LLC","t":"Roofing","town":"Springboro","st":"OH","a":"Warren County","k":"read","s":72,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"247","rev":true,"https":true}},{"n":"Rosas Roofing, LLC","t":"Roofing","town":"Norwood","st":"OH","a":"Central/North","k":"read","s":62,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":true,"https":true}},{"n":"Rossmann Electric","t":"Electrical","town":"Maineville","st":"OH","a":"Warren County","k":"read","s":57,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":false,"https":true}},{"n":"Rouse Heating & Air Conditioning","t":"HVAC","town":"Hamilton","st":"OH","a":"Butler County","k":"read","s":72,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"247","rev":true,"https":true}},{"n":"RSG Roofing, LLC","t":"Roofing","town":"Green Township","st":"OH","a":"West Side","k":"read","s":67,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"hrs","rev":false,"https":true}},{"n":"Ryan Landis Electric","t":"Electrical","town":"Waynesville / Corwin","st":"OH","a":"Warren County","k":"nosite","s":0},{"n":"Rylix Electric","t":"Electrical","town":"Delhi Twp / Sayler Park","st":"OH","a":"West Side","k":"nosite","s":0,"g":[4.6,38]},{"n":"S.W. Neiheisel Inc. Plumbing Services","t":"Plumbing","town":"Cincinnati","st":"OH","a":"West Side","k":"read","s":32,"c":{"tap":false,"book":"form","cta":false,"text":false,"hrs":"hrs","rev":false,"https":true}},{"n":"Schibi Heating and Cooling","t":"HVAC","town":"Cincinnati","st":"OH","a":"West Side","k":"read","s":67,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"247","rev":false,"https":true}},{"n":"Schumacher Roofing","t":"Roofing","town":"Erlanger","st":"KY","a":"Northern KY","k":"read","s":62,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":true,"https":true}},{"n":"Schwarz Construction and Roofing, LLC","t":"Roofing","town":"Florence","st":"KY","a":"Northern KY","k":"read","s":52,"c":{"tap":true,"book":"form","cta":false,"text":false,"hrs":"hrs","rev":false,"https":true}},{"n":"SOS Plumbing Services, LLC","t":"Plumbing","town":"Morrow","st":"OH","a":"Warren County","k":"read","s":37,"c":{"tap":false,"book":"form","cta":false,"text":false,"hrs":"hrs","rev":true,"https":true}},{"n":"Stacy Heating & Air Solutions","t":"HVAC","town":"Harrison","st":"OH","a":"West Side","k":"read","s":0,"c":{"tap":false,"book":"none","cta":false,"text":false,"hrs":"none","rev":false,"https":false}},{"n":"Storm Shield, LLC","t":"Roofing","town":"Westwood","st":"OH","a":"West Side","k":"read","s":57,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":false,"https":true}},{"n":"Straight A Exterior Renovations, LLC","t":"Roofing","town":"Cleves","st":"OH","a":"West Side","k":"read","s":72,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"247","rev":true,"https":true},"g":[5.0,98]},{"n":"Stratton Electric","t":"Electrical","town":"Deer Park","st":"OH","a":"Central/North","k":"unread"},{"n":"Stuart Conrad Roofing Services LLC","t":"Roofing","town":"Amelia","st":"OH","a":"East Side","k":"read","s":77,"c":{"tap":true,"book":"form","cta":true,"text":true,"hrs":"none","rev":true,"https":true}},{"n":"Superior Roofing & Home Improvement, LLC","t":"Roofing","town":"West Chester / Liberty Twp","st":"OH","a":"Butler County","k":"read","s":10,"c":{"tap":false,"book":"none","cta":false,"text":false,"hrs":"none","rev":false,"https":true}},{"n":"Tamlin Roofing & Windows","t":"Roofing","town":"West Chester Township","st":"OH","a":"Butler County","k":"read","s":67,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"hrs","rev":false,"https":true}},{"n":"Tarvin Plumbing","t":"Plumbing","town":"Cincinnati","st":"OH","a":"East Side","k":"read","s":10,"c":{"tap":false,"book":"none","cta":false,"text":false,"hrs":"none","rev":false,"https":true}},{"n":"Teegarden HVAC","t":"HVAC","town":"Alexandria","st":"KY","a":"Northern KY","k":"read","s":67,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"247","rev":false,"https":true}},{"n":"That Girl Roofing","t":"Roofing","town":"Florence","st":"KY","a":"Northern KY","k":"read","s":42,"c":{"tap":true,"book":"form","cta":false,"text":false,"hrs":"none","rev":false,"https":true}},{"n":"The Roofing Consult, LLC","t":"Roofing","town":"Delhi Township","st":"OH","a":"West Side","k":"nosite","s":0},{"n":"Time Savers Heating & Cooling LLC","t":"HVAC","town":"Loveland","st":"OH","a":"East Side","k":"nosite","s":0},{"n":"TJ's Plumbing, LLC","t":"Plumbing","town":"Erlanger","st":"KY","a":"Northern KY","k":"read","s":67,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"hrs","rev":false,"https":true}},{"n":"Tom Rechtin Heating & Air Conditioning","t":"HVAC","town":"Bellevue","st":"KY","a":"Northern KY","k":"nosite","s":0},{"n":"Tribble Heating & Air Conditioning (Tribble Refrigeration LLC)","t":"HVAC","town":"Milford","st":"OH","a":"East Side","k":"read","s":67,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"247","rev":false,"https":true}},{"n":"TruCraft Roofing LLC","t":"Roofing","town":"Milford","st":"OH","a":"East Side","k":"read","s":52,"c":{"tap":true,"book":"form","cta":false,"text":false,"hrs":"hrs","rev":false,"https":true}},{"n":"True Flow Services, LLC","t":"Plumbing","town":"Florence","st":"KY","a":"Northern KY","k":"read","s":55,"c":{"tap":true,"book":"none","cta":true,"text":false,"hrs":"247","rev":false,"https":true}},{"n":"True Plumbing & Drain Cleaning, LLC","t":"Plumbing","town":"Hamilton","st":"OH","a":"Butler County","k":"nosite","s":0},{"n":"United Roofing Systems, LLC","t":"Roofing","town":"Hamilton","st":"OH","a":"Butler County","k":"read","s":62,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":true,"https":true}},{"n":"Valentino Contracting","t":"HVAC","town":"Harrison","st":"OH","a":"West Side","k":"read","s":25,"c":{"tap":false,"book":"none","cta":false,"text":false,"hrs":"247","rev":true,"https":true}},{"n":"Wake Plumbing, LLC","t":"Plumbing","town":"Bethel","st":"OH","a":"East Side","k":"read","s":45,"c":{"tap":true,"book":"none","cta":true,"text":false,"hrs":"none","rev":false,"https":true}},{"n":"Watkins Heating & Cooling","t":"HVAC","town":"Mason","st":"OH","a":"Warren County","k":"read","s":62,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":true,"https":true},"g":[5.0,900]},{"n":"Watson and Son Plumbing","t":"Plumbing","town":"Milford","st":"OH","a":"East Side","k":"nosite","s":0},{"n":"West Chester Heating & Air Conditioning LLC","t":"HVAC","town":"Liberty Township / West Chester","st":"OH","a":"Butler County","k":"read","s":67,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"hrs","rev":false,"https":true}},{"n":"Western Hills Heating and Air Conditioning, Inc.","t":"HVAC","town":"West Harrison","st":"IN","a":"West Side","k":"read","s":67,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"hrs","rev":false,"https":true},"g":[4.9,364]},{"n":"Westside Electrical Services","t":"Electrical","town":"Westwood","st":"OH","a":"West Side","k":"nosite","s":0},{"n":"WFS Electric","t":"Electrical","town":"Batavia","st":"OH","a":"East Side","k":"read","s":50,"c":{"tap":true,"book":"none","cta":true,"text":false,"hrs":"none","rev":true,"https":true}},{"n":"Wilfert Electric Co.","t":"Electrical","town":"Norwood","st":"OH","a":"Central/North","k":"read","s":45,"c":{"tap":true,"book":"none","cta":true,"text":false,"hrs":"none","rev":false,"https":true}},{"n":"Wingate Heating, Air, Plumbing & Roofing","t":"HVAC","town":"Cincinnati","st":"OH","a":"Central/North","k":"read","s":62,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"none","rev":true,"https":true}},{"n":"Worley's Roofing & Sheet Metal","t":"Roofing","town":"Norwood area","st":"OH","a":"Central/North","k":"nosite","s":0},{"n":"Zins Plumbing","t":"Plumbing","town":"Cincinnati","st":"OH","a":"Central/North","k":"read","s":67,"c":{"tap":true,"book":"form","cta":true,"text":false,"hrs":"hrs","rev":false,"https":true}}]}</script>
+<script>
+(function () {
+  "use strict";
+  var DATA = JSON.parse(document.getElementById("shopData").textContent);
+  var SHOPS = DATA.shops.map(function (s, i) { s.id = i; s.key = norm(s.n); return s; });
+  var $ = function (id) { return document.getElementById(id); };
+  var TRADE_ICON = { Plumbing: "i-drop", HVAC: "i-fan", Electrical: "i-bolt", Roofing: "i-roof", Other: "i-globe" };
+  var TRADE_WORD = { Plumbing: "plumbers", HVAC: "HVAC shops", Electrical: "electricians", Roofing: "roofers", Other: "local trade shops" };
+  var FMT = new Intl.NumberFormat("en-US");
+  var current = null; // {source:'list'|'self'|'example', name, trade, town, score, checks}
+
+  function norm(s) { return String(s || "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9 ]+/g, " ").replace(/\b(llc|inc|co|company|corp|the|ltd)\b/g, " ").replace(/\s+/g, " ").trim(); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function icon(id, cls) { var ns = "http://www.w3.org/2000/svg"; var s = document.createElementNS(ns, "svg"); s.setAttribute("class", "ic" + (cls ? " " + cls : "")); s.setAttribute("aria-hidden", "true"); var u = document.createElementNS(ns, "use"); u.setAttribute("href", "#" + id); s.appendChild(u); return s; }
+
+  // ---- strip stats
+  var A = DATA.stats.all;
+  $("nShops").textContent = A.shops; $("sNo").textContent = A.nosite; $("sBook").textContent = A.sched; $("sText").textContent = A.text; $("sRead").textContent = A.read; $("sRead2").textContent = A.read;
+
+  // ---- scoring (same rubric as the reports)
+  var ITEMS = [
+    { k: "tap", icon: "i-phone", label: "Tap-to-call phone number", pts: 20 },
+    { k: "book", icon: "i-calendar", label: "Online booking or estimate form", pts: 25 },
+    { k: "cta", icon: "i-pointer", label: "Call button up top", pts: 15 },
+    { k: "text", icon: "i-chat", label: "A way to text", pts: 15 },
+    { k: "hrs", icon: "i-clock", label: "Hours or after-hours info", pts: 10 },
+    { k: "https", icon: "i-lock", label: "Secure site (HTTPS)", pts: 10 },
+    { k: "rev", icon: "i-star", label: "Reviews shown on the site", pts: 5 }
+  ];
+  function scoreOf(c) {
+    if (!c) return 0;
+    var s = 0;
+    if (c.tap) s += 20;
+    if (c.book === "sched") s += 25; else if (c.book === "form") s += 12;
+    if (c.cta) s += 15; if (c.text) s += 15; if (c.hrs && c.hrs !== "none") s += 10; if (c.https) s += 10; if (c.rev) s += 5;
+    return s;
+  }
+  function checkState(k, c) {
+    var v = c[k];
+    if (k === "book") return v === "sched" ? ["pass", "Book online"] : v === "form" ? ["warn", "Form only"] : ["fail", "Missing"];
+    if (k === "hrs") return v === "247" ? ["pass", "24/7 stated"] : v === "hrs" ? ["pass", "Hours listed"] : ["fail", "Missing"];
+    return v ? ["pass", "OK"] : ["fail", "Missing"];
+  }
+  var DETAIL = {
+    tap: ["Customers can call with one tap.", "No number a phone can dial with one tap."],
+    book: ["Customers can pick a time themselves.", "There's a request form, but no way to pick a time.", "No way to book or ask for an estimate."],
+    cta: ["A call button shows before any scrolling.", "Nothing to tap until you scroll."],
+    text: ["Customers can text you.", "Plenty of people would rather text than call."],
+    hrs: ["Hours or emergency service are stated.", "No hours and no word on after-hours calls."],
+    https: ["The site is secure.", "Browsers flag the site as not secure."],
+    rev: ["Your reviews are on the page.", "Good reviews elsewhere don't show up on the site."]
+  };
+  var FIX = {
+    nosite: ["i-globe", "Get a simple site up", "Even a quick, bare-bones site with your number, your towns and a way to book. Today a customer who searches you finds nothing of yours."],
+    tap: ["i-phone", "Make the phone number a tap-to-call button", "Put it at the top of every page so a customer on a phone can reach you in one tap."],
+    book: ["i-calendar", "Let customers book or ask for an estimate", "A two-field form at least, or a calendar they can pick a time from."],
+    cta: ["i-pointer", "Put a call button up top", "The first thing on the screen should be a way to reach you."],
+    text: ["i-chat", "Text back every missed call", "When you can't pick up, a text goes out right away so the customer doesn't call the next shop."],
+    hrs: ["i-clock", "Say your hours and after-hours policy", "One plain answer on emergencies, the same everywhere you're listed."],
+    https: ["i-lock", "Secure the site", "A free certificate fixes the 'not secure' warning."],
+    rev: ["i-star", "Show your reviews and ask for new ones", "A friendly request after each job keeps fresh ones coming."]
+  };
+
+  // ---- dial
+  function setDial(score, median) {
+    var deg = -90 + 180 * Math.max(0, Math.min(100, score)) / 100;
+    $("needle").setAttribute("transform", "rotate(" + deg + " 140 140)");
+    $("arc").style.strokeDashoffset = String(100 - score);
+    $("arc").style.stroke = score >= 70 ? "var(--ok)" : score >= 40 ? "var(--warn)" : "var(--fail)";
+    $("dScore").textContent = score;
+    if (median != null) {
+      var a = Math.PI * (1 - median / 100), cx = 140, cy = 140;
+      var x1 = cx + 98 * Math.cos(a), y1 = cy - 98 * Math.sin(a), x2 = cx + 124 * Math.cos(a), y2 = cy - 124 * Math.sin(a);
+      $("medLine").setAttribute("x1", x1.toFixed(1)); $("medLine").setAttribute("y1", y1.toFixed(1)); $("medLine").setAttribute("x2", x2.toFixed(1)); $("medLine").setAttribute("y2", y2.toFixed(1));
+      var tx = cx + 136 * Math.cos(a), ty = cy - 136 * Math.sin(a);
+      $("medText").setAttribute("x", Math.max(36, Math.min(244, tx)).toFixed(1)); $("medText").setAttribute("y", Math.max(12, ty).toFixed(1));
+      $("medText").setAttribute("text-anchor", tx < 120 ? "end" : tx > 160 ? "start" : "middle");
+      $("medText").textContent = "local median " + median;
+      $("medMark").removeAttribute("display");
+    } else $("medMark").setAttribute("display", "none");
+  }
+
+  // ---- render a report
+  function render(r) {
+    current = r;
+    var st = DATA.stats[r.trade] || DATA.stats.all;
+    var med = st.median != null ? Math.round(st.median) : null;
+    $("exampleTag").hidden = r.source !== "example";
+    $("rKicker").textContent = r.source === "self" ? "Your self-check score" : "Your missed money report";
+    var meta = $("rMeta"); meta.textContent = "";
+    var a = el("span"); a.appendChild(icon(TRADE_ICON[r.trade] || "i-globe")); a.appendChild(document.createTextNode(r.trade === "Other" ? "Trade shop" : r.trade)); meta.appendChild(a);
+    if (r.town) { var b = el("span"); b.appendChild(icon("i-pin")); b.appendChild(document.createTextNode(r.town + (r.area ? ", " + r.area : ""))); meta.appendChild(b); }
+    $("rName").textContent = r.name;
+
+    var v = $("rVerdict"); v.textContent = "";
+    var word = TRADE_WORD[r.trade] || "local trade shops";
+    if (r.kind === "nosite") {
+      v.appendChild(document.createTextNode("We couldn't find a website of your own. "));
+      v.appendChild(el("b", "", "A customer who searches for you has nowhere to land."));
+      v.appendChild(document.createTextNode(" You're one of " + st.nosite + " " + word + " on our list in the same spot."));
+    } else if (r.kind === "unread") {
+      v.appendChild(document.createTextNode("We found your site but couldn't read it on Nov 10. Answer the seven quick questions below and we'll score it, then take a proper look."));
+    } else {
+      var diff = med != null ? r.score - med : 0;
+      if (med != null && diff >= 5) { v.appendChild(document.createTextNode("Your site beats the local median for " + word + ". ")); v.appendChild(el("b", "good", "The basics are there.")); v.appendChild(document.createTextNode(" What's left is catching the calls you can't pick up.")); }
+      else if (med != null && diff > -5) { v.appendChild(document.createTextNode("Your site is right around the local median for " + word + ". ")); v.appendChild(el("b", "", "A few fixes would set you apart.")); }
+      else { v.appendChild(document.createTextNode("Your site sits below most " + word + " around town. ")); v.appendChild(el("b", "", "A customer on a phone has a hard time reaching you.")); }
+    }
+    var rt = $("rRating");
+    if (r.g) { rt.hidden = false; rt.textContent = "Google: " + r.g[0].toFixed(1) + " stars from " + FMT.format(r.g[1]) + " reviews, as stated on a public page we read."; }
+    else rt.hidden = true;
+
+    setDial(r.score, med);
+    $("dNote").textContent = med != null ? "The tick marks the median for " + word + " whose sites we could read (" + st.read + " shops)." : "";
+
+    // checks
+    var box = $("checks"); box.textContent = "";
+    ITEMS.forEach(function (it) {
+      var row = el("div", "ck"); row.appendChild(icon(it.icon));
+      var mid = el("div"); mid.appendChild(el("b", "", it.label));
+      var p;
+      if (r.kind === "nosite") { p = ["fail", "No site"]; mid.appendChild(el("span", "", "There's no site of your own to check.")); }
+      else if (r.kind === "unread") { p = ["na", "Not read"]; mid.appendChild(el("span", "", "We couldn't load the page.")); }
+      else {
+        p = checkState(it.k, r.checks);
+        var d = DETAIL[it.k]; var txt = it.k === "book" ? (p[0] === "pass" ? d[0] : p[0] === "warn" ? d[1] : d[2]) : (p[0] === "pass" ? d[0] : d[1]);
+        mid.appendChild(el("span", "", txt));
+      }
+      row.appendChild(mid);
+      var pill = el("span", "pill " + p[0]); pill.appendChild(icon(p[0] === "pass" ? "i-check" : p[0] === "warn" ? "i-warn" : p[0] === "na" ? "i-clock" : "i-x")); pill.appendChild(document.createTextNode(p[1]));
+      row.appendChild(pill); box.appendChild(row);
+    });
+
+    // fixes: first three that apply; text back is always on the list (we can't see your phone)
+    var keys = [];
+    if (r.kind === "nosite") keys = ["nosite", "text", "rev"];
+    else if (r.kind === "unread") keys = ["text", "book", "rev"];
+    else {
+      ["tap", "cta", "book", "hrs", "https", "rev"].forEach(function (k) {
+        var s = checkState(k, r.checks)[0]; if (s !== "pass" && keys.length < 2) keys.push(k);
+      });
+      keys.push("text");
+      if (keys.length < 3) ["rev", "book", "hrs"].forEach(function (k) { if (keys.length < 3 && keys.indexOf(k) < 0) keys.push(k); });
+    }
+    var ol = $("fixes"); ol.textContent = "";
+    keys.slice(0, 3).forEach(function (k) {
+      var f = FIX[k]; var li = el("li", "card"); var n = el("div", "n"); n.appendChild(icon(f[0])); li.appendChild(n);
+      var t = el("div"); t.appendChild(el("h4", "", f[1])); t.appendChild(el("p", "", k === "text" && r.checks && r.checks.text ? "You offer text on the site. The other half is reaching back out when a call goes unanswered." : f[2])); li.appendChild(t); ol.appendChild(li);
+    });
+
+    $("leadShop").textContent = r.source === "example" ? "Look up your shop first, or fill in the self-check" : r.name + (r.town ? " · " + r.town : "");
+    calc();
+  }
+
+  function fromShop(s) {
+    return { source: "list", id: s.id, name: s.n, trade: s.t, town: s.town, area: s.a, kind: s.k, score: s.k === "read" ? s.s : 0, checks: s.c || null, g: s.g || null };
+  }
+
+  // ---- calculator
+  function calc() {
+    var calls = +$("cCalls").value, book = +$("cBook").value / 100, job = +$("cJob").value;
+    $("oCalls").textContent = calls; $("oBook").textContent = Math.round(book * 100) + "%"; $("oJob").textContent = "$" + FMT.format(job);
+    var missed = calls * 52 / 12 * 0.27 * (1 - 0.03);
+    var month = missed * book * job;
+    $("mCalls").textContent = FMT.format(Math.round(missed));
+    $("mMonth").textContent = "$" + FMT.format(Math.round(month / 10) * 10);
+    $("mYear").textContent = "$" + FMT.format(Math.round(month * 12 / 100) * 100);
+  }
+  ["cCalls", "cBook", "cJob"].forEach(function (id) { $(id).addEventListener("input", calc); });
+
+  // ---- lookup combobox
+  var tradeFilter = "", active = -1, shown = [];
+  var q = $("q"), list = $("results");
+  function search(text) {
+    var t = norm(text); if (!t) return [];
+    var words = t.split(" ");
+    var out = [];
+    SHOPS.forEach(function (s) {
+      if (tradeFilter && s.t !== tradeFilter) return;
+      var hit = words.every(function (w) { return s.key.indexOf(w) >= 0; });
+      if (!hit) return;
+      var rank = s.key.indexOf(t) === 0 ? 0 : s.key.indexOf(t) > 0 ? 1 : 2;
+      out.push([rank, s]);
+    });
+    out.sort(function (a, b) { return a[0] - b[0] || a[1].n.localeCompare(b[1].n); });
+    return out.slice(0, 8).map(function (x) { return x[1]; });
+  }
+  function hl(name, text) {
+    var frag = document.createDocumentFragment();
+    var t = String(text || "").trim().toLowerCase(); var i = t ? name.toLowerCase().indexOf(t) : -1;
+    if (i < 0) { frag.appendChild(document.createTextNode(name)); return frag; }
+    frag.appendChild(document.createTextNode(name.slice(0, i))); frag.appendChild(el("mark", "", name.slice(i, i + t.length))); frag.appendChild(document.createTextNode(name.slice(i + t.length)));
+    return frag;
+  }
+  function showList() {
+    var text = q.value; $("clearQ").hidden = !text;
+    list.textContent = ""; active = -1;
+    if (!norm(text)) { list.hidden = true; q.setAttribute("aria-expanded", "false"); return; }
+    shown = search(text);
+    if (!shown.length) {
+      var li = el("li", "none"); li.textContent = "No match yet. Check the spelling, or use the self-check below.";
+      list.appendChild(li);
+    }
+    shown.forEach(function (s, i) {
+      var li = el("li"); li.id = "opt" + i; li.setAttribute("role", "option"); li.setAttribute("aria-selected", "false");
+      var tb = el("span", "tb"); tb.appendChild(icon(TRADE_ICON[s.t])); li.appendChild(tb);
+      var d = el("div"); var b = el("b"); b.appendChild(hl(s.n, text)); d.appendChild(b); d.appendChild(el("small", "", s.t + " · " + s.town + ", " + s.st)); li.appendChild(d);
+      li.addEventListener("mousedown", function (e) { e.preventDefault(); pick(s); });
+      list.appendChild(li);
+    });
+    list.hidden = false; q.setAttribute("aria-expanded", "true");
+  }
+  function setActive(i) {
+    var items = list.querySelectorAll("li[role=option]"); if (!items.length) return;
+    active = (i + items.length) % items.length;
+    items.forEach(function (n, j) { n.setAttribute("aria-selected", j === active ? "true" : "false"); });
+    q.setAttribute("aria-activedescendant", "opt" + active); items[active].scrollIntoView({ block: "nearest" });
+  }
+  function pick(s) {
+    q.value = s.n; list.hidden = true; q.setAttribute("aria-expanded", "false");
+    $("selfcheck").hidden = true;
+    var r = fromShop(s);
+    render(r);
+    if (s.k === "unread") { openSelf(s); return; }
+    $("report").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  }
+  q.addEventListener("input", showList);
+  q.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown") { e.preventDefault(); if (list.hidden) showList(); setActive(active + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
+    else if (e.key === "Enter") { e.preventDefault(); if (active >= 0 && shown[active]) pick(shown[active]); else if (shown.length === 1) pick(shown[0]); }
+    else if (e.key === "Escape") { list.hidden = true; q.setAttribute("aria-expanded", "false"); }
+  });
+  q.addEventListener("blur", function () { setTimeout(function () { list.hidden = true; q.setAttribute("aria-expanded", "false"); }, 120); });
+  $("clearQ").addEventListener("click", function () { q.value = ""; showList(); q.focus(); });
+  document.querySelectorAll(".trades button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      tradeFilter = b.getAttribute("data-t");
+      document.querySelectorAll(".trades button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      if (q.value) showList();
+    });
+  });
+
+  // ---- self-check
+  var QS = [
+    { k: "tap", icon: "i-phone", q: "Can a customer tap your number to call from your site?", opts: [["y", "Yes", true], ["n", "No", false]] },
+    { k: "book", icon: "i-calendar", q: "Can they book a time or ask for an estimate online?", hint: "A calendar counts as book online; a contact form counts as a form.", opts: [["y", "Book online", "sched"], ["p", "A form", "form"], ["n", "Neither", "none"]] },
+    { k: "cta", icon: "i-pointer", q: "Is there a call button before any scrolling?", opts: [["y", "Yes", true], ["n", "No", false]] },
+    { k: "text", icon: "i-chat", q: "Can customers text you from the site?", opts: [["y", "Yes", true], ["n", "No", false]] },
+    { k: "hrs", icon: "i-clock", q: "Does the site list your hours or after-hours policy?", opts: [["y", "Yes", "hrs"], ["n", "No", "none"]] },
+    { k: "https", icon: "i-lock", q: "Does the address start with https (a padlock)?", opts: [["y", "Yes", true], ["n", "No", false]] },
+    { k: "rev", icon: "i-star", q: "Are reviews shown on the site?", opts: [["y", "Yes", true], ["n", "No", false]] }
+  ];
+  var answers = {}, noSite = false;
+  function buildQs() {
+    var box = $("qs"); box.textContent = "";
+    var top = el("div", "q"); top.appendChild(icon("i-globe")); var td = el("div"); td.appendChild(el("b", "", "Do you have a website of your own?")); td.appendChild(el("span", "", "A Facebook page or directory listing doesn't count here.")); top.appendChild(td);
+    var tg = el("div", "yn"); tg.setAttribute("role", "group"); tg.setAttribute("aria-label", "Website of your own");
+    [["y", "Yes", false], ["n", "No", true]].forEach(function (o) {
+      var b = el("button", o[0], o[1]); b.type = "button"; b.setAttribute("aria-pressed", String(noSite === o[2]));
+      b.addEventListener("click", function () { noSite = o[2]; buildQs(); }); tg.appendChild(b);
+    });
+    top.appendChild(tg); box.appendChild(top);
+    if (noSite) return;
+    QS.forEach(function (it) {
+      var row = el("div", "q"); row.appendChild(icon(it.icon));
+      var d = el("div"); d.appendChild(el("b", "", it.q)); if (it.hint) d.appendChild(el("span", "", it.hint)); row.appendChild(d);
+      var g = el("div", "yn"); g.setAttribute("role", "group"); g.setAttribute("aria-label", it.q);
+      it.opts.forEach(function (o) {
+        var b = el("button", o[0], o[1]); b.type = "button"; b.setAttribute("aria-pressed", String(answers[it.k] === o[2]));
+        b.addEventListener("click", function () { answers[it.k] = o[2]; g.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); });
+        g.appendChild(b);
+      });
+      row.appendChild(g); box.appendChild(row);
+    });
+  }
+  function openSelf(shop) {
+    if (shop) { $("sName").value = shop.n; $("sTrade").value = shop.t; $("sTown").value = shop.town; }
+    else if (q.value && !$("sName").value) $("sName").value = q.value;
+    $("selfcheck").hidden = false; buildQs();
+    $("selfcheck").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  }
+  $("notListed").addEventListener("click", function () { openSelf(null); });
+  $("seeScore").addEventListener("click", function () {
+    var c = { tap: !!answers.tap, book: answers.book || "none", cta: !!answers.cta, text: !!answers.text, hrs: answers.hrs || "none", https: !!answers.https, rev: !!answers.rev };
+    var trade = $("sTrade").value;
+    render({ source: "self", name: $("sName").value.trim() || "Your shop", trade: trade, town: $("sTown").value.trim(), kind: noSite ? "nosite" : "read", score: noSite ? 0 : scoreOf(c), checks: noSite ? null : c });
+    $("report").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  });
+
+  // ---- example state on load (made-up shop, clearly labeled)
+  render({ source: "example", name: "Example Plumbing", trade: "Plumbing", town: "Westwood", area: "West Side", kind: "read", score: 37,
+    checks: { tap: false, book: "form", cta: true, text: false, hrs: "none", https: true, rev: false } });
+
+  // ---- lead capture: posts to send.php, which emails the lead (settings live in config.php)
+  var SITE = { name: "[Your name]", phone: "[Phone number]", email: "[Email]" };
+  var loadedAt = Date.now();
+  function note(msg, err) { var n = $("formNote"); n.textContent = msg; n.className = "formnote" + (err ? " err" : ""); }
+  function prefVal() { var x = document.querySelector("input[name=pref]:checked"); return x ? x.value : "text"; }
+  function reachLine() { return SITE.name + " at " + SITE.phone + (SITE.email ? " or " + SITE.email : ""); }
+  function fillSite() {
+    document.querySelectorAll("[data-site]").forEach(function (n) {
+      var k = n.getAttribute("data-site"), v = SITE[k];
+      if (!v) return;
+      n.textContent = v;
+      if (n.tagName === "A") n.setAttribute("href", k === "email" ? "mailto:" + v : "tel:" + v.replace(/[^\d+]/g, ""));
+    });
+  }
+  fetch("send.php?info=1", { headers: { "Accept": "application/json" } })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) { if (j && j.name) { SITE = { name: j.name, phone: j.phone || "", email: j.email || "" }; fillSite(); } })
+    .catch(function () {});
+
+  $("leadForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = $("lName").value.trim(), phone = $("lPhone").value.trim(), email = $("lEmail").value.trim(), pref = prefVal(), textOk = $("lConsent").checked;
+    if (!current || current.source === "example") { note("Look up your shop above first, or fill in the self-check, so we know which report to send.", true); $("q").focus(); return; }
+    if (!name) { note("Add your name so we know who to ask for.", true); $("lName").focus(); return; }
+    if (!phone && !email) { note("Add a cell phone or an email so we can send the report.", true); $("lPhone").focus(); return; }
+    if (phone && phone.replace(/\D/g, "").length < 10) { note("That phone number looks short. Include the area code.", true); $("lPhone").focus(); return; }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { note("That email doesn't look complete. Check it and try again.", true); $("lEmail").focus(); return; }
+    if ((pref === "text" || pref === "call") && !phone) { note("Add a cell phone for a " + pref + ", or pick email.", true); $("lPhone").focus(); return; }
+    if (pref === "email" && !email) { note("Add an email, or pick text or a call.", true); $("lEmail").focus(); return; }
+    if (pref === "text" && !textOk) { note("Tick the box to say texts are OK, or pick email or a call.", true); return; }
+    var fd = new FormData();
+    fd.append("website", $("lWebsite").value);
+    fd.append("elapsed", String(Math.round((Date.now() - loadedAt) / 1000)));
+    fd.append("shop", current.name); fd.append("trade", current.trade || ""); fd.append("town", current.town || "");
+    fd.append("source", current.source || ""); fd.append("score", String(current.score));
+    fd.append("name", name); fd.append("phone", phone); fd.append("email", email);
+    fd.append("prefer", pref); fd.append("textOk", textOk ? "1" : "0");
+    $("lSend").disabled = true; note("Sending...");
+    fetch("send.php", { method: "POST", body: fd, headers: { "Accept": "application/json" } })
+      .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+      .then(function (j) {
+        $("lSend").disabled = false;
+        if (!j || !j.ok) { note((j && j.error) ? j.error : "That didn't go through. Try once more, or reach " + reachLine() + ".", true); return; }
+        $("leadForm").hidden = true; $("leadDone").hidden = false;
+        $("doneText").textContent = SITE.name + " will put together the full report for " + current.name + " and reach out by " + (pref === "call" ? "phone" : pref) + ".";
+        note("");
+      }, function () { $("lSend").disabled = false; note("That didn't go through. Check your connection and try again, or reach " + reachLine() + ".", true); });
+  });
+  $("editLead").addEventListener("click", function () { $("leadDone").hidden = true; $("leadForm").hidden = false; });
+})();
+</script>
+</body>
+</html>
