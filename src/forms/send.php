@@ -69,6 +69,48 @@ $FORMS = [
             'textOk'  => ['label' => 'Texts OK', 'type' => 'bool'],
         ],
     ],
+    'intake' => [
+        'title'   => 'Client intake form',
+        'subject' => fn($d) => 'New client intake: ' . $d['shop'],
+        'contact' => false,
+        'fields'  => [
+            'shop'            => ['label' => 'Business name', 'type' => 'text', 'max' => 120, 'required' => 'Add your business name.'],
+            'legal_name'      => ['label' => 'Legal business name', 'type' => 'text', 'max' => 120],
+            'business_type'   => ['label' => 'Business type', 'type' => 'enum', 'opts' => ['sole', 'llc', 'corp', 'notsure'], 'default' => 'notsure'],
+            'owner'           => ['label' => 'Owner name', 'type' => 'text', 'max' => 80, 'required' => 'Add your name.'],
+            'phone'           => ['label' => 'Owner cell', 'type' => 'text', 'max' => 30, 'required' => 'Add your cell phone so we can reach you.', 'phone' => true],
+            'email'           => ['label' => 'Owner email', 'type' => 'text', 'max' => 120, 'required' => 'Add your email.', 'email' => true],
+            'biz_phone'       => ['label' => 'Number customers call', 'type' => 'text', 'max' => 30, 'required' => 'Add the phone number customers call.', 'phone' => true],
+            'biz_phone_type'  => ['label' => 'That number is a', 'type' => 'enum', 'opts' => ['cell', 'landline', 'voip', 'notsure'], 'default' => 'notsure'],
+            'carrier'         => ['label' => 'Phone carrier', 'type' => 'enum', 'opts' => ['', 'verizon', 'att', 'tmobile', 'verizon_mvno', 'landline', 'voip', 'googlevoice', 'other', 'notsure'], 'required' => 'Pick the phone company for the number customers call (or "Not sure").'],
+            'carrier_other'   => ['label' => 'Carrier (other)', 'type' => 'text', 'max' => 60],
+            'site_url'        => ['label' => 'Current website', 'type' => 'text', 'max' => 200],
+            'domain_status'   => ['label' => 'Own a domain', 'type' => 'enum', 'opts' => ['have', 'none', 'notsure'], 'default' => 'notsure'],
+            'domain_where'    => ['label' => 'Domain registered with', 'type' => 'text', 'max' => 80],
+            'services'        => ['label' => 'Services', 'type' => 'text', 'max' => 600, 'required' => 'Pick at least one service you offer.'],
+            'services_other'  => ['label' => 'Other services', 'type' => 'text', 'max' => 300],
+            'towns'           => ['label' => 'Towns served', 'type' => 'text', 'max' => 800, 'required' => 'Pick at least one town or area you serve.'],
+            'towns_other'     => ['label' => 'Other towns', 'type' => 'text', 'max' => 300],
+            'hours'           => ['label' => 'Hours', 'type' => 'text', 'max' => 200, 'required' => 'Add your hours (at least one open day).',
+                                  'pattern' => '/^(mon|tue|wed|thu|fri|sat|sun)=(closed|\d{2}:\d{2}-\d{2}:\d{2})(; (mon|tue|wed|thu|fri|sat|sun)=(closed|\d{2}:\d{2}-\d{2}:\d{2})){6}$/'],
+            'emergencies'     => ['label' => 'Takes emergency calls', 'type' => 'enum', 'opts' => ['no', 'yes', 'sometimes'], 'default' => 'no'],
+            'callback_minutes'=> ['label' => 'Usual call-back time', 'type' => 'enum', 'opts' => ['15', '30', '60', 'sameday'], 'default' => 'sameday'],
+            'gbp_status'      => ['label' => 'Has a Google Business Profile', 'type' => 'enum', 'opts' => ['yes', 'no', 'notsure'], 'default' => 'notsure'],
+            'gbp_email'       => ['label' => 'Google account that owns it', 'type' => 'text', 'max' => 120, 'email' => true],
+            'job_tool'        => ['label' => 'Tracks jobs in', 'type' => 'enum', 'opts' => ['paper', 'jobber', 'housecall', 'servicetitan', 'other'], 'default' => 'paper'],
+            'job_tool_other'  => ['label' => 'Job tool (other)', 'type' => 'text', 'max' => 60],
+            'review_link'     => ['label' => 'Google review link', 'type' => 'text', 'max' => 300],
+            'insured'         => ['label' => 'Insured', 'type' => 'enum', 'opts' => ['yes', 'no', 'notsure'], 'default' => 'notsure'],
+            'licensed'        => ['label' => 'Licenses', 'type' => 'text', 'max' => 200],
+            'min_charge'      => ['label' => 'Minimum job or trip charge', 'type' => 'text', 'max' => 120],
+            'brand_colors'    => ['label' => 'Colors or logo notes', 'type' => 'text', 'max' => 120],
+            'photos_plan'     => ['label' => 'Photos', 'type' => 'enum', 'opts' => ['link', 'text', 'later'], 'default' => 'later'],
+            'photos_link'     => ['label' => 'Photos link', 'type' => 'text', 'max' => 300],
+            'text_signoff'    => ['label' => 'Texts signed as', 'type' => 'text', 'max' => 40],
+            'notes'           => ['label' => 'Anything else', 'type' => 'multiline', 'max' => 1500],
+            'consent'         => ['label' => 'OK to set up texting in business name', 'type' => 'bool'],
+        ],
+    ],
 ];
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -113,7 +155,18 @@ foreach ($F['fields'] as $key => $f) {
             $d[$key] = clean($raw, $f['max']);
     }
     if (!empty($f['required']) && $d[$key] === '') $fail($f['required']);
+    if ($d[$key] !== '' && !empty($f['pattern']) && !preg_match($f['pattern'], $d[$key])) $fail('Check the ' . lcfirst($f['label']) . ' and try again.');
+    if ($d[$key] !== '' && !empty($f['phone'])) { $n = strlen(preg_replace('/\D/', '', $d[$key])); if ($n < 10 || $n > 15) $fail('Check the ' . lcfirst($f['label']) . '. Include the area code.'); }
+    if ($d[$key] !== '' && !empty($f['email']) && !filter_var($d[$key], FILTER_VALIDATE_EMAIL)) $fail('Check the ' . lcfirst($f['label']) . '. It doesn\'t look like a full email address.');
 }
+
+// Never accept passwords. Nothing on our forms asks for one, but people paste them in notes.
+foreach ($d as $key => $v) {
+    if (preg_match('/\b(pass(word|code|wd)?|pwd|pw)\s*(is|=|:)\s*\S/i', $v)) {
+        $fail("Please don't put passwords in this form. We'll set up access with you directly, without you sharing a password.");
+    }
+}
+if ($formName === 'intake' && ($d['consent'] ?? 'no') !== 'yes') $fail('Tick the box at the bottom to say the details are right and we can set up texting in your business name.');
 
 // Shared rules for forms that ask how to reach someone
 if (!empty($F['contact'])) {
@@ -181,7 +234,7 @@ if (!empty($cfg['keep_csv'])) {
 // submission of a HubSpot form, which creates or updates the contact and can start
 // that form's follow-up email. One HubSpot form per site form (grader, contact).
 // A HubSpot problem never blocks the visitor: the lead is already in the CSV and the email.
-if (!empty($cfg['hubspot_enabled'])) {
+if (!empty($cfg['hubspot_enabled']) && array_key_exists($formName, $cfg['hubspot_forms'] ?? [])) {
     $portal = preg_replace('/\D/', '', (string)$cfg['hubspot_portal']);
     $guid = strtolower((string)($cfg['hubspot_forms'][$formName] ?? ''));
     $host = ($cfg['hubspot_region'] ?? '') === 'eu1' ? 'api-eu1.hsforms.com' : 'api.hsforms.com';

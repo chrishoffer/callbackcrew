@@ -236,7 +236,7 @@ def render_pages(pages_dir, partial_dirs, ctx_base, out_dir, nav_keys, css, base
         meta = json.loads(m.group(1))
         ctx = dict(ctx_base)
         ctx.update({"title": render_full(meta["title"], ctx_base, fname), "description": render_full(meta.get("description", ""), ctx_base, fname),
-                    "body_class": meta.get("body_class", ""), "page_file": fname})
+                    "body_class": meta.get("body_class", ""), "page_file": fname, "robots": meta.get("robots", "")})
         for k in nav_keys:
             ctx[f"nav_{k}"] = 'aria-current="page"' if meta.get("nav") == k else ""
         scripts = base_scripts + meta.get("scripts", [])
@@ -493,7 +493,7 @@ def build_client(path):
 # ---------------------------------------------------------------- main
 
 def main(argv):
-    targets = argv[1:] or ["marketing"] + sorted(glob.glob(os.path.join(ROOT, "clients", "*.json")))
+    targets = argv[1:] or ["marketing"] + sorted(p for p in glob.glob(os.path.join(ROOT, "clients", "*.json")) if not p.endswith(".private.json"))
     os.makedirs(DIST, exist_ok=True)
     # Local preview only: copy .env next to (not inside) the site folders, so send.php
     # finds it one level up, the same as on SiteGround. Never zipped.
@@ -503,6 +503,8 @@ def main(argv):
     for t in targets:
         if t == "marketing":
             name, report = build_marketing()
+        elif t.endswith(".private.json"):
+            raise BuildError(f"{t} holds private setup notes and is never built. Build the matching client .json instead")
         elif t.endswith(".json") and os.path.exists(t):
             name, report = build_client(os.path.abspath(t))
         else:

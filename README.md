@@ -42,6 +42,16 @@ node tests/phase3.js
 ```
 Lead capture in dry run: a report card lead from the real page, the CSV backup, the logged email and HubSpot submission, spam guards, and 403s for `leads/`, `config.php` and `.env`.
 
+```bash
+node tests/phase4.js
+```
+Client intake: labels, no password fields, required-field errors, the password guard (browser and server), a full intake in dry run, and the intake-to-config converter.
+
+## New client
+1. Send them `intake.html` on your site (not in the menu; search engines skip it).
+2. Download `leads/intake.csv`, then `python3 tools/intake_to_client.py intake.csv` drafts `clients/<slug>.json`. The owner's contact details and setup notes go to `clients/<slug>.private.json`, which git ignores.
+3. Follow [docs/onboarding-checklist.md](docs/onboarding-checklist.md) (7 days, an owner on every step) and [docs/highlevel-client-setup.md](docs/highlevel-client-setup.md).
+
 ## Leads
 Forms email each lead to `LEAD_INBOX` and save a backup row in `leads/<form>.csv`. With `DRY_RUN=1` (the default) nothing is emailed: the would-be email (and HubSpot submission, if switched on) go to `leads/dry-run.log`. Your own leads are followed up in HubSpot: [docs/lead-follow-up.md](docs/lead-follow-up.md). HighLevel is used only for client sites.
 
@@ -57,5 +67,6 @@ Forms email each lead to `LEAD_INBOX` and save a backup row in `leads/<form>.csv
 | `src/forms/` | `send.php`, `config.php`, `.htaccess` (copied into every site) |
 | `tests/` | Phase checks |
 | `tools/dev-router.php` | Local preview: mirrors `.htaccess` blocking for `php -S` |
-| `docs/` | Setup docs (HubSpot lead follow-up so far) |
+| `tools/intake_to_client.py` | Turns an intake form row into a draft client config |
+| `docs/` | Lead follow-up (HubSpot), onboarding checklist, HighLevel client setup |
 | `dist/` | Build output (not committed) |

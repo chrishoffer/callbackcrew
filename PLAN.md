@@ -1,6 +1,6 @@
 # Callback Crew: build plan
 
-Status: **Phase 3 built; lead tools changed to HubSpot (Dec 1, 2026). Waiting for Chris's go on Phase 4.** Phases 0–3 pushed to the working branch.
+Status: **Phase 4 built (client intake form, 7-day onboarding checklist, HighLevel client setup). Waiting for Chris's review.** Phases 0–3 pushed to the working branch.
 
 Tool decision (Dec 1, 2026): **HubSpot (Chris's Marketing Hub Starter-level plan) for his own leads; HighLevel only for client sites.** Leads go into HubSpot by hand for now (Option A); the optional automatic HubSpot form push is built and off. This replaces the HighLevel webhook from the original brief.
 

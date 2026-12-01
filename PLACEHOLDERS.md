@@ -32,3 +32,7 @@ Text or numbers that need Chris's decision or a source before going live. Listed
 | Usual reply time after a contact form ("within one business day") | contact page thank-you | Your call |
 | Lower tier name ("Handyman starter" is a working name) | `src/config/site.json` | PLAN.md question 5 |
 | Sample client: minimum job or trip charge, "licensed where required" wording | `clients/_sample.json` | Fictional sample; each real client fills these in |
+| Call forwarding codes for AT&T cell and Verizon-network carriers (Spectrum, Xfinity, Visible) | `docs/onboarding-checklist.md` | Only third-party sources; confirm with the carrier on the first setup call |
+| Which HighLevel export gives the monthly report counts; Jobber/Housecall Pro integration for review requests | `docs/highlevel-client-setup.md` | Check in HighLevel when setting up the first client |
+| Booking appointment length per client (60 minutes is a guess) | `docs/highlevel-client-setup.md` | Ask each client |
+

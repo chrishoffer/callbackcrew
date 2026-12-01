@@ -15,3 +15,6 @@ leads/*.log
 .DS_Store
 __pycache__/
 *.pyc
+
+# client setup notes from the intake form (owner contact details): never committed
+clients/*.private.json
