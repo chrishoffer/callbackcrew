@@ -1,0 +1,132 @@
+/* Phase 3 checks: lead capture, dry run, and the protected files.
+   Run: python3 build.py marketing && node tests/phase3.js     (needs PHP 8 and Playwright)
+
+   Runs against a throwaway copy of dist/marketing with a TEST .env one folder up
+   (test inbox, DRY_RUN=1, webhook switched on with a fake address). Nothing is emailed
+   and no webhook is called: dry run writes both to leads/dry-run.log instead.
+
+   1. a report card lead from the real page (browser) gets the "Got it" message, a CSV row and a logged email
+   2. the logged webhook payload is there, and the webhook address itself is not written anywhere
+   3. a contact form lead is saved to its own CSV
+   4. spam guards: honeypot, under 3 seconds, and a second send within 30 seconds
+   5. leads/, its files, config.php and .env return 403 (through tools/dev-router.php, which mirrors .htaccess)
+   6. the .htaccess files that do this on SiteGround are in the build and the zip
+*/
+"use strict";
+const { chromium } = require("playwright");
+const { spawn, execFileSync } = require("child_process");
+const fs = require("fs"), os = require("os"), path = require("path");
+
+const ROOT = path.join(__dirname, "..");
+const PORT = 8950 + Math.floor(Math.random() * 40);
+const BASE = `http://127.0.0.1:${PORT}`;
+const FAKE_HOOK = "https://hooks.invalid/secret-token-123";
+
+let failures = 0;
+const ok = (m) => console.log("ok   " + m);
+const bad = (m) => { console.log("FAIL " + m); failures++; };
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+async function post(fields, ip) {
+  const body = new URLSearchParams(fields);
+  const r = await fetch(`${BASE}/send.php`, { method: "POST", body });
+  return { status: r.status, json: await r.json().catch(() => ({})) };
+}
+
+(async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cc-p3-"));
+  const docroot = path.join(tmp, "site");
+  fs.cpSync(path.join(ROOT, "dist", "marketing"), docroot, { recursive: true });
+  fs.writeFileSync(path.join(tmp, ".env"), [
+    "LEAD_INBOX=leads-test@example.com", "FROM_EMAIL=check@example.com", "DRY_RUN=1",
+    "HIGHLEVEL_WEBHOOK_ENABLED=1", `HIGHLEVEL_WEBHOOK_URL=${FAKE_HOOK}`, ""].join("\n"));
+  fs.writeFileSync(path.join(docroot, ".env"), "SHOULD_NEVER_BE_SERVED=1\n");   // to prove .env is blocked
+  const php = spawn("php", ["-S", `127.0.0.1:${PORT}`, "-t", docroot, path.join(ROOT, "tools", "dev-router.php")], { stdio: "ignore" });
+  await sleep(700);
+  const leads = path.join(docroot, "leads");
+  const read = (f) => fs.existsSync(path.join(leads, f)) ? fs.readFileSync(path.join(leads, f), "utf8") : "";
+  const browser = await chromium.launch();
+  try {
+    // 1. report card lead through the real page
+    const page = await browser.newPage({ viewport: { width: 375, height: 800 } });
+    const errs = []; page.on("pageerror", e => errs.push(e.message));
+    await page.goto(`${BASE}/index.html`);
+    await page.fill("#gName", "Sample Fix-It (fictional)");
+    await page.fill("#gTown", "Delhi");
+    await page.click("#gStartForm button[type=submit]");
+    const C = await page.evaluate(() => Object.fromEntries(Object.entries(window.CCGrade.C).map(([k, c]) => [k, c.q])));
+    for (const [k, label] of [["hasSite", "No"], ["gclaim", "Yes"], ["gmatch", "Yes"], ["gphotos", "No"], ["gposts", "No"], ["rating", "4.7 or higher"], ["count", "Under 10"], ["askrev", "Not really"], ["follow", "Nothing reliable"]])
+      await page.locator(`.ask[aria-label="${C[k]}"] button`, { hasText: label }).first().click();
+    const score = (await page.textContent("#dial .mid b")).trim();
+    await page.fill("#lName", "Test Person");
+    await page.fill("#lPhone", "513-555-0100");
+    await page.fill("#lEmail", "test.person@example.com");
+    await page.check("#lConsent");
+    await sleep(3200);   // the form ignores anything sent in under 3 seconds
+    await page.click("#lSend");
+    await page.waitForSelector("#leadDone:not([hidden])", { timeout: 6000 }).catch(() => {});
+    const done = await page.isVisible("#leadDone");
+    done && !errs.length ? ok(`report card lead (score ${score}): visitor sees "${(await page.textContent("#leadDone h3")).trim()}"`) : bad(`report card lead: thank-you not shown ${errs.join(" ")} note="${await page.textContent("#formNote")}"`);
+    await page.close();
+
+    const csv = read("grader.csv").trim().split("\n");
+    csv.length === 2 && /Sample Fix-It/.test(csv[1]) && new RegExp(`,${score},F,`).test(csv[1]) && /,text,yes$/.test(csv[1])
+      ? ok(`leads/grader.csv: header + 1 row (${csv[1].slice(0, 90)}...)`) : bad("grader.csv: " + csv.join(" | "));
+    const log = read("dry-run.log");
+    /DRY RUN: email NOT sent/.test(log) && /To: leads-test@example\.com/.test(log) && /Subject: New report card lead: Sample Fix-It \(fictional\) \(grade F\)/.test(log) && /Reply-To: test\.person@example\.com/.test(log)
+      ? ok("leads/dry-run.log has the would-be email: to the lead inbox, subject with the grade, reply-to the lead") : bad("dry-run email missing:\n" + log);
+
+    // 2. webhook payload logged, address never written down
+    const hook = log.match(/DRY RUN: webhook NOT sent, would POST to (.*?) ====\r?\n(\{.*\})/);
+    let payload = null; try { payload = hook && JSON.parse(hook[2]); } catch (e) {}
+    payload && payload.first_name === "Test" && payload.last_name === "Person" && payload.text_ok === "yes" && payload.form === "grader" && payload.grade === "F"
+      ? ok(`webhook payload logged for ${hook[1]}: ${Object.keys(payload).join(", ")}`) : bad("webhook payload not logged as expected");
+    const everything = fs.readdirSync(leads).map(read).join("\n");
+    !everything.includes("secret-token-123") ? ok("the webhook address (a secret) is not written to any log") : bad("webhook URL leaked into leads/");
+
+    // 3. contact form, from a different visitor (rate limit is per visitor; wait it out)
+    await sleep(100);
+    // 4a. honeypot: bots get a quiet "ok" and nothing is saved
+    const before = read("contact.csv");
+    let r = await post({ form: "contact", elapsed: "9", website: "http://spam.example", name: "Bot", phone: "5135550100", prefer: "call" });
+    r.json.ok && read("contact.csv") === before ? ok("honeypot filled: quiet ok, nothing saved") : bad("honeypot: " + JSON.stringify(r));
+    // 4b. too fast
+    r = await post({ form: "contact", elapsed: "1", website: "", name: "Fast", phone: "5135550100", prefer: "call" });
+    r.json.ok && read("contact.csv") === before ? ok("sent in under 3 seconds: quiet ok, nothing saved") : bad("speed check: " + JSON.stringify(r));
+    // 4c. rate limit: the browser lead above came from this same address seconds ago
+    r = await post({ form: "contact", elapsed: "9", website: "", name: "Second Try", phone: "5135550100", prefer: "call" });
+    r.status === 422 && /few seconds/.test(r.json.error) ? ok(`second send within 30 seconds refused: "${r.json.error}"`) : bad("rate limit: " + JSON.stringify(r));
+    // 4d. validation still works
+    r = await post({ form: "contact", elapsed: "9", website: "", name: "No Contact", prefer: "call" });
+    r.status === 422 ? ok(`missing phone and email refused: "${r.json.error}"`) : bad("validation: " + JSON.stringify(r));
+
+    // contact lead: clear the rate-limit stamp the way 30 seconds would
+    for (const f of fs.readdirSync(os.tmpdir())) if (/^cc_[0-9a-f]{32}$/.test(f)) { try { fs.rmSync(path.join(os.tmpdir(), f)); } catch (e) {} }
+    r = await post({ form: "contact", elapsed: "12", website: "", name: "Contact Tester", shop: "Example Handyman Co.", phone: "513-555-0111", email: "", message: "Line one\nLine two", prefer: "call", textOk: "0" });
+    const ccsv = read("contact.csv").trim().split("\n");
+    r.json.ok && ccsv.length === 2 && /Contact Tester/.test(ccsv[1]) && /Line one \/ Line two/.test(ccsv[1]) && /New contact: Contact Tester \(Example Handyman Co\.\)/.test(read("dry-run.log"))
+      ? ok("contact lead: own CSV (leads/contact.csv), email logged, multi-line message kept") : bad("contact lead: " + JSON.stringify(r) + " " + ccsv.join(" | "));
+
+    // 5. protected paths
+    const paths = ["/config.php", "/.env", "/leads/", "/leads", "/leads/grader.csv", "/leads/contact.csv", "/leads/dry-run.log", "/.htaccess", "/leads/.htaccess"];
+    const codes = [];
+    for (const p of paths) { const res = await fetch(BASE + p); codes.push(`${p} ${res.status}`); if (res.status !== 403) bad(`${p} returned ${res.status}, expected 403`); }
+    if (codes.every(c => / 403$/.test(c))) ok("403 for " + paths.join(", "));
+    const home = await fetch(BASE + "/index.html");
+    home.status === 200 ? ok("pages still load (index.html 200)") : bad("index.html " + home.status);
+    const direct = await fetch(BASE + "/send.php");
+    direct.status === 405 ? ok("send.php only answers form posts (GET gives 405)") : bad("GET send.php " + direct.status);
+  } finally {
+    await browser.close(); php.kill(); fs.rmSync(tmp, { recursive: true, force: true });
+  }
+
+  // 6. .htaccess rules shipped
+  const ht = fs.readFileSync(path.join(ROOT, "dist", "marketing", ".htaccess"), "utf8");
+  const lht = fs.readFileSync(path.join(ROOT, "dist", "marketing", "leads", ".htaccess"), "utf8");
+  const zipList = execFileSync("python3", ["-c", "import zipfile,sys;print('\\n'.join(zipfile.ZipFile(sys.argv[1]).namelist()))", path.join(ROOT, "dist", "marketing-upload.zip")], { encoding: "utf8" });
+  /config\\\.php/.test(ht) && /\\\.env/.test(ht) && /csv\|log/.test(ht) && /Require all denied/.test(lht) && /leads\/\.htaccess/.test(zipList) && !/\.env|\.csv|\.log/.test(zipList.replace(/\.htaccess/g, ""))
+    ? ok(".htaccess (config.php, .env, csv/log) and leads/.htaccess are in the build and zip; no .env, CSV or log in the zip")
+    : bad(".htaccess rules or zip contents wrong");
+
+  console.log(failures ? `\n${failures} check(s) failed` : "\nAll Phase 3 checks passed");
+  process.exit(failures ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

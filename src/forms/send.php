@@ -176,6 +176,50 @@ if (!empty($cfg['keep_csv'])) {
     }
 }
 
+// Optional HighLevel webhook (off unless HIGHLEVEL_WEBHOOK_ENABLED=1 in .env).
+// Flat JSON so a HighLevel "Inbound Webhook" trigger can map each field to the contact.
+// A webhook problem never blocks the visitor: the lead is already in the CSV and the email.
+if (!empty($cfg['webhook_enabled'])) {
+    $name = $d['name'] ?? '';
+    $parts = preg_split('/\s+/', trim($name), 2);
+    $payload = array_merge([
+        'form'        => $formName,
+        'first_name'  => $parts[0] ?? '',
+        'last_name'   => $parts[1] ?? '',
+        'phone'       => $d['phone'] ?? '',
+        'email'       => $d['email'] ?? '',
+        'company'     => $d['shop'] ?? '',
+        'text_ok'     => $d['textOk'] ?? 'no',   // only text people who said yes
+        'source'      => $_SERVER['HTTP_HOST'] ?? 'website',
+        'submitted'   => date('c'),
+    ], array_diff_key($d, array_flip(['name', 'phone', 'email', 'shop', 'textOk'])));
+    $json = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    $url = (string)$cfg['webhook_url'];
+    $validUrl = filter_var($url, FILTER_VALIDATE_URL) && stripos($url, 'https://') === 0;
+    $where = $validUrl ? parse_url($url, PHP_URL_HOST) . '/…' : '(no valid https URL set)';   // never log the full URL: it works like a password
+    if ($cfg['dry_run']) {
+        @file_put_contents($dir . '/dry-run.log', "==== " . date('c') . " DRY RUN: webhook NOT sent, would POST to $where ====\r\n$json\r\n\r\n", FILE_APPEND | LOCK_EX);
+    } elseif ($validUrl) {
+        $okHook = false; $err = '';
+        if (function_exists('curl_init')) {
+            $ch = curl_init($url);
+            curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $json, CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+                CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 6, CURLOPT_CONNECTTIMEOUT => 4]);
+            curl_exec($ch);
+            $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); $err = curl_error($ch);
+            curl_close($ch);
+            $okHook = $code >= 200 && $code < 300;
+            if (!$okHook && $err === '') $err = "HTTP $code";
+        } else {
+            $ctx = stream_context_create(['http' => ['method' => 'POST', 'header' => "Content-Type: application/json\r\n", 'content' => $json, 'timeout' => 6, 'ignore_errors' => true]]);
+            $res = @file_get_contents($url, false, $ctx);
+            $okHook = $res !== false && isset($http_response_header[0]) && preg_match('/\s2\d\d\s/', $http_response_header[0]);
+            if (!$okHook) $err = $http_response_header[0] ?? 'no response';
+        }
+        if (!$okHook) @file_put_contents($dir . '/webhook-errors.log', date('c') . " $formName lead not sent to $where: $err\r\n", FILE_APPEND | LOCK_EX);
+    }
+}
+
 // Dry run: log what would have been sent, send nothing
 if ($cfg['dry_run']) {
     $log = "==== " . date('c') . " DRY RUN: email NOT sent ====\r\n"

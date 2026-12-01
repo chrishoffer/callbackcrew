@@ -21,7 +21,7 @@ Writes `dist/marketing/`, one `dist/<client>/` per file in `clients/`, and an up
 ```bash
 php -S localhost:8000 -t dist/marketing
 ```
-Then open http://localhost:8000. For a client site: `php -S localhost:8000 -t dist/sample-handyman`. On a Mac, check `php -v` first; recent macOS doesn't include PHP (Homebrew's `brew install php` is the usual way to add it).
+Then open http://localhost:8000. To also block `leads/`, `config.php` and `.env` the way SiteGround's `.htaccess` does, add the router: `php -S localhost:8000 -t dist/marketing tools/dev-router.php`. For a client site: `php -S localhost:8000 -t dist/sample-handyman`. On a Mac, check `php -v` first; recent macOS doesn't include PHP (Homebrew's `brew install php` is the usual way to add it).
 
 ## Checks
 ```bash
@@ -37,6 +37,14 @@ node tests/phase2.js
 ```
 Client template: builds the sample and a test config, checks the swap changes name, colors and services everywhere, 375 px, and that the sample scores 90+ on the report card.
 
+```bash
+node tests/phase3.js
+```
+Lead capture in dry run: a report card lead from the real page, the CSV backup, the logged email and webhook, spam guards, and 403s for `leads/`, `config.php` and `.env`.
+
+## Leads
+Forms email each lead to `LEAD_INBOX` and save a backup row in `leads/<form>.csv`. With `DRY_RUN=1` (the default) nothing is emailed: the would-be email and webhook go to `leads/dry-run.log`. Follow-up setup in HighLevel: [docs/lead-follow-up.md](docs/lead-follow-up.md).
+
 ## Layout
 | Folder | What's in it |
 |---|---|
@@ -48,4 +56,6 @@ Client template: builds the sample and a test config, checks the swap changes na
 | `clients/` | One JSON per customer; `_sample.json` is fictional |
 | `src/forms/` | `send.php`, `config.php`, `.htaccess` (copied into every site) |
 | `tests/` | Phase checks |
+| `tools/dev-router.php` | Local preview: mirrors `.htaccess` blocking for `php -S` |
+| `docs/` | Setup docs (HighLevel follow-up so far) |
 | `dist/` | Build output (not committed) |
