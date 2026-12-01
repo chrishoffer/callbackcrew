@@ -16,7 +16,9 @@ What happens after someone fills in a form on the Callback Crew site, and how to
 
 Every form already does two things on its own, with no HighLevel needed: it **emails you the lead** (to `LEAD_INBOX` in `.env`) and **saves a backup row** in `leads/grader.csv` or `leads/contact.csv` on the server. Pick how the lead gets into HighLevel:
 
-| | Option A: by hand (start here) | Option B: automatic webhook |
+**Chosen (Dec 1, 2026): Option A.** Option B stays off.
+
+| | Option A: by hand (chosen) | Option B: automatic webhook |
 |---|---|---|
 | How | Lead email arrives; you add the contact in HighLevel and give it a tag | `send.php` posts each lead straight to a HighLevel inbound webhook |
 | Cost | Free | HighLevel lists "Inbound Webhook" as a premium trigger, which may be billed per run. **[to confirm on HighLevel's pricing page before switching on]** |
