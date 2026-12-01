@@ -1,6 +1,6 @@
 # Placeholders
 
-Every value Chris hasn't given yet. Placeholders look like `[NAME]` in code and docs. Secrets marked **.env** go only in `.env` (never in a committed file). Each row lists the phase where it is first used.
+Every value Chris hasn't given yet. **Tools:** HubSpot runs Chris's own leads; HighLevel runs only the client sites (text-back, review requests, booking). Placeholders look like `[NAME]` in code and docs. Secrets marked **.env** go only in `.env` (never in a committed file). Each row lists the phase where it is first used.
 
 | Placeholder | What it is | Where it lives | First used | Status |
 |---|---|---|---|---|
@@ -9,11 +9,12 @@ Every value Chris hasn't given yet. Placeholders look like `[NAME]` in code and 
 | `[BUSINESS_EMAIL]` | Public contact email shown on the site | `src/config/site.json`, `config.php` | Phase 1 | open |
 | `[LEAD_INBOX]` | Inbox that receives every lead email | **.env** | Phase 1 | open |
 | `[FROM_EMAIL]` | Sending address on the same domain as the site | **.env** | Phase 1 | open |
-| `[HIGHLEVEL_CALENDAR_EMBED]` | HighLevel calendar embed snippet: your 15-minute call calendar, and each client's booking calendar | `src/config/site.json`, `clients/*.json` `booking_embed` | Phase 1 | open |
-| `[HIGHLEVEL_WEBHOOK_URL]` | Optional inbound webhook for leads (off by default; may be a paid HighLevel premium trigger, to confirm) | **.env** | Phase 3 | open |
+| `[HIGHLEVEL_CALENDAR_EMBED]` | Each client's HighLevel booking calendar embed (client sites only) | `clients/*.json` `booking_embed` | Phase 2 | open per client |
 | `[GOOGLE_REVIEW_LINK]` | Each client's Google review link | `clients/*.json` `review_link` | Phase 2 | open per client |
 | `[CLIENT_DOMAIN]` | Each client's domain (sample uses `dentridge.example`) | `clients/*.json` `domain` | Phase 2 | open per client |
-| `[HIGHLEVEL_BOOKING_LINK]` | Share link to your 15-minute call calendar (for texts and emails) | `docs/lead-follow-up.md` | Phase 3 | open |
+| `[HUBSPOT_MEETINGS_LINK]` | Share link to your 15-minute call scheduler in HubSpot (for texts and emails) | `docs/lead-follow-up.md` | Phase 3 | open |
+| `[HUBSPOT_MEETINGS_EMBED]` | HubSpot meetings embed code for the contact page | `src/config/site.json` `calendar_embed` | Phase 1 | open |
+| `HUBSPOT_PORTAL_ID`, `HUBSPOT_FORM_GRADER`, `HUBSPOT_FORM_CONTACT` | Only for the optional HubSpot form push (Option B, off) | **.env** | Phase 3 | not needed for Option A |
 | `[MAILING_ADDRESS]` | Physical mailing address required at the bottom of marketing emails | `docs/lead-follow-up.md` | Phase 3 | open |
 | `[REPORT_TURNAROUND]` | How fast the full hand-done report goes out (guess: 2 business days) | `docs/lead-follow-up.md` | Phase 3 | to confirm |
 | `[STRIPE_PAYMENT_LINK_STANDARD]` | Stripe Payment Link, standard plan | `src/config/site.json` | Phase 6 | open |

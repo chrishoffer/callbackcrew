@@ -1,117 +1,112 @@
-# Lead follow-up in HighLevel
+# Lead follow-up in HubSpot
 
-What happens after someone fills in a form on the Callback Crew site, and how to set it up in HighLevel by clicking through. Everything here is in Chris's voice. Nothing is switched on until you build it and turn it on.
+What happens after someone fills in a form on the Callback Crew site, and how to run it in **HubSpot** (your own leads). HighLevel is used only for clients' sites: text-back, review requests and booking. That's in the onboarding docs, not here.
+
+Everything here is in Chris's voice. Nothing is switched on until you set it up.
 
 **Two forms feed this:**
-- **Report card lead:** someone graded their business and asked for the full, hand-done report (form `grader`).
-- **Contact lead:** someone sent a note from the contact page (form `contact`).
+- **Report card lead:** someone graded their business and asked for the full, hand-done report (site form `grader`).
+- **Contact lead:** someone sent a note from the contact page (site form `contact`).
 
-**Placeholders used here** (also in PLACEHOLDERS.md): `[HIGHLEVEL_BOOKING_LINK]` (the share link for your 15-minute call calendar), `[BUSINESS_PHONE]`, `[MAILING_ADDRESS]` (required at the bottom of marketing emails), `[REPORT_TURNAROUND]` (how fast you send the full report; "2 business days" is a guess, to confirm).
+**Placeholders used here** (also in PLACEHOLDERS.md): `[HUBSPOT_MEETINGS_LINK]` (your 15-minute call link), `[BUSINESS_PHONE]`, `[MAILING_ADDRESS]` (required at the bottom of marketing emails), `[REPORT_TURNAROUND]` (how fast you send the full report; "2 business days" is a guess, to confirm).
 
-> HighLevel moves its menus around now and then. The steps below use the names HighLevel used when this was written: Automation, Workflows, triggers and actions. If a label doesn't match, search for it in the workflow builder's action list.
+> **Your plan:** a low paid Marketing Hub tier (most likely Starter). Third-party pricing pages describe Starter's automation as **one simple follow-up workflow per HubSpot form, up to 10 actions**, with **no texting and no sales sequences** (sequences are a Sales Hub Professional feature). That's checked against HubSpot's public pages only, not your account: **[to confirm in your account under Automation]**. Everything below works without automation; the automatic parts are marked.
 
----
-
-## 1. How a lead gets from the site into HighLevel
-
-Every form already does two things on its own, with no HighLevel needed: it **emails you the lead** (to `LEAD_INBOX` in `.env`) and **saves a backup row** in `leads/grader.csv` or `leads/contact.csv` on the server. Pick how the lead gets into HighLevel:
-
-**Chosen (Dec 1, 2026): Option A.** Option B stays off.
-
-| | Option A: by hand (chosen) | Option B: automatic webhook |
-|---|---|---|
-| How | Lead email arrives; you add the contact in HighLevel and give it a tag | `send.php` posts each lead straight to a HighLevel inbound webhook |
-| Cost | Free | HighLevel lists "Inbound Webhook" as a premium trigger, which may be billed per run. **[to confirm on HighLevel's pricing page before switching on]** |
-| Effort | About a minute per lead | None after setup |
-| Turn on | Nothing to turn on | In `.env`: `HIGHLEVEL_WEBHOOK_ENABLED=1`, `HIGHLEVEL_WEBHOOK_URL=` (the URL HighLevel gives you), and `DRY_RUN=0` |
-
-With a handful of leads a month, Option A is fine. Both options feed the same workflows below: they only differ in the trigger.
-
-### What the webhook sends (Option B)
-A flat JSON body, one field per line in HighLevel's mapping screen:
-
-| Field | Example | Map to |
-|---|---|---|
-| `form` | `grader` or `contact` | Use in an If/Else to pick the workflow |
-| `first_name`, `last_name` | `Dale`, `Smith` | Contact first and last name |
-| `phone`, `email` | | Contact phone and email |
-| `company` | `Dent Ridge Handyman` | Company name |
-| `text_ok` | `yes` / `no` | A custom field "Texts OK". **Only text people with `yes`.** |
-| `prefer` | `text`, `email`, `call` | A custom field "Reach by" |
-| `trade`, `town`, `score`, `grade`, `sections`, `answers` | report card only | Custom fields, so the full report has the answers |
-| `message` | contact only | A note on the contact |
-| `source`, `submitted` | site and time | Optional |
-
-### Set up Option B (when you decide to)
-1. **Automation → Workflows → Create workflow → Start from scratch.** Name it "Site leads: inbound".
-2. **Add trigger → Inbound Webhook.** Copy the URL it shows. Treat it like a password.
-3. Put that URL in the server's `.env` as `HIGHLEVEL_WEBHOOK_URL`, set `HIGHLEVEL_WEBHOOK_ENABLED=1`, and leave `DRY_RUN=1` for now.
-4. Send one test lead from the live site. In dry run, nothing is sent; `leads/dry-run.log` shows the exact JSON. To let HighLevel "see" a sample, set `DRY_RUN=0` for one test lead with your own details, then set it back.
-5. **Add action → Create/Update Contact.** Map the fields as in the table above.
-6. **Add action → If/Else** on `form`: `grader` → add tag `lead-report-card`; `contact` → add tag `lead-contact`.
-7. Save and publish. The tags start the workflows below.
-
-### Set up Option A
-1. When a lead email arrives, **Contacts → Add contact**. Copy name, phone, email and business name.
-2. Fill in the custom fields "Texts OK" and "Reach by" from the email.
-3. Add the tag `lead-report-card` or `lead-contact`. That starts the right workflow.
-
-### Custom fields to create once
-**Settings → Custom Fields → Add field:** "Texts OK" (dropdown: yes, no), "Reach by" (dropdown: text, email, call), "Report card score" (number), "Report card grade" (single line), "Report card answers" (multi-line), "Trade", "Town".
+> HubSpot renames menus now and then. If a label below doesn't match, use the search bar at the top of HubSpot.
 
 ---
 
-## 2. Rules every workflow follows
+## 1. How a lead gets from the site into HubSpot
 
-- **Text only if "Texts OK" is yes.** Every workflow checks this before any SMS. People who said no get email or a call from you.
-- **First text says who it is and ends with "Reply STOP to opt out."** Later texts in the same thread can skip the STOP line.
-- **Quiet hours:** automatic texts and emails go out between 9am and 8pm Eastern only. The instant confirmation is the one exception, because they just asked for it. In each Wait step, use the option to send only within a time window (HighLevel calls this an "advanced window" or similar).
-- **Stop when they respond.** In the workflow's **Settings**, turn on **Stop on response**, so a reply or a booking ends the sequence. If they book a call, a separate appointment workflow takes over.
-- **One person, one sequence.** Turn off "Allow re-entry" so a second form fill doesn't restart everything.
-- **Emails carry your mailing address and a way out:** `[MAILING_ADDRESS]` and "Not interested? Reply 'no thanks' and I won't email again."
+Every form already does two things on its own: it **emails you the lead** (to `LEAD_INBOX` in `.env`) and **saves a backup row** in `leads/grader.csv` or `leads/contact.csv` on the server.
+
+**Chosen (Dec 1, 2026): Option A, by hand.** Option B is built and stays off until you say so.
+
+| | Option A: by hand (chosen) | Option B: automatic form push |
+|---|---|---|
+| How | Lead email arrives; you add the contact in HubSpot | `send.php` also submits each lead to a HubSpot form, which creates or updates the contact |
+| Cost | Free | Free. HubSpot's form submission address needs no API key and has no per-lead fee. Form-captured contacts may count as marketing contacts on your plan **[to confirm]** |
+| First email | You send it from a template (about a minute) | Your plan's form follow-up can send it automatically |
+| Turn on | Nothing | In `.env`: `HUBSPOT_PUSH_ENABLED=1`, `HUBSPOT_PORTAL_ID`, `HUBSPOT_FORM_GRADER`, `HUBSPOT_FORM_CONTACT`, then `DRY_RUN=0` |
+
+The simple automation on your plan starts when a **HubSpot form** is submitted. Adding a contact by hand (Option A) doesn't start it. So if you later want the first email to go out on its own, Option B is the way, and it costs nothing extra.
+
+### What Option B sends to HubSpot
+Built-in HubSpot properties are filled as-is; the ones starting `cc_` are your own (create them once, see section 2).
+
+| HubSpot property | From the site | Notes |
+|---|---|---|
+| `email`, `firstname`, `lastname`, `phone`, `company` | Lead's details | Name is split at the first space |
+| `city` | Town | Report card only |
+| `message` | Message | Contact form only |
+| `cc_lead_form` | `grader` or `contact` | |
+| `cc_trade`, `cc_report_score`, `cc_report_grade`, `cc_report_answers` | Report card answers | So you have them when building the full report |
+| `cc_reach_by` | `text`, `email`, `call` | |
+| `cc_texts_ok` | `yes` / `no` | **Only text people with `yes`.** |
+
+In dry run, nothing is sent; `leads/dry-run.log` shows exactly what would go to HubSpot. Your portal and form IDs are never written to a log. If HubSpot refuses a lead, the visitor still sees "Got it" and the reason goes to `leads/hubspot-errors.log`.
+
+A lead with no email may not become a HubSpot contact through a form (HubSpot matches contacts by email). Those still reach you by email and the CSV; add them by hand.
+
+---
+
+## 2. One-time setup in HubSpot
+
+1. **Contact properties.** Settings (gear) → Data Management → Properties → Contact properties → Create property. The internal names must match exactly:
+   | Label | Internal name | Field type |
+   |---|---|---|
+   | Lead form | `cc_lead_form` | Dropdown: grader, contact |
+   | Trade | `cc_trade` | Single-line text |
+   | Report card score | `cc_report_score` | Number |
+   | Report card grade | `cc_report_grade` | Single-line text |
+   | Report card answers | `cc_report_answers` | Multi-line text |
+   | Reach by | `cc_reach_by` | Dropdown: text, email, call |
+   | Texts OK | `cc_texts_ok` | Dropdown: yes, no |
+2. **Deal pipeline** (so nothing falls through). CRM → Deals → pipeline settings. Stages: *Report requested → Report sent → Call booked → Proposal sent → Won / Lost*. Contact leads start at *Call booked* or skip deals until there's interest.
+3. **Meetings link** for 15-minute calls. Sales (or Library) → Meetings → Create → one-on-one, 15 minutes, your hours. Copy the link into `[HUBSPOT_MEETINGS_LINK]` and the embed code into `src/config/site.json` as `calendar_embed` (it replaces `[HUBSPOT_MEETINGS_EMBED]` on the contact page). Rebuild.
+4. **Email templates.** Conversations (or Sales) → Templates → New template. Make one for each email in sections 4 and 5 below, so sending one takes a minute. Templates can fill in `{{ contact.firstname }}` and `{{ contact.company }}`.
+5. **For Option B only: two HubSpot forms.** Marketing → Forms → Create form (a regular embedded form; you won't embed it, it's just the receiving end). Name them "Site: report card lead" and "Site: contact lead". Add the fields from the table in section 1. Copy each form's ID (the long code in its editor URL) into `.env` as `HUBSPOT_FORM_GRADER` and `HUBSPOT_FORM_CONTACT`, and your account (portal) ID into `HUBSPOT_PORTAL_ID`.
+6. **For Option B: the automatic first email.** In each HubSpot form's settings, open its follow-up automation (on Starter, the simple workflow on the form) and add: send email (step 1 below), and if your plan offers it, a notification or task to you. Test with your own details.
+
+---
+
+## 3. Rules for every lead
+
+- **Text only if "Texts OK" is yes.** Your plan doesn't send texts, so texts come from your phone. Keep them short and use the wording below.
+- **The first text says who you are and ends with "Reply STOP to opt out."** If anyone replies STOP, set Texts OK to no and don't text them again.
+- **Emails go out 9am to 8pm Eastern**, except the instant confirmation. HubSpot can schedule an email for later if you're working late.
+- **Stop when they respond or book.** A reply or a meeting booked ends the follow-up. Delete any open follow-up tasks for them.
+- **Every follow-up email carries your mailing address and a way out:** `[MAILING_ADDRESS]` and "Not interested? Reply 'no thanks' and I won't email again."
 - **Never promise a ranking, a number of leads, or a result.**
-- **Keep texts to one segment (160 characters, no emoji).** Every text below was checked at one segment with sample values and a 28-character link.
+- **Texts fit in one 160-character segment, no emoji.** Every text below was checked with sample values and a 28-character link.
 
 ---
 
-## 3. Report card lead: "lead-report-card"
+## 4. Report card lead
 
-The person asked for the full report. The job here is to say thanks, set expectations, deliver the report, and offer a 15-minute walk-through, then get out of the way.
+The person asked for the full report. Say thanks, set expectations, deliver the report, offer a 15-minute walk-through, then get out of the way.
 
-**Trigger:** Contact tag added → `lead-report-card`.
-
-| Step | When | Channel | Who |
+| Step | When | How | Who |
 |---|---|---|---|
-| 1 | Right away | Email (if email given) | Automatic |
-| 2 | Right away | Text (if Texts OK = yes) | Automatic |
-| 3 | Right away | Internal notification + task: "Build full report for {{contact.company_name}}", due in `[REPORT_TURNAROUND]` | Automatic, to you |
-| 4 | When you finish the report | Email with the report attached or linked | **You, by hand** (then add tag `report-sent`) |
-| 5 | 2 days after tag `report-sent` | Text or email | Automatic |
-| 6 | 5 days after step 5, if no reply or booking | Email | Automatic, last one |
-
-**Build it:** Automation → Workflows → Create workflow → Start from scratch. Name: "Report card lead".
-1. Trigger: **Contact Tag** → added → `lead-report-card`.
-2. **Send Email** (step 1). Condition first: **If/Else** "Email is not empty".
-3. **If/Else** "Texts OK is yes" → **Send SMS** (step 2).
-4. **Internal Notification** (to you) and **Add Task** (step 3).
-5. **Wait** → until tag `report-sent` is added (event-based wait), with a timeout of 7 days that notifies you if the report hasn't gone out.
-6. **Wait** 2 days, inside 9am to 8pm → step 5 (text if Texts OK = yes and Reach by = text, otherwise email).
-7. **Wait** 5 days, inside 9am to 8pm → step 6.
-8. **Add tag** `sequence-done`. End.
-9. Workflow **Settings**: Stop on response ON, Allow re-entry OFF. Save, then **Test** with your own contact before publishing.
+| 1 | Right away | Email | Option B: automatic. Option A: you, from template |
+| 2 | Right away | Text from your phone (only if Texts OK = yes) | You |
+| 3 | Right away | Create a deal in *Report requested*, and a task "Build full report" due in `[REPORT_TURNAROUND]` | You (or automatic if your form automation can create tasks) |
+| 4 | When the report is done | Email the report; move the deal to *Report sent*; when sending, tick "Create a task to follow up" in 2 days | You |
+| 5 | 2 days later, if no reply or booking | Text or email (template) | You, from the task |
+| 6 | 5 days after that, if still nothing | Email (template), then mark the deal Lost: no response | You, from the task |
 
 ### Step 1: email, right away
-**Subject:** Your full report card for {{contact.company_name}} is on the way
+**Subject:** Your full report card for {{ contact.company }} is on the way
 
-> Hi {{contact.first_name}},
+> Hi {{ contact.firstname }},
 >
-> Thanks for running the report card for {{contact.company_name}}. You scored {{contact.report_card_score}} out of 100.
+> Thanks for running the report card for {{ contact.company }}. You scored {{ contact.cc_report_score }} out of 100.
 >
 > I'll put together the full version by hand: the local searches a customer would type, who shows up ahead of you, any listings that disagree on your name, hours or phone, and a short fix list in the order I'd do it. You'll have it within `[REPORT_TURNAROUND]`.
 >
 > The fix list is yours either way. Use it yourself, hand it to your website person, or ask me about it. No strings.
 >
-> If you'd rather walk through it together, here's a 15-minute slot: `[HIGHLEVEL_BOOKING_LINK]`
+> If you'd rather walk through it together, here's a 15-minute slot: `[HUBSPOT_MEETINGS_LINK]`
 >
 > Thanks,
 > Chris Hoffer
@@ -120,31 +115,27 @@ The person asked for the full report. The job here is to say thanks, set expecta
 > `[MAILING_ADDRESS]`
 > Not interested? Reply "no thanks" and I won't email again.
 
-### Step 2: text, right away (only if Texts OK = yes)
-> Hi {{contact.first_name}}, it's Chris at Callback Crew. Got your report card request for {{contact.company_name}}. Full report coming within `[REPORT_TURNAROUND]`. Reply STOP to opt out.
+### Step 2: text from your phone (only if Texts OK = yes)
+> Hi Dale, it's Chris at Callback Crew. Got your report card request for Dent Ridge Handyman. Full report coming within `[REPORT_TURNAROUND]`. Reply STOP to opt out.
 
-*(Checked with sample values: about 150 characters, one text segment. A very long business name can push it to two.)*
+*(Example names. About 150 characters with "2 business days": one segment.)*
 
-### Step 3: note to you
-> New report card lead: {{contact.company_name}} ({{contact.town}}), grade {{contact.report_card_grade}} ({{contact.report_card_score}}). Reach by: {{contact.reach_by}}. Texts OK: {{contact.texts_ok}}. Answers: {{contact.report_card_answers}}. Full report due in `[REPORT_TURNAROUND]`.
+### Step 4: the report (you send this)
+Use the cover note from `reference/copy/outreach-drafts.md`, section 6. Short version:
 
-### Step 4: the report itself (you send this)
-Use the cover note from `reference/copy/outreach-drafts.md`, section 6, then add the tag `report-sent`. Short version:
-
-> Hi {{contact.first_name}}, here's the full report for {{contact.company_name}}. The short version: [one-line takeaway]. The fix list is in the order I'd tackle it, and most of it you can handle yourself or hand to whoever does your website. If you'd rather not deal with it, that's what Callback Crew does. Either way, the report is yours to keep, and I'm glad to walk through it in 15 minutes: `[HIGHLEVEL_BOOKING_LINK]`
+> Hi {{ contact.firstname }}, here's the full report for {{ contact.company }}. The short version: [one-line takeaway]. The fix list is in the order I'd tackle it, and most of it you can handle yourself or hand to whoever does your website. If you'd rather not deal with it, that's what Callback Crew does. Either way, the report is yours to keep, and I'm glad to walk through it in 15 minutes: `[HUBSPOT_MEETINGS_LINK]`
 >
 > Chris
 
 ### Step 5: check-in, 2 days after the report
 **Text (Texts OK = yes and Reach by = text):**
-> Hi {{contact.first_name}}, Chris here. Did the report make sense? Happy to walk through it in 15 minutes if that helps: `[HIGHLEVEL_BOOKING_LINK]`
+> Hi Dale, Chris here. Did the report make sense? Happy to walk through it in 15 minutes if that helps: `[HUBSPOT_MEETINGS_LINK]`
 
-**Email (everyone else):**
-**Subject:** Any questions on your report?
+**Email (everyone else). Subject:** Any questions on your report?
 
-> Hi {{contact.first_name}},
+> Hi {{ contact.firstname }},
 >
-> Just checking that the report for {{contact.company_name}} came through and made sense. If anything on the fix list is unclear, reply here and I'll explain it, or grab 15 minutes and we'll go through it together: `[HIGHLEVEL_BOOKING_LINK]`
+> Just checking that the report for {{ contact.company }} came through and made sense. If anything on the fix list is unclear, reply here and I'll explain it, or grab 15 minutes and we'll go through it together: `[HUBSPOT_MEETINGS_LINK]`
 >
 > Chris
 >
@@ -154,9 +145,9 @@ Use the cover note from `reference/copy/outreach-drafts.md`, section 6, then add
 ### Step 6: last note, 5 days later
 **Subject:** Last note from me
 
-> Hi {{contact.first_name}},
+> Hi {{ contact.firstname }},
 >
-> Last note on this. If the timing's wrong, no problem at all; the report is yours to keep. If you ever want help with the fixes, or want missed calls to get a text back while you're on a job, I'm a call or text away at `[BUSINESS_PHONE]`, or you can book a time here: `[HIGHLEVEL_BOOKING_LINK]`
+> Last note on this. If the timing's wrong, no problem at all; the report is yours to keep. If you ever want help with the fixes, or want missed calls to get a text back while you're on a job, I'm a call or text away at `[BUSINESS_PHONE]`, or you can book a time here: `[HUBSPOT_MEETINGS_LINK]`
 >
 > Thanks,
 > Chris
@@ -166,43 +157,37 @@ Use the cover note from `reference/copy/outreach-drafts.md`, section 6, then add
 
 ---
 
-## 4. Contact lead: "lead-contact"
+## 5. Contact lead
 
-The person wrote in directly, so they want to talk. Confirm fast, get it on your radar, and offer the calendar once.
+The person wrote in directly, so they want to talk. Confirm fast and offer the calendar once.
 
-**Trigger:** Contact tag added → `lead-contact`.
-
-| Step | When | Channel |
-|---|---|---|
-| 1 | Right away | Text if Texts OK = yes, otherwise email |
-| 2 | Right away | Internal notification + task: "Reply to {{contact.first_name}}" due same business day |
-| 3 | Next business day, 10am, only if they haven't booked or replied | Text or email with the calendar link. Then stop. |
+| Step | When | How | Who |
+|---|---|---|---|
+| 1 | Right away | Text from your phone if Texts OK = yes, otherwise email | Option B: the email can be automatic. Otherwise you |
+| 2 | Same business day | Reply properly (call, text or email, the way they picked) | You |
+| 3 | Next business day, only if they haven't booked or replied | One nudge, then stop | You, from a task |
 
 ### Step 1: right away
 **Text:**
-> Hi {{contact.first_name}}, it's Chris at Callback Crew. Got your note. I'll reply today, or pick a time: `[HIGHLEVEL_BOOKING_LINK]` Reply STOP to opt out.
+> Hi Dale, it's Chris at Callback Crew. Got your note. I'll reply today, or pick a time: `[HUBSPOT_MEETINGS_LINK]` Reply STOP to opt out.
 
-**Email:**
-**Subject:** Got your note
+**Email. Subject:** Got your note
 
-> Hi {{contact.first_name}},
+> Hi {{ contact.firstname }},
 >
-> Thanks for reaching out. I'll get back to you by `[reply time, to confirm: the same business day]`. If it's easier, pick a 15-minute slot that suits you: `[HIGHLEVEL_BOOKING_LINK]`
+> Thanks for reaching out. I'll get back to you by `[reply time, to confirm: the same business day]`. If it's easier, pick a 15-minute slot that suits you: `[HUBSPOT_MEETINGS_LINK]`
 >
 > Chris Hoffer
 > Callback Crew · `[BUSINESS_PHONE]`
 >
 > `[MAILING_ADDRESS]`
 
-### Step 2: note to you
-> New contact from the site: {{contact.first_name}} {{contact.last_name}}, {{contact.company_name}}. Reach by {{contact.reach_by}}. Message: {{contact.message}}
-
 ### Step 3: one nudge, next business day
 **Text:**
-> Hi {{contact.first_name}}, Chris again. Still glad to talk. Here's my calendar if a set time is easier: `[HIGHLEVEL_BOOKING_LINK]`
+> Hi Dale, Chris again. Still glad to talk. Here's my calendar if a set time is easier: `[HUBSPOT_MEETINGS_LINK]`
 
-**Email subject:** A time that works for you
-> Hi {{contact.first_name}}, still glad to talk whenever suits you. Here's my calendar if a set time is easier: `[HIGHLEVEL_BOOKING_LINK]` Or reply with a good time and I'll call you.
+**Email. Subject:** A time that works for you
+> Hi {{ contact.firstname }}, still glad to talk whenever suits you. Here's my calendar if a set time is easier: `[HUBSPOT_MEETINGS_LINK]` Or reply with a good time and I'll call you.
 >
 > Chris
 >
@@ -210,13 +195,13 @@ The person wrote in directly, so they want to talk. Confirm fast, get it on your
 
 ---
 
-## 5. Before you switch anything on
+## 6. Before you switch anything on
 
-- [ ] HighLevel phone number registered for business texting (A2P 10DLC). Unregistered texts get filtered. This can take a few weeks.
-- [ ] `[HIGHLEVEL_BOOKING_LINK]`, `[BUSINESS_PHONE]`, `[MAILING_ADDRESS]`, `[REPORT_TURNAROUND]` filled in everywhere.
-- [ ] Each workflow tested with your own contact (use a plus address like you+test@ for email).
-- [ ] "Stop on response" on, "Allow re-entry" off, quiet-hour windows set on every Wait.
-- [ ] If using Option B: premium trigger cost confirmed, test lead mapped correctly, then `DRY_RUN=0` in `.env`.
-- [ ] Opt-out check: text STOP to your own number from a test phone and confirm nothing else is sent.
+- [ ] Contact properties created with the exact internal names (section 2).
+- [ ] Meetings link made; `[HUBSPOT_MEETINGS_LINK]`, `[BUSINESS_PHONE]`, `[MAILING_ADDRESS]`, `[REPORT_TURNAROUND]` filled in on every template.
+- [ ] Each template sent to yourself once to check names fill in.
+- [ ] For Option B: forms created, IDs in `.env`, one test lead in dry run (check `leads/dry-run.log`), then `DRY_RUN=0` and one real test lead with your own details. Confirm the contact appears in HubSpot with the `cc_` fields filled.
+- [ ] Opt-out check: if a test reply says STOP, Texts OK goes to no.
 
-The text-back and review-request workflows each client gets are a separate doc (Phase 4 onboarding).
+## Later, if HubSpot gets busier
+With more leads than you can follow up by hand, the upgrade that automates steps 3 to 6 is HubSpot's sequences or full workflows, which third-party pricing pages put on the Professional tier (around $90–100 per seat a month plus a one-time onboarding fee; **[to confirm on hubspot.com]**). Ask before buying; at a handful of leads a month, templates and tasks do the job.

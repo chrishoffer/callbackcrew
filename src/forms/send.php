@@ -176,47 +176,57 @@ if (!empty($cfg['keep_csv'])) {
     }
 }
 
-// Optional HighLevel webhook (off unless HIGHLEVEL_WEBHOOK_ENABLED=1 in .env).
-// Flat JSON so a HighLevel "Inbound Webhook" trigger can map each field to the contact.
-// A webhook problem never blocks the visitor: the lead is already in the CSV and the email.
-if (!empty($cfg['webhook_enabled'])) {
+// Optional push into HubSpot (off unless HUBSPOT_PUSH_ENABLED=1 in .env).
+// Uses HubSpot's form submission address (no API key needed): each lead becomes a
+// submission of a HubSpot form, which creates or updates the contact and can start
+// that form's follow-up email. One HubSpot form per site form (grader, contact).
+// A HubSpot problem never blocks the visitor: the lead is already in the CSV and the email.
+if (!empty($cfg['hubspot_enabled'])) {
+    $portal = preg_replace('/\D/', '', (string)$cfg['hubspot_portal']);
+    $guid = strtolower((string)($cfg['hubspot_forms'][$formName] ?? ''));
+    $host = ($cfg['hubspot_region'] ?? '') === 'eu1' ? 'api-eu1.hsforms.com' : 'api.hsforms.com';
+    $ready = $portal !== '' && preg_match('/^[0-9a-f-]{36}$/', $guid);
     $name = $d['name'] ?? '';
     $parts = preg_split('/\s+/', trim($name), 2);
-    $payload = array_merge([
-        'form'        => $formName,
-        'first_name'  => $parts[0] ?? '',
-        'last_name'   => $parts[1] ?? '',
-        'phone'       => $d['phone'] ?? '',
-        'email'       => $d['email'] ?? '',
-        'company'     => $d['shop'] ?? '',
-        'text_ok'     => $d['textOk'] ?? 'no',   // only text people who said yes
-        'source'      => $_SERVER['HTTP_HOST'] ?? 'website',
-        'submitted'   => date('c'),
-    ], array_diff_key($d, array_flip(['name', 'phone', 'email', 'shop', 'textOk'])));
+    // HubSpot property names: built-in ones as-is, our own ones start with cc_ (create them once in HubSpot)
+    $map = [
+        'email' => $d['email'] ?? '', 'firstname' => $parts[0] ?? '', 'lastname' => $parts[1] ?? '',
+        'phone' => $d['phone'] ?? '', 'company' => $d['shop'] ?? '', 'city' => $d['town'] ?? '',
+        'message' => $d['message'] ?? '',
+        'cc_lead_form' => $formName, 'cc_trade' => $d['trade'] ?? '', 'cc_report_score' => $d['score'] ?? '',
+        'cc_report_grade' => $d['grade'] ?? '', 'cc_report_answers' => $d['answers'] ?? '',
+        'cc_reach_by' => $d['prefer'] ?? '', 'cc_texts_ok' => $d['textOk'] ?? 'no',
+    ];
+    $fields = [];
+    foreach ($map as $k => $v) if ($v !== '') $fields[] = ['objectTypeId' => '0-1', 'name' => $k, 'value' => $v];
+    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+    $payload = ['fields' => $fields, 'context' => [
+        'pageUri' => $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/' . ($formName === 'grader' ? 'index.html' : $formName . '.html'),
+        'pageName' => $F['title'],
+    ]];
     $json = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-    $url = (string)$cfg['webhook_url'];
-    $validUrl = filter_var($url, FILTER_VALIDATE_URL) && stripos($url, 'https://') === 0;
-    $where = $validUrl ? parse_url($url, PHP_URL_HOST) . '/…' : '(no valid https URL set)';   // never log the full URL: it works like a password
+    $where = $ready ? "$host (HubSpot form for '$formName')" : "(HubSpot portal ID or form ID for '$formName' not set)";   // IDs aren't logged
     if ($cfg['dry_run']) {
-        @file_put_contents($dir . '/dry-run.log', "==== " . date('c') . " DRY RUN: webhook NOT sent, would POST to $where ====\r\n$json\r\n\r\n", FILE_APPEND | LOCK_EX);
-    } elseif ($validUrl) {
-        $okHook = false; $err = '';
+        @file_put_contents($dir . '/dry-run.log', "==== " . date('c') . " DRY RUN: HubSpot NOT sent, would POST to $where ====\r\n$json\r\n\r\n", FILE_APPEND | LOCK_EX);
+    } elseif ($ready) {
+        $url = "https://$host/submissions/v3/integration/submit/$portal/$guid";
+        $okPush = false; $err = '';
         if (function_exists('curl_init')) {
             $ch = curl_init($url);
             curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $json, CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
                 CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 6, CURLOPT_CONNECTTIMEOUT => 4]);
-            curl_exec($ch);
+            $resp = curl_exec($ch);
             $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); $err = curl_error($ch);
             curl_close($ch);
-            $okHook = $code >= 200 && $code < 300;
-            if (!$okHook && $err === '') $err = "HTTP $code";
+            $okPush = $code >= 200 && $code < 300;
+            if (!$okPush && $err === '') $err = "HTTP $code " . substr((string)$resp, 0, 300);
         } else {
             $ctx = stream_context_create(['http' => ['method' => 'POST', 'header' => "Content-Type: application/json\r\n", 'content' => $json, 'timeout' => 6, 'ignore_errors' => true]]);
-            $res = @file_get_contents($url, false, $ctx);
-            $okHook = $res !== false && isset($http_response_header[0]) && preg_match('/\s2\d\d\s/', $http_response_header[0]);
-            if (!$okHook) $err = $http_response_header[0] ?? 'no response';
+            $resp = @file_get_contents($url, false, $ctx);
+            $okPush = $resp !== false && isset($http_response_header[0]) && preg_match('/\s2\d\d\s/', $http_response_header[0]);
+            if (!$okPush) $err = ($http_response_header[0] ?? 'no response') . ' ' . substr((string)$resp, 0, 300);
         }
-        if (!$okHook) @file_put_contents($dir . '/webhook-errors.log', date('c') . " $formName lead not sent to $where: $err\r\n", FILE_APPEND | LOCK_EX);
+        if (!$okPush) @file_put_contents($dir . '/hubspot-errors.log', date('c') . " $formName lead not sent to HubSpot: $err\r\n", FILE_APPEND | LOCK_EX);
     }
 }
 

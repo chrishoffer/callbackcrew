@@ -290,7 +290,7 @@ def marketing_context():
     emb = cfg["calendar_embed"]
     ctx["calendar_html"] = (
         '<div class="embed-ph" role="note"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>'
-        '<b>Booking calendar goes here</b><span>[HIGHLEVEL_CALENDAR_EMBED]: the 15-minute call calendar from HighLevel. '
+        '<b>Booking calendar goes here</b><span>[HUBSPOT_MEETINGS_EMBED]: the 15-minute call scheduler from HubSpot. '
         'Until it is connected, call or email to set a time.</span></div>'
         if is_placeholder(emb) else emb)
     for pid, p in cfg["plans"].items():

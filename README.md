@@ -40,10 +40,10 @@ Client template: builds the sample and a test config, checks the swap changes na
 ```bash
 node tests/phase3.js
 ```
-Lead capture in dry run: a report card lead from the real page, the CSV backup, the logged email and webhook, spam guards, and 403s for `leads/`, `config.php` and `.env`.
+Lead capture in dry run: a report card lead from the real page, the CSV backup, the logged email and HubSpot submission, spam guards, and 403s for `leads/`, `config.php` and `.env`.
 
 ## Leads
-Forms email each lead to `LEAD_INBOX` and save a backup row in `leads/<form>.csv`. With `DRY_RUN=1` (the default) nothing is emailed: the would-be email and webhook go to `leads/dry-run.log`. Follow-up setup in HighLevel: [docs/lead-follow-up.md](docs/lead-follow-up.md).
+Forms email each lead to `LEAD_INBOX` and save a backup row in `leads/<form>.csv`. With `DRY_RUN=1` (the default) nothing is emailed: the would-be email (and HubSpot submission, if switched on) go to `leads/dry-run.log`. Your own leads are followed up in HubSpot: [docs/lead-follow-up.md](docs/lead-follow-up.md). HighLevel is used only for client sites.
 
 ## Layout
 | Folder | What's in it |
@@ -57,5 +57,5 @@ Forms email each lead to `LEAD_INBOX` and save a backup row in `leads/<form>.csv
 | `src/forms/` | `send.php`, `config.php`, `.htaccess` (copied into every site) |
 | `tests/` | Phase checks |
 | `tools/dev-router.php` | Local preview: mirrors `.htaccess` blocking for `php -S` |
-| `docs/` | Setup docs (HighLevel follow-up so far) |
+| `docs/` | Setup docs (HubSpot lead follow-up so far) |
 | `dist/` | Build output (not committed) |

@@ -2,11 +2,11 @@
    Run: python3 build.py marketing && node tests/phase3.js     (needs PHP 8 and Playwright)
 
    Runs against a throwaway copy of dist/marketing with a TEST .env one folder up
-   (test inbox, DRY_RUN=1, webhook switched on with a fake address). Nothing is emailed
-   and no webhook is called: dry run writes both to leads/dry-run.log instead.
+   (test inbox, DRY_RUN=1, HubSpot push switched on with fake IDs). Nothing is emailed
+   and nothing goes to HubSpot: dry run writes both to leads/dry-run.log instead.
 
    1. a report card lead from the real page (browser) gets the "Got it" message, a CSV row and a logged email
-   2. the logged webhook payload is there, and the webhook address itself is not written anywhere
+   2. the logged HubSpot submission is there, and the HubSpot IDs are not written anywhere
    3. a contact form lead is saved to its own CSV
    4. spam guards: honeypot, under 3 seconds, and a second send within 30 seconds
    5. leads/, its files, config.php and .env return 403 (through tools/dev-router.php, which mirrors .htaccess)
@@ -20,7 +20,7 @@ const fs = require("fs"), os = require("os"), path = require("path");
 const ROOT = path.join(__dirname, "..");
 const PORT = 8950 + Math.floor(Math.random() * 40);
 const BASE = `http://127.0.0.1:${PORT}`;
-const FAKE_HOOK = "https://hooks.invalid/secret-token-123";
+const FAKE_PORTAL = "98765432", FAKE_FORM = "0f0f0f0f-1111-2222-3333-444444444444";
 
 let failures = 0;
 const ok = (m) => console.log("ok   " + m);
@@ -38,7 +38,7 @@ async function post(fields, ip) {
   fs.cpSync(path.join(ROOT, "dist", "marketing"), docroot, { recursive: true });
   fs.writeFileSync(path.join(tmp, ".env"), [
     "LEAD_INBOX=leads-test@example.com", "FROM_EMAIL=check@example.com", "DRY_RUN=1",
-    "HIGHLEVEL_WEBHOOK_ENABLED=1", `HIGHLEVEL_WEBHOOK_URL=${FAKE_HOOK}`, ""].join("\n"));
+    "HUBSPOT_PUSH_ENABLED=1", `HUBSPOT_PORTAL_ID=${FAKE_PORTAL}`, `HUBSPOT_FORM_GRADER=${FAKE_FORM}`, "HUBSPOT_FORM_CONTACT=", ""].join("\n"));
   fs.writeFileSync(path.join(docroot, ".env"), "SHOULD_NEVER_BE_SERVED=1\n");   // to prove .env is blocked
   const php = spawn("php", ["-S", `127.0.0.1:${PORT}`, "-t", docroot, path.join(ROOT, "tools", "dev-router.php")], { stdio: "ignore" });
   await sleep(700);
@@ -75,13 +75,14 @@ async function post(fields, ip) {
     /DRY RUN: email NOT sent/.test(log) && /To: leads-test@example\.com/.test(log) && /Subject: New report card lead: Sample Fix-It \(fictional\) \(grade F\)/.test(log) && /Reply-To: test\.person@example\.com/.test(log)
       ? ok("leads/dry-run.log has the would-be email: to the lead inbox, subject with the grade, reply-to the lead") : bad("dry-run email missing:\n" + log);
 
-    // 2. webhook payload logged, address never written down
-    const hook = log.match(/DRY RUN: webhook NOT sent, would POST to (.*?) ====\r?\n(\{.*\})/);
-    let payload = null; try { payload = hook && JSON.parse(hook[2]); } catch (e) {}
-    payload && payload.first_name === "Test" && payload.last_name === "Person" && payload.text_ok === "yes" && payload.form === "grader" && payload.grade === "F"
-      ? ok(`webhook payload logged for ${hook[1]}: ${Object.keys(payload).join(", ")}`) : bad("webhook payload not logged as expected");
+    // 2. HubSpot submission logged, IDs never written down
+    const hs = log.match(/DRY RUN: HubSpot NOT sent, would POST to (.*?) ====\r?\n(\{.*\})/);
+    let sub = null; try { sub = hs && JSON.parse(hs[2]); } catch (e) {}
+    const f = sub ? Object.fromEntries(sub.fields.map(x => [x.name, x.value])) : {};
+    sub && f.email === "test.person@example.com" && f.firstname === "Test" && f.lastname === "Person" && f.cc_texts_ok === "yes" && f.cc_report_grade === "F" && f.company === "Sample Fix-It (fictional)" && f.city === "Delhi"
+      ? ok(`HubSpot submission logged for ${hs[1]}: ${Object.keys(f).join(", ")}`) : bad("HubSpot submission not logged as expected:\n" + log);
     const everything = fs.readdirSync(leads).map(read).join("\n");
-    !everything.includes("secret-token-123") ? ok("the webhook address (a secret) is not written to any log") : bad("webhook URL leaked into leads/");
+    !everything.includes(FAKE_PORTAL) && !everything.includes(FAKE_FORM) ? ok("the HubSpot portal and form IDs are not written to any log") : bad("HubSpot IDs leaked into leads/");
 
     // 3. contact form, from a different visitor (rate limit is per visitor; wait it out)
     await sleep(100);
@@ -103,8 +104,8 @@ async function post(fields, ip) {
     for (const f of fs.readdirSync(os.tmpdir())) if (/^cc_[0-9a-f]{32}$/.test(f)) { try { fs.rmSync(path.join(os.tmpdir(), f)); } catch (e) {} }
     r = await post({ form: "contact", elapsed: "12", website: "", name: "Contact Tester", shop: "Example Handyman Co.", phone: "513-555-0111", email: "", message: "Line one\nLine two", prefer: "call", textOk: "0" });
     const ccsv = read("contact.csv").trim().split("\n");
-    r.json.ok && ccsv.length === 2 && /Contact Tester/.test(ccsv[1]) && /Line one \/ Line two/.test(ccsv[1]) && /New contact: Contact Tester \(Example Handyman Co\.\)/.test(read("dry-run.log"))
-      ? ok("contact lead: own CSV (leads/contact.csv), email logged, multi-line message kept") : bad("contact lead: " + JSON.stringify(r) + " " + ccsv.join(" | "));
+    r.json.ok && ccsv.length === 2 && /Contact Tester/.test(ccsv[1]) && /Line one \/ Line two/.test(ccsv[1]) && /New contact: Contact Tester \(Example Handyman Co\.\)/.test(read("dry-run.log")) && /form ID for 'contact' not set/.test(read("dry-run.log"))
+      ? ok("contact lead: own CSV (leads/contact.csv), email logged, multi-line message kept; log says its HubSpot form isn't set yet") : bad("contact lead: " + JSON.stringify(r) + " " + ccsv.join(" | "));
 
     // 5. protected paths
     const paths = ["/config.php", "/.env", "/leads/", "/leads", "/leads/grader.csv", "/leads/contact.csv", "/leads/dry-run.log", "/.htaccess", "/leads/.htaccess"];

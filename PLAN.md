@@ -1,6 +1,8 @@
 # Callback Crew: build plan
 
-Status: **Phase 3 built (lead capture, dry-run webhook, follow-up sequence). Waiting for Chris's review.** Phases 0–2 done and pushed to the working branch.
+Status: **Phase 3 built; lead tools changed to HubSpot (Dec 1, 2026). Waiting for Chris's go on Phase 4.** Phases 0–3 pushed to the working branch.
+
+Tool decision (Dec 1, 2026): **HubSpot (Chris's Marketing Hub Starter-level plan) for his own leads; HighLevel only for client sites.** Leads go into HubSpot by hand for now (Option A); the optional automatic HubSpot form push is built and off. This replaces the HighLevel webhook from the original brief.
 
 Defaults Chris approved for Phase 1 (each still open to change): self-graded report card with no 222-shop list; $350 job example marked to confirm; lower tier shown as "coming later"; cancel and ownership policies marked to confirm; general about-page wording with a photo slot; local commits only, no push.
 
@@ -48,7 +50,7 @@ Callback Crew is a done-for-you website and lead follow-up service for Cincinnat
 - **Dynamic modules,** built once and used on both kinds of site: score dial, animated counters, before/after toggle, missed-call timeline.
 - **`send.php` additions:**
   - A `DRY_RUN` switch that logs the would-be email and webhook to `leads/dry-run.log` instead of sending. It is on by default.
-  - An optional webhook POST to `[HIGHLEVEL_WEBHOOK_URL]`, off by default.
+  - An optional push of each lead into HubSpot as a form submission (replaced the HighLevel webhook on Dec 1, 2026), off by default.
   - Per-form field rules.
   - Secrets read from `.env`.
 - **Client template** (Phase 2), **intake form** (Phase 4), **monthly report builder** (Phase 5: CSV in, one-page printable HTML out), **billing buttons and docs** (Phase 6), **deploy kit** (Phase 7).

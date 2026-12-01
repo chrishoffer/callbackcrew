@@ -8,7 +8,7 @@
   "domain": "[DOMAIN]",
   "phone": "[BUSINESS_PHONE]",
   "email": "[BUSINESS_EMAIL]",
-  "calendar_embed": "[HIGHLEVEL_CALENDAR_EMBED]",
+  "calendar_embed": "[HUBSPOT_MEETINGS_EMBED]",
 
   "plans": {
     "standard": {
