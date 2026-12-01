@@ -1,6 +1,6 @@
 # Callback Crew: build plan
 
-Status: **Phase 1 built (marketing site + report card). Waiting for Chris's review.**
+Status: **Phase 2 built (handyman client template + fictional sample). Waiting for Chris's review.** Phases 0–1 done and pushed to the working branch.
 
 Defaults Chris approved for Phase 1 (each still open to change): self-graded report card with no 222-shop list; $350 job example marked to confirm; lower tier shown as "coming later"; cancel and ownership policies marked to confirm; general about-page wording with a photo slot; local commits only, no push.
 
@@ -63,9 +63,9 @@ Callback Crew is a done-for-you website and lead follow-up service for Cincinnat
 /src/partials           layout, header, footer, sprite
 /src/assets             NEW: shared CSS and JS (counters, timeline, before/after, form posting, report card)
 /src/marketing          Callback Crew site pages
-/src/client-template    handyman site template
+/src/client-template    handyman site template: pages/, partials/, assets/, htaccess.txt
 /src/forms              send.php, config.php, .htaccess, leads/.htaccess
-/clients/_sample.json   one fictional handyman
+/clients/_sample.json   one fictional handyman (Dent Ridge Handyman); clients/README.md explains every field
 /docs                   HighLevel, onboarding, report, billing, deploy
 /tools/report/          NEW: monthly report builder + sample CSV (Phase 5)
 /tests                  NEW: local checks for each phase

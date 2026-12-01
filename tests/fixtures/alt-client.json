@@ -1,0 +1,26 @@
+{
+  "_note": "TEST ONLY. A second made-up client used by tests/phase2.js to prove that swapping the config changes the name, colors and services everywhere. Not a real business; never deploy.",
+  "slug": "test-fixture-repairs",
+  "name": "Fixture Test Repairs",
+  "short_name": "Fixture Test",
+  "owner_first": "Pat",
+  "area_label": "the East Side",
+  "tagline": "Test tagline for the second config.",
+  "intro": "This site exists only so the build can be tested with a second config.",
+  "phone": "513-555-0199",
+  "email": "test@fixture.example",
+  "domain": "[CLIENT_DOMAIN]",
+  "force_https": false,
+  "fonts": "classic",
+  "colors": { "brand": "#1f3a68", "accent": "#c2410c" },
+  "booking_embed": "<iframe title=\"Test booking calendar\" src=\"about:blank\"></iframe>",
+  "review_link": "https://example.com/test-review",
+  "hours": { "mon": ["09:00", "17:00"], "tue": ["09:00", "17:00"], "wed": null, "thu": ["09:00", "17:00"], "fri": ["09:00", "17:00"], "sat": null, "sun": null },
+  "services": [
+    { "name": "Test service alpha", "icon": "i-bolt", "blurb": "Alpha blurb.", "examples": ["Alpha one", "Alpha two"] },
+    { "name": "Test service beta", "icon": "i-roof", "blurb": "Beta blurb.", "examples": ["Beta one"] }
+  ],
+  "regions": [ { "name": "East Side", "towns": ["Anderson", "Mt. Washington"] } ],
+  "reviews": [],
+  "faq": []
+}

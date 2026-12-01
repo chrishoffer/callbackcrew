@@ -1,0 +1,33 @@
+<!--page {"title": "Book now | {{ name }}", "description": "Book a time with {{ name }} online, or call or text {{ phone }}.", "nav": "book"} -->
+<section class="hero small">
+  <div class="in">
+    <p class="kicker"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>Book now</p>
+    <h1>Pick a time that works for you</h1>
+    <p class="lede">Choose a slot below and tell us a little about the job. We'll confirm by text. Rather talk? Call or text {{ phone }}.</p>
+  </div>
+</section>
+<section class="sec tight">
+  <div class="in split r">
+    <div class="booking" data-booking>
+      {{{ booking_html }}}
+    </div>
+    <div class="stack">
+      <div class="card">
+        <h2 class="h3">Rather not book online?</h2>
+        <div class="btns sm" style="margin-top:12px">
+          <a class="btn btn-brand btn-sm" href="{{ tel }}"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>Call {{ phone }}</a>
+          <a class="btn btn-line btn-sm" href="{{ sms }}"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Text us</a>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="h3">What happens next</h2>
+        <ol class="mini-steps">
+          <li>We confirm your time by text.</li>
+          <li>We text when we're on the way.</li>
+          <li>You get a price before any work starts.</li>
+        </ol>
+      </div>
+      {{> hours }}
+    </div>
+  </div>
+</section>

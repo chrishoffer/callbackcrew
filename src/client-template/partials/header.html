@@ -1,0 +1,14 @@
+<header class="hd">
+  <div class="in hd-row">
+    <a class="brand" href="index.html"><span class="mk" aria-hidden="true"><svg class="ic"><use href="#i-hammer"/></svg></span><span>{{ name }}</span></a>
+    <a class="btn btn-brand btn-sm hd-call" href="{{ tel }}"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><span>Call {{ phone }}</span></a>
+    <button class="nav-btn" type="button" aria-expanded="false" aria-controls="siteNav"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg><span class="visually-hidden">Menu</span></button>
+    <nav id="siteNav" class="nav" aria-label="Main">
+      <a href="index.html" {{{ nav_home }}}>Home</a>
+      <a href="services.html" {{{ nav_services }}}>Services</a>
+      <a href="service-area.html" {{{ nav_area }}}>Where we work</a>
+      <a href="reviews.html" {{{ nav_reviews }}}>Reviews</a>
+      <a class="nav-book" href="book.html" {{{ nav_book }}}>Book now</a>
+    </nav>
+  </div>
+</header>

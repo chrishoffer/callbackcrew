@@ -1,0 +1,31 @@
+<!--page {"title": "Reviews | {{ name }}", "description": "Reviews of {{ name }}, a handyman serving {{ towns_line }}.", "nav": "reviews"} -->
+<section class="hero small">
+  <div class="in">
+    <p class="kicker"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>Reviews</p>
+    <h1>What neighbors say</h1>
+    {{#if any_sample_reviews}}<p class="lede"><span class="sample">These are sample reviews for a demo site. They are not from real customers.</span></p>{{/if}}
+  </div>
+</section>
+<section class="sec tight">
+  <div class="in grid c2">
+    {{#each reviews}}<figure class="review card">
+      <div class="stars" aria-hidden="true"><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg></div>
+      <blockquote>{{ quote }}</blockquote>
+      <figcaption>{{ name }}, {{ town }}{{#if sample}} <span class="sample">Sample</span>{{/if}}</figcaption>
+    </figure>
+    {{else}}<p>Reviews are on our Google profile.</p>
+    {{/each}}
+  </div>
+</section>
+<section class="sec tint">
+  <div class="in">
+    <div class="card leave">
+      <div>
+        <h2 class="h3">Had us out recently?</h2>
+        <p>A quick Google review helps a small local business like ours a lot. Thank you either way.</p>
+      </div>
+      {{#if review_ready}}<a class="btn btn-brand" href="{{ review_href }}" rel="noopener">Leave a Google review</a>{{else}}<span class="ph">Google review link goes here: {{ review_link }}</span>{{/if}}
+    </div>
+  </div>
+</section>
+{{> cta }}

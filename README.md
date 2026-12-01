@@ -15,13 +15,13 @@ Edit `src/config/site.json` (the plan price is `plans.standard.price`), then reb
 ```bash
 python3 build.py
 ```
-Writes `dist/marketing/` and `dist/marketing-upload.zip`. Python 3, no packages.
+Writes `dist/marketing/`, one `dist/<client>/` per file in `clients/`, and an upload zip for each. Python 3, no packages. Build one site with `python3 build.py marketing` or `python3 build.py clients/_sample.json`. See [clients/README.md](clients/README.md) to add a customer.
 
 ## Preview
 ```bash
 php -S localhost:8000 -t dist/marketing
 ```
-Then open http://localhost:8000. On a Mac, check `php -v` first; recent macOS doesn't include PHP (Homebrew's `brew install php` is the usual way to add it).
+Then open http://localhost:8000. For a client site: `php -S localhost:8000 -t dist/sample-handyman`. On a Mac, check `php -v` first; recent macOS doesn't include PHP (Homebrew's `brew install php` is the usual way to add it).
 
 ## Checks
 ```bash
@@ -32,6 +32,10 @@ Report card scoring against the rubric. Node only.
 node tests/phase1.js
 ```
 Every page at 375 px, no console errors, the sample handyman's grade, and the "not switched on yet" form message. Needs PHP and Playwright.
+```bash
+node tests/phase2.js
+```
+Client template: builds the sample and a test config, checks the swap changes name, colors and services everywhere, 375 px, and that the sample scores 90+ on the report card.
 
 ## Layout
 | Folder | What's in it |
@@ -40,6 +44,8 @@ Every page at 375 px, no console errors, the sample handyman's grade, and the "n
 | `src/partials/` | Page layout, header, footer, icon sprite |
 | `src/assets/` | Shared CSS and JS, report card scoring and page code |
 | `src/marketing/` | The Callback Crew site pages |
+| `src/client-template/` | The handyman site template (pages, partials, CSS/JS) |
+| `clients/` | One JSON per customer; `_sample.json` is fictional |
 | `src/forms/` | `send.php`, `config.php`, `.htaccess` (copied into every site) |
 | `tests/` | Phase checks |
 | `dist/` | Build output (not committed) |

@@ -1,0 +1,87 @@
+<!--page {"title": "{{ name }} | Handyman for {{ area_label }}", "description": "{{ name }}: {{ tagline }} Serving {{ towns_line }}. Call or text {{ phone }}, or book online.", "nav": "home"} -->
+<section class="hero">
+  <div class="in hero-grid">
+    <div>
+      <p class="kicker"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>Handyman for {{ area_label }}</p>
+      <h1>{{ tagline }}</h1>
+      <p class="lede">{{ intro }}</p>
+      <div class="btns">
+        <a class="btn btn-brand" href="{{ tel }}" data-cta="call"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>Call {{ phone }}</a>
+        <a class="btn btn-line" href="{{ sms }}"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Text us a photo</a>
+        <a class="btn btn-line" href="book.html"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>Book online</a>
+      </div>
+      <ul class="facts">
+        <li><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span data-today>{{ hours_summary }}</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg><span>Missed us? You'll get a text back within a minute.</span></li>
+        {{#if insured_line}}<li><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span>{{ insured_line }}</span></li>{{/if}}
+      </ul>
+    </div>
+    <div class="hero-card card">
+      <h2 class="h3">What do you need help with?</h2>
+      <div class="pick">
+        {{#each services_preview}}<a href="services.html#{{ id }}"><svg class="ic" aria-hidden="true"><use href="#{{ icon }}"/></svg><span>{{ name }}</span></a>
+        {{/each}}
+      </div>
+      <a class="more" href="services.html">See everything we do <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<section class="sec tint">
+  <div class="in">
+    <div class="sechd"><h2>Booking is easy</h2><p>Three ways to get on the schedule, whichever suits you.</p></div>
+    <ol class="steps">
+      <li><span class="n">1</span><div><h3>Call or text</h3><p>Tell us what's going on. A photo helps us give you a straight price.</p></div></li>
+      <li><span class="n">2</span><div><h3>Or book online</h3><p>Pick a time that works on our <a href="book.html">booking page</a>, any time of day.</p></div></li>
+      <li><span class="n">3</span><div><h3>We show up and fix it</h3><p>On time, clean, and we tell you the price before we start.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="in split">
+    <div>
+      <p class="kicker"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>We don't leave you hanging</p>
+      <h2>On a ladder when you call? You'll still hear from us.</h2>
+      <p class="lede">We're usually on a job, so we can't always pick up. When we miss your call, you get a text from us right away, and every reply comes straight to our phone.</p>
+    </div>
+    <div class="phone-mock" aria-label="Example text message">
+      <div class="pm-top"><span>{{ short_name }}</span><small>Text message</small></div>
+      <div class="bubble">Hi, this is {{ short_name }}. Sorry we missed your call, we're likely on a job. What can we help with? Reply here or book a time: [booking link]. Reply STOP to opt out.</div>
+      <div class="bubble me">Bathroom door won't close and the faucet drips. This week?</div>
+      <div class="bubble">Can do Thursday morning. Does 9 work?</div>
+      <p class="pm-note">Example messages.</p>
+    </div>
+  </div>
+</section>
+
+{{#if reviews}}
+<section class="sec tint">
+  <div class="in">
+    <div class="sechd"><h2>What neighbors say</h2>{{#if any_sample_reviews}}<p><span class="sample">Sample reviews for this demo site, not real customers</span></p>{{/if}}</div>
+    <div class="grid c2">
+      {{#each reviews_preview}}<figure class="review card">
+        <div class="stars" aria-hidden="true"><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg></div>
+        <blockquote>{{ quote }}</blockquote>
+        <figcaption>{{ name }}, {{ town }}{{#if sample}} <span class="sample">Sample</span>{{/if}}</figcaption>
+      </figure>
+      {{/each}}
+    </div>
+    <p style="margin-top:18px"><a href="reviews.html">More reviews <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+  </div>
+</section>
+{{/if}}
+
+<section class="sec">
+  <div class="in split">
+    <div>
+      <h2>Where we work</h2>
+      <p class="lede">Serving {{ area_label }}: {{ towns_line }}.</p>
+      <div class="towns">{{#each towns_all}}<span>{{ item }}</span>{{/each}}</div>
+      <p style="margin-top:16px"><a href="service-area.html">Not sure if you're in our area? <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    {{> hours }}
+  </div>
+</section>
+
+{{> cta }}

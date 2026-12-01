@@ -1,0 +1,31 @@
+<!--page {"title": "Services | {{ name }}", "description": "Handyman services from {{ name }}: doors, drywall, mounting, small plumbing fixes, outdoor repairs and honey-do lists around {{ towns_line }}.", "nav": "services"} -->
+<section class="hero small">
+  <div class="in">
+    <p class="kicker"><svg class="ic" aria-hidden="true"><use href="#i-wrench"/></svg>Services</p>
+    <h1>What we can fix for you</h1>
+    <p class="lede">Don't see your job here? Text us a photo. If it's something we do well, we'll say so. If not, we'll tell you who to call.</p>
+  </div>
+</section>
+<section class="sec tight">
+  <div class="in svc-list">
+    {{#each services}}<article class="svc card" id="{{ id }}">
+      <div class="svc-hd"><span class="badge"><svg class="ic" aria-hidden="true"><use href="#{{ icon }}"/></svg></span><h2 class="h3">{{ name }}</h2></div>
+      <p>{{ blurb }}</p>
+      <ul class="ticks">{{#each examples}}<li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>{{ item }}</li>{{/each}}</ul>
+      <div class="btns sm"><a class="btn btn-brand btn-sm" href="book.html">Book this</a><a class="btn btn-line btn-sm" href="{{ sms }}">Text a photo</a></div>
+    </article>
+    {{/each}}
+  </div>
+</section>
+{{#if faq}}
+<section class="sec tint">
+  <div class="in">
+    <div class="sechd"><h2>Good to know</h2></div>
+    <div class="faq">
+      {{#each faq}}<details><summary>{{ q }}</summary><p>{{ a }}</p></details>
+      {{/each}}
+    </div>
+  </div>
+</section>
+{{/if}}
+{{> cta }}

@@ -1,0 +1,15 @@
+# {{ name }}: basic protection for a static site
+Options -Indexes
+DirectoryIndex index.html
+<FilesMatch "\.(md|json|zip|log|csv)$">
+  Require all denied
+</FilesMatch>
+{{#if force_https}}
+# Send everyone to https (install the SSL certificate in SiteGround first)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+{{/if}}

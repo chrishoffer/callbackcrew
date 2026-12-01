@@ -1,0 +1,72 @@
+{
+  "_note": "FICTIONAL sample client for the template. Not a real business. Name checked by web search on Dec 1, 2026: no business called 'Dent Ridge Handyman' found (Dent is a real community on Cincinnati's West Side). 555 phone, .example domain and email, no street address, reviews labeled as samples.",
+
+  "slug": "sample-handyman",
+  "name": "Dent Ridge Handyman",
+  "short_name": "Dent Ridge",
+  "owner_first": "Dale",
+  "area_label": "the West Side and the river towns",
+  "tagline": "Small jobs done right, the same week, on the West Side.",
+  "intro": "A two-person handyman crew for the West Side and the river towns. Sticky doors, drywall patches, shelves, leaky faucets and the honey-do list you keep meaning to get to.",
+  "phone": "513-555-0187",
+  "text_phone": "513-555-0187",
+  "email": "office@dentridge.example",
+  "domain": "dentridge.example",
+  "force_https": true,
+  "address_city": "Cincinnati",
+  "address_state": "OH",
+  "insured_line": "Insured. Licensed where required [to confirm per job type].",
+
+  "fonts": "friendly",
+  "colors": { "brand": "#2f6b4f", "accent": "#e9a23b" },
+
+  "booking_embed": "[HIGHLEVEL_CALENDAR_EMBED]",
+  "review_link": "[GOOGLE_REVIEW_LINK]",
+  "missed_call_minutes": 1,
+
+  "hours": {
+    "mon": ["07:30", "17:00"],
+    "tue": ["07:30", "17:00"],
+    "wed": ["07:30", "17:00"],
+    "thu": ["07:30", "17:00"],
+    "fri": ["07:30", "16:00"],
+    "sat": ["08:00", "12:00"],
+    "sun": null
+  },
+  "after_hours": "After hours, call or text anyway. You'll get a text back right away, and we'll follow up first thing in the morning.",
+
+  "services": [
+    { "name": "Doors and windows", "icon": "i-door", "blurb": "Sticking doors, loose hinges, worn weatherstripping and screens that won't stay put.", "examples": ["Rehang or plane a sticking door", "Replace a lockset or deadbolt", "New weatherstripping and door sweeps", "Screen and storm door repair"] },
+    { "name": "Drywall and paint touch-ups", "icon": "i-paint", "blurb": "Holes, cracks and dings patched and painted so you can't find them.", "examples": ["Patch doorknob holes and cracks", "Water-stain touch-ups after a fix", "Caulk and paint trim", "Small rooms and accent walls"] },
+    { "name": "Mounting and assembly", "icon": "i-hammer", "blurb": "Shelves, TVs, curtain rods and flat-pack furniture, level and solid.", "examples": ["TV wall mounts", "Shelves and closet systems", "Curtain rods and blinds", "Furniture and grill assembly"] },
+    { "name": "Small plumbing fixes", "icon": "i-drop", "blurb": "The drips and running toilets that don't need a full plumbing call.", "examples": ["Faucet and showerhead swaps", "Running toilet repairs", "Caulk tubs and showers", "Garbage disposal swaps"] },
+    { "name": "Outside the house", "icon": "i-ladder", "blurb": "Gutters, railings, fence boards and the porch step that wobbles.", "examples": ["Gutter cleaning and small repairs", "Fence board and gate fixes", "Deck and porch board swaps", "Railing tightening and repair"] },
+    { "name": "The honey-do list", "icon": "i-list", "blurb": "Send the list. We'll knock out as much as we can in one visit.", "examples": ["Half-day and full-day visits", "Move-in and move-out punch lists", "Getting a house ready to list", "Seasonal checkups"] }
+  ],
+
+  "regions": [
+    { "name": "West Side", "towns": ["Dent", "Bridgetown", "Cheviot", "Westwood", "Delhi", "Green Township", "Monfort Heights", "White Oak", "Mack"] },
+    { "name": "River towns", "towns": ["Sayler Park", "Addyston", "North Bend", "Cleves"] }
+  ],
+
+  "photos": [],
+
+  "reviews": [
+    { "quote": "Showed up when he said he would, fixed two doors and a leaky faucet in one morning, and cleaned up after.", "name": "Sample customer", "town": "Delhi", "sample": true },
+    { "quote": "I texted a photo of the hole in my drywall on Monday. Patched and painted by Thursday. You can't even tell.", "name": "Sample customer", "town": "Bridgetown", "sample": true },
+    { "quote": "Finally got the whole honey-do list done. Fair price and no surprises.", "name": "Sample customer", "town": "Cheviot", "sample": true }
+  ],
+
+  "faq": [
+    { "q": "Is there a minimum job size?", "a": "[to confirm: the business's own minimum or trip charge]" },
+    { "q": "Do you give estimates?", "a": "Yes. Text a photo or book a time and we'll give you a straight price before any work starts." },
+    { "q": "What don't you do?", "a": "Big remodels, roofing and anything that needs a licensed plumber or electrician. If it's bigger than us, we'll say so and point you to someone good." }
+  ],
+
+  "_grader_profile": {
+    "_note": "Fictional answers for the parts of the report card a website can't show (Google profile, reviews, missed calls), as they'd be for a fully set-up Callback Crew customer. The website and booking answers are NOT listed here: tests/phase2.js reads them from the built site.",
+    "gclaim": true, "gmatch": true, "gphotos": true, "gposts": true,
+    "rating": "a", "count": "c", "askrev": true,
+    "follow": "auto"
+  }
+}

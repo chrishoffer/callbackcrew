@@ -1,0 +1,32 @@
+<footer class="ft">
+  <div class="in ft-grid">
+    <div>
+      <a class="brand" href="index.html"><span class="mk" aria-hidden="true"><svg class="ic"><use href="#i-hammer"/></svg></span><span>{{ name }}</span></a>
+      <p class="small" style="margin-top:10px">{{ tagline }}</p>
+      <ul class="ft-list">
+        <li><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><a href="{{ tel }}">{{ phone }}</a></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><a href="{{ sms }}">Text {{ text_phone }}</a></li>
+        {{#if has_email}}<li><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>{{{ email_link }}}</li>{{/if}}
+      </ul>
+    </div>
+    <div>
+      <h2 class="ft-h">Hours</h2>
+      <p class="small">{{ hours_summary }}</p>
+      <h2 class="ft-h" style="margin-top:16px">Where we work</h2>
+      <p class="small">{{ towns_line }}. <a href="service-area.html">Full list</a></p>
+    </div>
+    <div>
+      <h2 class="ft-h">Pages</h2>
+      <ul class="ft-links">
+        <li><a href="services.html">Services</a></li>
+        <li><a href="service-area.html">Where we work</a></li>
+        <li><a href="reviews.html">Reviews</a></li>
+        <li><a href="book.html">Book now</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="in ft-fine">
+    {{#if insured_line}}<p>{{ insured_line }}</p>{{/if}}
+    <p>&copy; {{ year }} {{ name }}. Website by Callback Crew.</p>
+  </div>
+</footer>

@@ -1,0 +1,27 @@
+<!--page {"title": "Where we work | {{ name }}", "description": "{{ name }} serves {{ area_label }}: {{ towns_line }}. Call or text {{ phone }}.", "nav": "area"} -->
+<section class="hero small">
+  <div class="in">
+    <p class="kicker"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg>Where we work</p>
+    <h1>Close to home, so we show up on time</h1>
+    <p class="lede">We keep our area tight so we're not stuck in traffic between jobs. If your town isn't listed, ask anyway.</p>
+  </div>
+</section>
+<section class="sec tight">
+  <div class="in grid c2">
+    {{#each regions}}<div class="card region">
+      <h2 class="h3"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>{{ name }}</h2>
+      <ul class="town-list">{{#each towns}}<li>{{ item }}</li>{{/each}}</ul>
+    </div>
+    {{/each}}
+  </div>
+</section>
+<section class="sec tint">
+  <div class="in split">
+    <div>
+      <h2>Not on the list?</h2>
+      <p class="lede">Text us your street and town. For a bigger job or a full honey-do list, we can often make the drive.</p>
+      <div class="btns"><a class="btn btn-brand" href="{{ sms }}"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Text us</a><a class="btn btn-line" href="{{ tel }}"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>Call {{ phone }}</a></div>
+    </div>
+    {{> hours }}
+  </div>
+</section>

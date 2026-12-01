@@ -9,8 +9,10 @@ Every value Chris hasn't given yet. Placeholders look like `[NAME]` in code and 
 | `[BUSINESS_EMAIL]` | Public contact email shown on the site | `src/config/site.json`, `config.php` | Phase 1 | open |
 | `[LEAD_INBOX]` | Inbox that receives every lead email | **.env** | Phase 1 | open |
 | `[FROM_EMAIL]` | Sending address on the same domain as the site | **.env** | Phase 1 | open |
-| `[HIGHLEVEL_CALENDAR_EMBED]` | HighLevel calendar embed snippet (15-minute call; per client for their booking) | `src/config/site.json`, `clients/*.json` | Phase 1 | open |
+| `[HIGHLEVEL_CALENDAR_EMBED]` | HighLevel calendar embed snippet: your 15-minute call calendar, and each client's booking calendar | `src/config/site.json`, `clients/*.json` `booking_embed` | Phase 1 | open |
 | `[HIGHLEVEL_WEBHOOK_URL]` | Optional inbound webhook for leads (off by default) | **.env** | Phase 3 | open |
+| `[GOOGLE_REVIEW_LINK]` | Each client's Google review link | `clients/*.json` `review_link` | Phase 2 | open per client |
+| `[CLIENT_DOMAIN]` | Each client's domain (sample uses `dentridge.example`) | `clients/*.json` `domain` | Phase 2 | open per client |
 | `[STRIPE_PAYMENT_LINK_STANDARD]` | Stripe Payment Link, standard plan | `src/config/site.json` | Phase 6 | open |
 | `[OWNER_PHOTO]` | A plain, friendly photo of Chris for the about page | about page photo slot | Phase 1 | open |
 | `[STRIPE_PAYMENT_LINK_HANDYMAN]` | Stripe Payment Link, lower handyman tier | `src/config/site.json` | Phase 6 | open |
@@ -25,3 +27,4 @@ Text or numbers that need Chris's decision or a source before going live. Listed
 | Cancel notice, early-cancel terms, website ownership, texting number on cancel | FAQ, pricing, agreement | PLAN.md question 6 |
 | Usual reply time after a contact form ("within one business day") | contact page thank-you | Your call |
 | Lower tier name ("Handyman starter" is a working name) | `src/config/site.json` | PLAN.md question 5 |
+| Sample client: minimum job or trip charge, "licensed where required" wording | `clients/_sample.json` | Fictional sample; each real client fills these in |

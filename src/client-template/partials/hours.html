@@ -1,0 +1,11 @@
+<div class="hours card" data-hours>
+  <div class="hours-hd"><h3>Hours</h3><span class="open-now" data-open-now hidden></span></div>
+  <table>
+    <caption class="visually-hidden">Business hours</caption>
+    <tbody>
+      {{#each hours_rows}}<tr data-day="{{ key }}"><th scope="row">{{ day }}</th><td>{{ text }}</td></tr>
+      {{/each}}
+    </tbody>
+  </table>
+  {{#if after_hours}}<p class="small">{{ after_hours }}</p>{{/if}}
+</div>
