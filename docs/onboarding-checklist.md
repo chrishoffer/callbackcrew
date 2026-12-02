@@ -32,14 +32,14 @@ Tools: HighLevel runs the customer's text-back, review requests and booking (see
 | 1 | Draft `clients/<slug>.json` from the intake row with the converter (`tools/intake_to_client.py`) and send Chris the list of open items | Claude | Draft config and its `.private.json` exist; open items listed in the chat |
 | 1 | Go through the open items; tell Claude what you know from the intake and your notes | Chris | Claude has filled them in; only items needing the customer remain |
 | 1 | Create the customer's HighLevel sub-account and buy a local phone number in it | Chris | Sub-account exists; number assigned (pick a 513/859 number) |
-| 1 | Start A2P 10DLC registration in HighLevel for the customer's business (legal name, EIN or sole-proprietor details, address, sample messages from the approved wording) | Chris | Brand and campaign submitted; date noted |
+| 1 | Start A2P 10DLC registration in HighLevel for the customer's business (legal name, EIN or sole-proprietor details, address, sample messages from the standard templates in `highlevel-client-setup.md`, since the customer approves their own wording on day 3) | Chris | Brand and campaign submitted; date noted. If the approved wording differs a lot, update the samples |
 | 1 | Domain: if they own one, note the registrar; if not, help them register it **in their own name** | Chris + Customer | Domain decided; customer is the registrant |
 
 ## Day 2: site, Google and text wording
 
 | Day | Step | Owner | Done when |
 |---|---|---|---|
-| 2 | Build the site from the template; check it at phone width (375 px); score it on the report card rubric; send Chris a preview in the chat | Claude | `python3 build.py clients/<slug>.json` passes; site earns 45/45 site points; Chris has the preview |
+| 2 | Build the site from the template; check it at phone width (375 px); score it on the report card rubric; send Chris a preview in the chat | Claude | `python3 build.py clients/<slug>.json` passes; website section earns 21/25 (the last 4 come with https at go-live); booking shows the call-or-text placeholder until day 4; Chris has the preview |
 | 2 | Invite Chris as a manager on the Google Business Profile (customer stays owner) | Customer | Invite accepted |
 | 2 | Google profile clean-up: hours, phone, service area, categories, services, a few real photos. Phone must match the website | Chris | Profile matches the site; changes saved |
 | 2 | Get the Google review link (Profile → "Ask for reviews") and paste it into the chat with Claude | Chris | Claude confirms `review_link` is set in the client config |
@@ -66,7 +66,7 @@ Tools: HighLevel runs the customer's text-back, review requests and booking (see
 
 | Day | Step | Owner | Done when |
 |---|---|---|---|
-| 5 | Apply the customer's change list; rebuild; re-check at phone width; send Chris the new preview and the upload zip | Claude | Build passes; changes visible; Chris has the preview and zip |
+| 5 | Apply the customer's change list; rebuild; re-check at phone width; send Chris the new preview and the upload zip | Claude | Build passes with the real calendar embed; site earns 41/45 site points (45/45 once https is on at go-live); changes visible; Chris has the preview and zip |
 | 5 | Send the customer the new preview; final look and sign-off on the site | Chris + Customer | Customer says it's good to go |
 
 ## Day 6: go live (site)
