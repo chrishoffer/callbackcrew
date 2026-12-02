@@ -141,6 +141,18 @@ def when_bucket(t, hours):
     return "open" if o[0] * 60 + o[1] <= mins < c[0] * 60 + c[1] else "after"
 
 
+def month_weeks(y, m):
+    """True Monday-Sunday weeks inside the month: [(start, end)], first and last may be short."""
+    d = dt.date(y, m, 1)
+    last = dt.date(y + (m == 12), m % 12 + 1, 1) - dt.timedelta(days=1)
+    spans = []
+    while d <= last:
+        end = min(last, d + dt.timedelta(days=6 - d.weekday()))
+        spans.append((d, end))
+        d = end + dt.timedelta(days=1)
+    return spans
+
+
 def compute(data, month, hours):
     y, m = month
     trace = []
@@ -170,32 +182,24 @@ def compute(data, month, hours):
             fast = len(hit)
             trace.append({"number": "Texted back within a minute", "value": fast,
                           "rule": "missed calls followed by a text_sent to the same contact within 60 seconds", "rows": ranges(hit)})
-        # missed calls by week (weeks start Monday; first and last are partial)
-        first = dt.date(y, m, 1)
-        last = (dt.date(y + (m == 12), m % 12 + 1, 1) - dt.timedelta(days=1))
-        spans, d = [], first
-        while d <= last:
-            end = min(last, d + dt.timedelta(days=6 - d.weekday()))
-            spans.append([d, end])
-            d = end + dt.timedelta(days=1)
-        # fold a stub of 1-2 days at either end into its neighbor (Nov 1 alone, Nov 30 alone...)
-        if len(spans) > 1 and (spans[0][1] - spans[0][0]).days < 2:
-            spans[1][0] = spans[0][0]; spans.pop(0)
-        if len(spans) > 1 and (spans[-1][1] - spans[-1][0]).days < 2:
-            spans[-2][1] = spans[-1][1]; spans.pop()
+        # missed calls by calendar week, Monday to Sunday. A week cut off by the start or end
+        # of the month is its own bar, labeled with how many days it covers.
         weeks = []
-        for d, end in spans:
+        for d, end in month_weeks(y, m):
             lines = [e["line"] for e in by["missed_call"] if d <= e["when"].date() <= end]
-            lab = f"{d:%b} {d.day}" + (f"–{end.day}" if end != d else "")
-            weeks.append({"label": lab, "value": len(lines)})
-            trace.append({"number": f"Missed calls, {lab}", "value": len(lines), "rule": "missed_call rows in those dates", "rows": ranges(lines)})
+            days = (end - d).days + 1
+            dates = f"{d:%b} {d.day}" + (f"–{end.day}" if end != d else "")
+            short = f"{days} day{'s' if days > 1 else ''}" if days < 7 else ""
+            lab = dates + (f" ({short})" if short else "")
+            weeks.append({"label": lab, "dates": dates, "days": days, "start": d.isoformat(), "end": end.isoformat(), "value": len(lines)})
+            trace.append({"number": f"Missed calls, {lab}", "value": len(lines), "rule": "missed_call rows that week", "rows": ranges(lines)})
         # when calls were missed, against the client's posted hours
         when = {"open": [], "after": [], "closed": []}
         for e in by["missed_call"]:
             when[when_bucket(e["when"], hours)].append(e["line"])
         names = {"open": "During business hours", "after": "Before or after hours", "closed": "On days you're closed"}
         for k in ["open", "after", "closed"]:
-            trace.append({"number": f"Missed calls, {names[k].lower()}", "value": len(when[k]), "rule": "missed_call rows, timed against the hours on the website", "rows": ranges(when[k])})
+            trace.append({"number": f"Missed calls, {names[k].lower()}", "value": len(when[k]), "rule": "missed_call rows, timed against the posted hours", "rows": ranges(when[k])})
         off = when["after"] + when["closed"]
         trace.append({"number": "Missed calls outside posted hours", "value": len(off),
                       "rule": "before or after hours plus days you're closed", "rows": ranges(off)})
@@ -237,19 +241,23 @@ def hbars(items, color, max_w=170):
 
 
 def columns(items, color, height=104, width=330):
-    top = max([v for _, v in items] + [1])
+    """Vertical bars. items: [(label, value, second_line_or_"", full_label_for_tooltips)]"""
+    top = max([it[1] for it in items] + [1])
     n = len(items)
+    two = any(it[2] for it in items)
     slot, bar_w = width / max(n, 1), 24
-    W, base = width, height - 20
-    out = [f'<svg class="chart" viewBox="0 0 {W} {height}" role="img" aria-label="{html.escape(", ".join(f"{l}: {v}" for l, v in items))}">']
-    for i, (lab, v) in enumerate(items):
+    W, base = width, height - (31 if two else 20)
+    out = [f'<svg class="chart" viewBox="0 0 {W} {height}" role="img" aria-label="{html.escape(", ".join(f"{it[3]}: {it[1]}" for it in items))}">']
+    for i, (lab, v, sub, full) in enumerate(items):
         x = i * slot + (slot - bar_w) / 2
         hgt = v / top * (base - 20)
         if hgt > 0:
             r = min(4, hgt / 2)
-            out.append(f'<path d="M{x},{base} v-{hgt - r} a{r},{r} 0 0 1 {r},-{r} h{bar_w - 2 * r} a{r},{r} 0 0 1 {r},{r} v{hgt - r} z" fill="{color}"><title>{html.escape(lab)}: {v}</title></path>')
+            out.append(f'<path d="M{x},{base} v-{hgt - r} a{r},{r} 0 0 1 {r},-{r} h{bar_w - 2 * r} a{r},{r} 0 0 1 {r},{r} v{hgt - r} z" fill="{color}"><title>{html.escape(full)}: {v}</title></path>')
         out.append(f'<text x="{x + bar_w / 2}" y="{base - hgt - 6}" class="val" text-anchor="middle">{v}</text>')
-        out.append(f'<text x="{x + bar_w / 2}" y="{height - 4}" class="lab" text-anchor="middle">{html.escape(lab)}</text>')
+        out.append(f'<text x="{x + bar_w / 2}" y="{base + 15}" class="lab" text-anchor="middle">{html.escape(lab)}</text>')
+        if sub:
+            out.append(f'<text x="{x + bar_w / 2}" y="{base + 27}" class="lab sub" text-anchor="middle">{html.escape(sub)}</text>')
     out.append(f'<line x1="0" y1="{base}" x2="{W}" y2="{base}" class="axis"/></svg>')
     return "".join(out)
 
@@ -267,6 +275,9 @@ h1, h2, h3 { font-family: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-ser
 .top h1 { font-size: 26px; }
 .top .for { text-align: right; }
 .top .for b { display: block; font-family: "Schibsted Grotesk", Arial, sans-serif; font-size: 16px; max-width: 3.6in; }
+.top { position: relative; }
+.sample { position: absolute; left: 50%; bottom: -13px; transform: translateX(-50%); margin: 0; white-space: nowrap; padding: 2px 12px; border: 1.5px solid #b8641a; border-radius: 999px; background: #fdf4e7; color: #6b3a0c; font-size: 11px; line-height: 1.45; font-weight: 600; }
+.top.is-sample + .tiles { margin-top: 15px; }
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
 .tile { border-radius: 10px; padding: 9px 12px 10px; color: #fff; }
 .tile .n { font-family: "Schibsted Grotesk", Arial, sans-serif; font-weight: 700; font-size: 34px; line-height: 1; letter-spacing: -0.03em; }
@@ -280,6 +291,7 @@ h1, h2, h3 { font-family: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-ser
 .box p.sub { color: var(--mute); font-size: 11px; margin: 0 0 6px; }
 .chart { width: 100%; height: auto; display: block; }
 .chart .lab { font-size: 11px; fill: var(--ink2); }
+.chart .lab.sub { font-size: 10px; fill: var(--mute); }
 .chart .val { font-size: 11.5px; font-weight: 700; fill: var(--ink); }
 .chart .axis { stroke: #cfd6df; stroke-width: 1; }
 .say { margin-top: 10px; background: var(--soft); border-left: 4px solid var(--pri); border-radius: 0 8px 8px 0; padding: 7px 12px; }
@@ -294,10 +306,19 @@ h1, h2, h3 { font-family: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-ser
 .trace li b { color: var(--ink); }
 .trace li span { color: var(--mute); }
 .foot { margin-top: 6px; font-size: 9.5px; color: var(--mute); display: flex; justify-content: space-between; gap: 10px; }
+.foot span:last-child { white-space: nowrap; }
 """
 
 
-def build_page(client, month, res, src_name, data_kind):
+SAMPLE_BANNER = '<p class="sample" role="note">Sample report: made-up business and numbers, for illustration only.</p>'
+
+
+def is_sample(client_path, client):
+    """Samples: config file named with a leading "_", or a _note that says FICTIONAL."""
+    return os.path.basename(client_path).startswith("_") or "FICTIONAL" in str(client.get("_note", ""))
+
+
+def build_page(client, month, res, src_name, data_kind, sample=False):
     y, m = month
     c, mname = res["counts"], dt.date(y, m, 1).strftime("%B %Y")
     fast = res["fast"]
@@ -312,7 +333,8 @@ def build_page(client, month, res, src_name, data_kind):
     tiles_html = "".join(f'<div class="tile {cls}"><div class="n">{n}</div><div class="l">{html.escape(l)}</div><div class="s">{html.escape(s)}</div></div>' for cls, n, l, s in tiles)
     funnel = hbars([("Missed calls", c["missed_call"]), ("Texted back", c["text_sent"]), ("Replied", c["reply"]), ("Booked", c["booking"])], "#4338ca")
     if res["weeks"] is not None:
-        weeks = columns([(w["label"], w["value"]) for w in res["weeks"]], "#14213d")
+        wk = [(w["dates"], w["value"], f'({w["days"]} day{"s" if w["days"] > 1 else ""})' if w["days"] < 7 else "", w["label"]) for w in res["weeks"]]
+        weeks = columns(wk, "#14213d")
         whenc = hbars(list(res["when"].items()), "#14213d")
     else:
         weeks = whenc = '<p class="nodata">Needs dated rows. This report was built from totals only.</p>'
@@ -347,14 +369,15 @@ def build_page(client, month, res, src_name, data_kind):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=Schibsted+Grotesk:wght@600;700&display=swap">
 <style>{CSS}</style></head>
 <body><div class="page">
-  <header class="top">
+  <header class="top{' is-sample' if sample else ''}">
     <div><small>Callback Crew monthly report</small><h1>Calls we saved you</h1></div>
     <div class="for"><b>{html.escape(client['name'])}</b><small>{mname}</small></div>
+    {SAMPLE_BANNER if sample else ""}
   </header>
   <section class="tiles" aria-label="This month's numbers">{tiles_html}</section>
   <div class="grid2">
     <section class="box"><h3>From missed call to booked job</h3><p class="sub">Each step counts people, start to finish.</p>{funnel}</section>
-    <section class="box"><h3>Missed calls by week</h3><p class="sub">Weeks start Monday.</p>{weeks}</section>
+    <section class="box"><h3>Missed calls by week</h3><p class="sub">Monday to Sunday. Short weeks show their days.</p>{weeks}</section>
   </div>
   <div class="grid2">
     <section class="box"><h3>When calls were missed</h3><p class="sub">Timed against the hours on your website.</p>{whenc}</section>
@@ -374,6 +397,7 @@ def main(argv=None):
     ap.add_argument("--csv", required=True, help="the month's export")
     ap.add_argument("--month", required=True, help="YYYY-MM")
     ap.add_argument("--map", default="{}", help='column names if yours differ: {"date": "...", "type": "...", "contact": "..."}')
+    ap.add_argument("--sample", action="store_true", help="mark the report as a made-up sample (automatic for sample client configs)")
     ap.add_argument("--out", help="output .html (default dist/reports/<slug>-<month>.html)")
     a = ap.parse_args(argv)
     mm = re.fullmatch(r"(\d{4})-(\d{2})", a.month)
@@ -384,14 +408,15 @@ def main(argv=None):
         client = json.load(f)
     data = read_events(a.csv, month, json.loads(a.map))
     res = compute(data, month, client.get("hours", {}))
-    page = build_page(client, month, res, os.path.basename(a.csv), data["kind"])
+    sample = a.sample or is_sample(a.client, client)
+    page = build_page(client, month, res, os.path.basename(a.csv), data["kind"], sample)
     out = a.out or os.path.join(ROOT, "dist", "reports", f"{client['slug']}-{a.month}.html")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         f.write(page)
     trace_path = out[:-5] + ".trace.json"
     with open(trace_path, "w", encoding="utf-8") as f:
-        json.dump({"client": client["name"], "month": a.month, "source": os.path.basename(a.csv), "kind": data["kind"],
+        json.dump({"client": client["name"], "month": a.month, "source": os.path.basename(a.csv), "kind": data["kind"], "sample": sample,
                    "counts": res["counts"], "texted_within_a_minute": res["fast"], "weeks": res["weeks"], "when": res["when"],
                    "trace": res["trace"], "notes": res["notes"]}, f, indent=2)
     print(f"Wrote {os.path.relpath(out, ROOT)} and {os.path.relpath(trace_path, ROOT)}")
