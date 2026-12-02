@@ -1,4 +1,4 @@
-/* Callback Crew report card: the scoring rules, with no page code in here.
+/* report card: the scoring rules, with no page code in here.
    Ported from reference/grader/page.src.html. Runs in the browser (window.CCGrade)
    and in Node for tests (module.exports).
 

@@ -1,6 +1,6 @@
 <?php
 /*
- * Callback Crew form handler (PHP 8). One file for every form on a site.
+ * Website form handler (PHP 8). One file for every form on a site.
  * Pattern from reference/check-page/siteground/send.php:
  *   honeypot field, 3-second minimum, 30-second rate limit (after validation),
  *   email to the lead inbox, CSV backup in the protected leads/ folder.
@@ -205,7 +205,7 @@ $headers = [
     'From: ' . $fromName . ' <' . $cfg['from_email'] . '>',
     'MIME-Version: 1.0',
     'Content-Type: text/plain; charset=UTF-8',
-    'X-Mailer: CallbackCrewForms',
+    'X-Mailer: SiteForms',
 ];
 if (($d['email'] ?? '') !== '') $headers[] = 'Reply-To: ' . $d['email'];
 

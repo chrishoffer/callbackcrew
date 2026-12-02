@@ -637,3 +637,6 @@ if __name__ == "__main__":
     except BuildError as e:
         print("Build failed:", e, file=sys.stderr)
         sys.exit(1)
+    except KeyError as e:
+        print(f"Build failed: a required setting is missing from a config file: {e}", file=sys.stderr)
+        sys.exit(1)

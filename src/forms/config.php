@@ -1,6 +1,6 @@
 <?php
 /*
- * Callback Crew form settings.
+ * Website form settings.
  *
  * You don't edit this file. Settings (lead inbox, from address, HubSpot IDs) live in
  * a .env file, ideally one folder ABOVE public_html so the web can never reach it.

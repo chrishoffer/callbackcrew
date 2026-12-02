@@ -1,4 +1,4 @@
-/* Callback Crew: shared page behavior. Vanilla JS, no libraries.
+/* shared page behavior. Vanilla JS, no libraries.
    - menu button on phones
    - animated counters        <span data-count="27" data-suffix="%">27%</span>
    - missed-call timeline     <ol class="timeline" data-timeline>

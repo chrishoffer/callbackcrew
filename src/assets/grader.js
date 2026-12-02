@@ -1,4 +1,4 @@
-/* Callback Crew report card: page behavior (self-graded; no lookups, no Google API).
+/* report card: page behavior (self-graded; no lookups, no Google API).
    Needs grader-score.js (window.CCGrade) and site.js (window.CC). */
 (function () {
   "use strict";

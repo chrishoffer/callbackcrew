@@ -1,4 +1,4 @@
-# Callback Crew: keep settings, secrets and saved leads off the web
+# Keep settings, secrets and saved leads off the web
 <FilesMatch "^(config\.php|\.env.*)$">
   Require all denied
 </FilesMatch>

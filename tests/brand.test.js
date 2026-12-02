@@ -45,6 +45,18 @@ try {
       }
     }
     if (fs.existsSync(report)) pages.push(["report", fs.readFileSync(report, "utf8")]);
+    // every other shipped text file too: PHP, JS, CSS, .htaccess (what goes into the upload zips)
+    const others = [];
+    const walk = (dir, rel) => {
+      for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, f.name), r = rel ? rel + "/" + f.name : f.name;
+        if (f.isDirectory()) walk(full, r);
+        else if (/\.(php|js|css|txt|json)$|^\.htaccess$/.test(f.name)) others.push([r, fs.readFileSync(full, "utf8")]);
+      }
+    };
+    for (const s of ["marketing", sample.slug]) walk(path.join(repo, "dist", s), s);
+    const otherLeaks = others.filter(([, t]) => t.includes(OLD) || t.includes(OLD.replace(/\s+/g, ""))).map(([n]) => n);
+    !otherLeaks.length ? ok(`none of ${others.length} other shipped files (php, js, css, .htaccess) says "${OLD}"`) : bad(`"${OLD}" still in: ` + otherLeaks.join(", "));
     const leaks = pages.filter(([, t]) => t.includes(OLD)).map(([n, t]) => {
       const i = t.indexOf(OLD);
       return `${n}: ...${t.slice(Math.max(0, i - 40), i + 20).replace(/\s+/g, " ")}...`;
