@@ -112,3 +112,9 @@ Later, only if I ask: live grader lookup with the Google Places API (costs money
 | Dec 1, 2026 | **Tools: HubSpot (Chris's low paid Marketing Hub tier) runs Chris's own leads; HighLevel runs only the client sites** (text-back, review requests, booking). This replaces the HighLevel lead webhook and lead inbox: `[HIGHLEVEL_WEBHOOK_URL]` is retired, and send.php's optional push goes to HubSpot instead (off and dry-run by default). Chris's 15-minute call calendar is a HubSpot meetings link/embed (`[HUBSPOT_MEETINGS_LINK]`, `[HUBSPOT_MEETINGS_EMBED]`); client booking stays `[HIGHLEVEL_CALENDAR_EMBED]`. |
 | Dec 1, 2026 | Leads go into HubSpot by hand for now (Option A); the automatic HubSpot form push is built and off. |
 | Dec 2, 2026 | Chris doesn't use the terminal. Claude runs builds and checks and sends previews, screenshots and PDFs in the app. |
+| Dec 2, 2026 | The Phase 2 "90+ on our grader" check scores the sample as a fully set-up customer: Google profile, reviews and missed-call answers are assumed; website and booking are read from the built site. |
+| Dec 2, 2026 | SiteGround plan is GrowBig (unlimited websites), so client sites can live on Chris's account. |
+| Dec 2, 2026 | Domains: each customer buys their own domain in their own name, with Chris helping. |
+| Dec 2, 2026 | "Callback Crew" is not final yet. It stays the working name, kept in one config value (`src/config/site.json`, `brand`). |
+| Dec 2, 2026 | Owner.com stays off the site entirely; internal shorthand only. |
+| Dec 2, 2026 | Client sites may use any of the three font pairs, and each client picks theirs: sturdy (Schibsted Grotesk + Hanken Grotesk), friendly (Bricolage Grotesque + Figtree) or classic (Fraunces + Instrument Sans). The marketing site uses Schibsted + Hanken. |
