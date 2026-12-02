@@ -1,6 +1,6 @@
 # Placeholders
 
-Every value Chris hasn't given yet. **Tools:** HubSpot runs Chris's own leads; HighLevel runs only the client sites (text-back, review requests, booking). Placeholders look like `[NAME]` in code and docs. Secrets marked **.env** go only in `.env` (never in a committed file). Each row lists the phase where it is first used.
+Every value Chris hasn't given yet. (`[PLACEHOLDER]` in docs means "any of these".) **Tools:** HubSpot runs Chris's own leads; HighLevel runs only the client sites (text-back, review requests, booking). Placeholders look like `[NAME]` in code and docs. Secrets marked **.env** go only in `.env` (never in a committed file). Each row lists the phase where it is first used.
 
 | Placeholder | What it is | Where it lives | First used | Status |
 |---|---|---|---|---|
@@ -12,6 +12,7 @@ Every value Chris hasn't given yet. **Tools:** HubSpot runs Chris's own leads; H
 | `[HIGHLEVEL_CALENDAR_EMBED]` | Each client's HighLevel booking calendar embed (client sites only) | `clients/*.json` `booking_embed` | Phase 2 | open per client |
 | `[GOOGLE_REVIEW_LINK]` | Each client's Google review link | `clients/*.json` `review_link` | Phase 2 | open per client |
 | `[CLIENT_DOMAIN]` | Each client's domain (sample uses `dentridge.example`) | `clients/*.json` `domain` | Phase 2 | open per client |
+| `[CLIENT_EMAIL]` | A client's public email, if they want one on their site (optional; hidden until filled in) | `clients/*.json` `email` | Phase 2 | open per client |
 | `[HUBSPOT_MEETINGS_LINK]` | Share link to your 15-minute call scheduler in HubSpot (for texts and emails) | `docs/lead-follow-up.md` | Phase 3 | open |
 | `[HUBSPOT_MEETINGS_EMBED]` | HubSpot meetings embed code for the contact page | `src/config/site.json` `calendar_embed` | Phase 1 | open |
 | `HUBSPOT_PORTAL_ID`, `HUBSPOT_FORM_GRADER`, `HUBSPOT_FORM_CONTACT` | Only for the optional HubSpot form push (Option B, off) | **.env** | Phase 3 | not needed for Option A |
@@ -20,6 +21,13 @@ Every value Chris hasn't given yet. **Tools:** HubSpot runs Chris's own leads; H
 | `[STRIPE_PAYMENT_LINK_STANDARD]` | Stripe Payment Link, standard plan | `src/config/site.json` | Phase 6 | open |
 | `[OWNER_PHOTO]` | A plain, friendly photo of Chris for the about page | about page photo slot | Phase 1 | open |
 | `[STRIPE_PAYMENT_LINK_HANDYMAN]` | Stripe Payment Link, lower handyman tier | `src/config/site.json` | Phase 6 | open |
+
+## Retired placeholders
+
+| Placeholder | Retired | Why |
+|---|---|---|
+| `[HIGHLEVEL_WEBHOOK_URL]` | Dec 1, 2026 | Chris's own leads go to HubSpot, not HighLevel. The optional push now goes to HubSpot (`HUBSPOT_PORTAL_ID`, `HUBSPOT_FORM_GRADER`, `HUBSPOT_FORM_CONTACT` in `.env`), off by default. |
+| `[HIGHLEVEL_BOOKING_LINK]` | Dec 1, 2026 | Chris's 15-minute call link is `[HUBSPOT_MEETINGS_LINK]`. |
 
 ## Values marked [to confirm]
 Text or numbers that need Chris's decision or a source before going live. Listed here as they're added.

@@ -1,8 +1,8 @@
 # Callback Crew: build plan
 
-Status: **Phase 5 built (monthly calls-we-saved-you report). Waiting for Chris's review.** Phases 0–4 pushed to the working branch. Chris doesn't use the terminal: Claude runs builds and checks and sends previews and PDFs in the app.
+Status: **Phases 0–5 built, audited by the agent team and fixed (Dec 2, 2026). Next: Phase 6 (billing), then Phase 7 (deploy kit).** Everything is pushed to the working branch. Chris doesn't use the terminal: Claude runs builds and checks and sends previews and PDFs in the app.
 
-Tool decision (Dec 1, 2026): **HubSpot (Chris's Marketing Hub Starter-level plan) for his own leads; HighLevel only for client sites.** Leads go into HubSpot by hand for now (Option A); the optional automatic HubSpot form push is built and off. This replaces the HighLevel webhook from the original brief.
+Tool decision (Dec 1, 2026): **HubSpot (Chris's low paid Marketing Hub tier, likely Starter) for his own leads; HighLevel only for client sites.** Leads go into HubSpot by hand for now (Option A); the optional automatic HubSpot form push is built and off. This replaces the HighLevel webhook from the original brief.
 
 Defaults Chris approved for Phase 1 (each still open to change): self-graded report card with no 222-shop list; $350 job example marked to confirm; lower tier shown as "coming later"; cancel and ownership policies marked to confirm; general about-page wording with a photo slot. Pushing to the working branch at the end of each phase was approved Dec 1, 2026 (this replaced "local commits only, no push").
 
