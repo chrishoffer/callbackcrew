@@ -18,9 +18,30 @@ Every value Chris hasn't given yet. (`[PLACEHOLDER]` in docs means "any of these
 | `HUBSPOT_PORTAL_ID`, `HUBSPOT_FORM_GRADER`, `HUBSPOT_FORM_CONTACT` | Only for the optional HubSpot form push (Option B, off) | **.env** | Phase 3 | not needed for Option A |
 | `[MAILING_ADDRESS]` | Physical mailing address required at the bottom of marketing emails | `docs/lead-follow-up.md` | Phase 3 | open |
 | `[REPORT_TURNAROUND]` | How fast the full hand-done report goes out (guess: 2 business days) | `docs/lead-follow-up.md` | Phase 3 | to confirm |
-| `[STRIPE_PAYMENT_LINK_STANDARD]` | Stripe Payment Link, standard plan | `src/config/site.json` | Phase 6 | open |
+| `[STRIPE_PAYMENT_LINK_STANDARD]` | Stripe Payment Link, standard plan. Chris creates it in Stripe (`docs/billing.md`, section 4) and pastes it into the chat; Claude sets it and rebuilds. Used only on the private "start your plan" page (`start.html`) and in Chris's emails after the agreement is signed. Never a public button | `src/config/site.json` `plans.standard.stripe_link` | Phase 6 | open |
 | `[OWNER_PHOTO]` | A plain, friendly photo of Chris for the about page | about page photo slot | Phase 1 | open |
-| `[STRIPE_PAYMENT_LINK_HANDYMAN]` | Stripe Payment Link, lower handyman tier | `src/config/site.json` | Phase 6 | open |
+| `[STRIPE_PAYMENT_LINK_HANDYMAN]` | Stripe Payment Link, lower handyman tier (not live). Same rules as the standard link when it is: `start.html` and emails only | `src/config/site.json` `plans.handyman.stripe_link` | Phase 6 | open |
+| `[AGREEMENT_TERMS_URL]` | Web address of the agreement terms. Set once in Stripe (Settings → Public details → Terms of service) for the Payment Link's "agree to terms" checkbox; also the PandaDoc variable `[Agreement.TermsURL]`. Where the page lives is not decided | Stripe account settings; `docs/agreement-pandadoc.md` | Phase 6 | open, to confirm |
+| `[PROVIDER_LEGAL_NAME]` | Chris's legal business name for the agreement (the brand name isn't final). PandaDoc variable `[Sender.LegalName]` | `docs/agreement-draft.md`, `docs/agreement-pandadoc.md` | Phase 6 | open |
+
+### Agreement merge fields (filled per customer)
+
+Filled in for each customer when Chris sends the agreement. Plan values always come from `src/config/site.json` (ask Claude for the current values) so the agreement never disagrees with the site. Plain draft names are in `docs/agreement-draft.md`; PandaDoc names are in `docs/agreement-pandadoc.md` **[to confirm field names in PandaDoc]**.
+
+| Draft placeholder | PandaDoc variable | Filled from | First used | Status |
+|---|---|---|---|---|
+| `[PLAN_PRICE]` | `[Plan.Price]` (custom) | site config `plans.standard.price` (currently 450, to confirm) | Phase 6 | per customer |
+| `[SETUP_FEE]` | `[Plan.SetupFee]` (custom) | site config `plans.standard.setup` (currently 0) | Phase 6 | per customer |
+| `[MIN_MONTHS]` | `[Plan.MinMonths]` (custom) | site config `plans.standard.min_months` (currently 6) | Phase 6 | per customer |
+| (plan name) | `[Plan.Name]` (custom) | site config `plans.standard.name` | Phase 6 | per customer |
+| `[START_DATE]` | `[Start.Date]` (custom) | Chris, per customer | Phase 6 | per customer |
+| `[CLIENT_LEGAL_NAME]` | `[Client.Company]` (built in) | Customer's legal business name | Phase 6 | per customer |
+| `[CLIENT_SIGNER_NAME]` | `[Client.FirstName]` `[Client.LastName]` (built in) | Person signing for the customer | Phase 6 | per customer |
+| (none) | `[Client.Email]` (built in) | Customer's email | Phase 6 | per customer |
+| `[PROVIDER_LEGAL_NAME]` | `[Sender.LegalName]` (custom) | Chris's legal business name | Phase 6 | open |
+| (Chris's name) | `[Sender.FirstName]` `[Sender.LastName]` `[Sender.Email]` (built in) | Chris's PandaDoc profile | Phase 6 | set once |
+| `[AGREEMENT_TERMS_URL]` | `[Agreement.TermsURL]` (custom) | See row above | Phase 6 | open |
+| (signature fields) | Signature, Date, Text fields for roles Client and Sender | Dragged into the template once | Phase 6 | set once |
 
 ## Retired placeholders
 
@@ -44,3 +65,11 @@ Text or numbers that need Chris's decision or a source before going live. Listed
 | Which HighLevel export gives the monthly report counts; Jobber/Housecall Pro integration for review requests | `docs/highlevel-client-setup.md` | Check in HighLevel when setting up the first client |
 | Booking appointment length per client (60 minutes is a guess) | `docs/highlevel-client-setup.md` | Ask each client |
 | Which HighLevel exports give the monthly counts (call log, conversations, calendar, reviews) and their column names | `docs/monthly-report.md` | Check on the first customer; the report accepts other column names |
+| Plan price before creating the Stripe price (site config says 450) | `docs/billing.md` section 2 | Must match `plans.standard.price` |
+| Stripe fees (card 2.9% + $0.30, Billing 0.7%, ACH 0.8% capped at $5) and ACH for subscriptions | `docs/billing.md` sections 4 and 9 | Read Nov 10, 2026 in `unit-math.md`; check Stripe's pricing page |
+| Stripe and PandaDoc menu names and settings (business name field, terms checkbox, payment methods, customer portal, retries, cancel) | `docs/billing.md` | Menus change; check in your account |
+| Customer portal: cancel off, plan switching off; what happens after failed retries | `docs/billing.md` section 5 | Your call |
+| Days late before pausing service; price-change notice | agreement drafts, section 5 | Your call, then lawyer |
+| Who carries texting-law risk; data export and delete window on cancel; liability cap; governing law Ohio; taxes | agreement drafts, sections 9 to 12 | Lawyer |
+| PandaDoc variable names and the plan needed for templates, custom variables and redirect after signing | `docs/billing.md` section 7, `docs/agreement-pandadoc.md` | Check in PandaDoc; cost: check |
+| Address of the "start your plan" page (`start.html`) | `docs/billing.md`, `docs/agreement-pandadoc.md` | Being built now |

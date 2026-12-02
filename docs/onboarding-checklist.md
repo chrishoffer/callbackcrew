@@ -20,7 +20,7 @@ Tools: HighLevel runs the customer's text-back, review requests and booking (see
 
 | Day | Step | Owner | Done when |
 |---|---|---|---|
-| 0 | Agreement signed and first payment set up (Phase 6 covers billing) | Chris + Customer | Signed copy saved; payment confirmed |
+| 0 | Chris sends the agreement from the PandaDoc template; the customer signs; Chris sends the "start your plan" link (`start.html`) or the Stripe Payment Link; the customer pays (steps in [billing.md](billing.md)) | Chris + Customer | PandaDoc shows Completed and the signed PDF is saved; Stripe shows the first payment and an active subscription |
 | 0 | Send the setup form link (`intake.html` on your site) and book a 30-minute setup call for day 2 or 3 | Chris | Customer has the link and a call time |
 | 0 | Fill in the setup form. No passwords, ever | Customer | Lead email arrives; row in `leads/intake.csv` |
 
