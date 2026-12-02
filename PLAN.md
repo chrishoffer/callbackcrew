@@ -1,6 +1,6 @@
 # Callback Crew: build plan
 
-Status: **Phase 4 built (client intake form, 7-day onboarding checklist, HighLevel client setup). Waiting for Chris's review.** Phases 0–3 pushed to the working branch.
+Status: **Phase 5 built (monthly calls-we-saved-you report). Waiting for Chris's review.** Phases 0–4 pushed to the working branch. Chris doesn't use the terminal: Claude runs builds and checks and sends previews and PDFs in the app.
 
 Tool decision (Dec 1, 2026): **HubSpot (Chris's Marketing Hub Starter-level plan) for his own leads; HighLevel only for client sites.** Leads go into HubSpot by hand for now (Option A); the optional automatic HubSpot form push is built and off. This replaces the HighLevel webhook from the original brief.
 

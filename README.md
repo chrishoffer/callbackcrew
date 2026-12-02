@@ -49,6 +49,14 @@ node tests/phase4.js
 ```
 Client intake: labels, no password fields, required-field errors, the password guard (browser and server), a full intake in dry run, and the intake-to-config converter.
 
+```bash
+node tests/phase5.js
+```
+Monthly report: recounts the sample CSV independently, checks every number on the page traces to it, one printed page, plus a messy export, a totals-only file and an empty month.
+
+## Monthly report
+Chris drops the month's HighLevel export into the chat; Claude runs `tools/report/build_report.py` and sends back a one-page PDF. Details: [docs/monthly-report.md](docs/monthly-report.md). Raw exports go in `reports-data/` (ignored by git).
+
 ## New client
 1. Send them `intake.html` on your site (not in the menu; search engines skip it).
 2. Download `leads/intake.csv`, then `python3 tools/intake_to_client.py intake.csv` drafts `clients/<slug>.json`. The owner's contact details and setup notes go to `clients/<slug>.private.json`, which git ignores.
@@ -70,6 +78,7 @@ Forms email each lead to `LEAD_INBOX` and save a backup row in `leads/<form>.csv
 | `tests/` | Phase checks |
 | `tools/dev-router.php` | Local preview: mirrors `.htaccess` blocking for `php -S` |
 | `tools/preview.py` | Single-file preview copies of built pages, for viewing in the app |
+| `tools/report/` | Monthly report builder and the fictional sample CSV |
 | `tools/intake_to_client.py` | Turns an intake form row into a draft client config |
 | `docs/` | Lead follow-up (HubSpot), onboarding checklist, HighLevel client setup |
 | `dist/` | Build output (not committed) |

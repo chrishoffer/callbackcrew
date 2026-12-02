@@ -18,3 +18,6 @@ __pycache__/
 
 # client setup notes from the intake form (owner contact details): never committed
 clients/*.private.json
+
+# monthly report exports from HighLevel (customer phone numbers): never committed
+reports-data/

@@ -35,4 +35,4 @@ Text or numbers that need Chris's decision or a source before going live. Listed
 | Call forwarding codes for AT&T cell and Verizon-network carriers (Spectrum, Xfinity, Visible) | `docs/onboarding-checklist.md` | Only third-party sources; confirm with the carrier on the first setup call |
 | Which HighLevel export gives the monthly report counts; Jobber/Housecall Pro integration for review requests | `docs/highlevel-client-setup.md` | Check in HighLevel when setting up the first client |
 | Booking appointment length per client (60 minutes is a guess) | `docs/highlevel-client-setup.md` | Ask each client |
-
+| Which HighLevel exports give the monthly counts (call log, conversations, calendar, reviews) and their column names | `docs/monthly-report.md` | Check on the first customer; the report accepts other column names |
