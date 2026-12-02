@@ -12,7 +12,7 @@
       </div>
       <ul class="facts">
         <li><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span data-today>{{ hours_summary }}</span></li>
-        <li><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg><span>Missed us? You'll get a text back within a minute.</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg><span>Missed us? You'll get a text back {{ text_back_time }}.</span></li>
         {{#if insured_line}}<li><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span>{{ insured_line }}</span></li>{{/if}}
       </ul>
     </div>
@@ -43,7 +43,7 @@
     <div>
       <p class="kicker"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>We don't leave you hanging</p>
       <h2>On a ladder when you call? You'll still hear from us.</h2>
-      <p class="lede">We're usually on a job, so we can't always pick up. When we miss your call, you get a text from us right away, and every reply comes straight to our phone.</p>
+      <p class="lede">We're usually on a job, so we can't always pick up. When we miss your call, you get a text from us {{ text_back_time }}, and every reply comes straight to our phone.</p>
     </div>
     <div class="phone-mock" aria-label="Example text message">
       <div class="pm-top"><span>{{ short_name }}</span><small>Text message</small></div>

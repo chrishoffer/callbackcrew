@@ -28,6 +28,7 @@ Output: `dist/<slug>/` and `dist/<slug>-upload.zip`. `python3 build.py` with no 
 | `colors.brand`, `colors.accent` | Brand must have 4.5:1 contrast with white text; the build refuses lighter colors |
 | `booking_embed` | The HighLevel calendar embed code, or a placeholder |
 | `review_link` | The Google review link for the reviews page |
+| `missed_call_minutes` | How fast the missed-call text goes out, as set in HighLevel. Shown on the home page: `1` reads "within a minute", `5` reads "within 5 minutes". Defaults to 1 if left out |
 | `hours` | `mon`–`sun`, each `["07:30", "17:00"]` or `null` for closed. Drives the table, "open now" and Google's business data |
 | `after_hours` | One sentence under the hours |
 | `services` | Name, icon (from `src/partials/sprite.svg`), one-line blurb, example jobs |

@@ -2,7 +2,8 @@
    Run: node tests/phase2.js       (runs the build itself; needs Python 3, PHP 8 and Playwright)
 
    1. python3 build.py builds the sample site and its upload zip (index.html at the top level)
-   2. swapping the config (tests/fixtures/alt-client.json) changes name, colors and services on every page
+   2. swapping the config (tests/fixtures/alt-client.json) changes name, colors and services on every page,
+      including each page's <title> and meta description, and the promised text-back time
    3. every page at 375 px: no console errors, no sideways scroll
    4. the sample site scores 90+ on our own report card rubric. Website and booking answers are read
       from the built pages; the rest (Google profile, reviews, missed calls) come from the sample's
@@ -48,9 +49,29 @@ const site = (slug, f) => path.join(ROOT, "dist", slug, f);
     for (const n of svcNames(SAMPLE)) if (a.includes(n)) swapProblems.push(`${p}: sample service '${n}' in alt site`);
     if (!a.includes("Bricolage") && !a.includes("Fraunces")) swapProblems.push(`${p}: font pair not applied`);
   }
+  // title and meta description of every alt page: alt name in, nothing from the sample
+  const unesc = (t) => t.replace(/&amp;/g, "&").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+  const sampleBits = [SAMPLE.name, SAMPLE.phone, ...svcNames(SAMPLE), ...SAMPLE.regions.flatMap(r => r.towns)];
+  for (const p of PAGES) {
+    const a = fs.readFileSync(site(ALT.slug, p), "utf8");
+    const title = unesc((a.match(/<title>([\s\S]*?)<\/title>/) || [, ""])[1]);
+    const desc = unesc((a.match(/<meta name="description" content="([^"]*)"/) || [, ""])[1]);
+    if (!title) swapProblems.push(`${p}: no <title>`);
+    if (!desc) swapProblems.push(`${p}: no meta description`);
+    for (const [label, t] of [["title", title], ["description", desc]]) {
+      if (!t.includes(ALT.name)) swapProblems.push(`${p}: alt name missing from ${label}`);
+      for (const b of sampleBits) if (new RegExp(`\\b${b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(t)) swapProblems.push(`${p}: sample '${b}' in ${label}`);
+    }
+  }
+  // text-back time follows the config
+  const altHome = fs.readFileSync(site(ALT.slug, "index.html"), "utf8"), sampleHome = fs.readFileSync(site(SAMPLE.slug, "index.html"), "utf8");
+  const wantAlt = `within ${ALT.missed_call_minutes} minutes`;
+  if (!altHome.includes(wantAlt)) swapProblems.push(`index.html: alt site should promise a text back '${wantAlt}'`);
+  if (altHome.includes("within a minute")) swapProblems.push("index.html: alt site still says 'within a minute'");
+  if (SAMPLE.missed_call_minutes === 1 && !sampleHome.includes("within a minute")) swapProblems.push("index.html: sample site should say 'within a minute'");
   const altServices = fs.readFileSync(site(ALT.slug, "services.html"), "utf8");
   for (const n of svcNames(ALT)) if (!altServices.includes(n)) swapProblems.push(`services.html: alt service '${n}' missing`);
-  swapProblems.length ? bad("config swap: " + swapProblems.join("; ")) : ok(`config swap: name, colors, fonts and services change on all ${PAGES.length} pages (${SAMPLE.name} -> ${ALT.name})`);
+  swapProblems.length ? bad("config swap: " + swapProblems.join("; ")) : ok(`config swap: name, colors, fonts, services, titles, meta descriptions and text-back time ('${wantAlt}') change on all ${PAGES.length} pages (${SAMPLE.name} -> ${ALT.name})`);
 
   // 3 + 4 in the browser
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cc-p2-"));

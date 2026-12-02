@@ -15,6 +15,7 @@
   "colors": { "brand": "#1f3a68", "accent": "#c2410c" },
   "booking_embed": "<iframe title=\"Test booking calendar\" src=\"about:blank\"></iframe>",
   "review_link": "https://example.com/test-review",
+  "missed_call_minutes": 5,
   "hours": { "mon": ["09:00", "17:00"], "tue": ["09:00", "17:00"], "wed": null, "thu": ["09:00", "17:00"], "fri": ["09:00", "17:00"], "sat": null, "sun": null },
   "services": [
     { "name": "Test service alpha", "icon": "i-bolt", "blurb": "Alpha blurb.", "examples": ["Alpha one", "Alpha two"] },

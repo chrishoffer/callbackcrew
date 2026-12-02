@@ -400,10 +400,25 @@ def validate_client(c, path, sprite):
         raise BuildError(f"{path}: colors.brand {brand} is too light for white text ({cr:.1f}:1, needs 4.5:1). Pick a darker shade.")
     if c.get("fonts", "sturdy") not in FONT_PAIRS:
         raise BuildError(f"{path}: fonts must be one of {', '.join(FONT_PAIRS)}")
+    m = c.get("missed_call_minutes", 1)
+    if isinstance(m, bool) or not isinstance(m, int) or m < 1:
+        raise BuildError(f"{path}: missed_call_minutes must be a whole number of minutes, 1 or more")
 
 
 OPTIONAL = {"intro": "", "after_hours": "", "insured_line": "", "text_phone": "", "email": "", "area_label": "",
             "reviews": [], "faq": [], "photos": [], "domain": "[CLIENT_DOMAIN]", "owner_first": ""}
+
+
+def lower_first(name):
+    """'Doors and windows' -> 'doors and windows' for use mid-sentence; leaves 'HVAC tune-ups' alone."""
+    if len(name) > 1 and name[0].isupper() and name[1].islower():
+        return name[0].lower() + name[1:]
+    return name
+
+
+def join_and(items):
+    """['a', 'b', 'c'] -> 'a, b and c' (same style as towns_line)."""
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
 
 def client_context(c, sprite):
@@ -458,6 +473,9 @@ def client_context(c, sprite):
     ctx["schema_json"] = json.dumps(schema).replace("</", "<\\/")
     ctx["services"] = [dict(sv, id=re.sub(r"[^a-z0-9]+", "-", sv["name"].lower()).strip("-")) for sv in c["services"]]
     ctx["services_preview"] = ctx["services"][:6]
+    ctx["services_line"] = join_and([lower_first(sv["name"]) for sv in c["services"]])
+    minutes = c.get("missed_call_minutes", 1)
+    ctx["text_back_time"] = "within a minute" if minutes == 1 else f"within {minutes} minutes"
     ctx["photos"] = c.get("photos", [])
     ctx["reviews"] = c.get("reviews", [])
     ctx["reviews_preview"] = ctx["reviews"][:2]

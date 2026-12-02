@@ -61,7 +61,7 @@
       <p class="s">About {{ stats.unanswered_pct }}% of calls to home service businesses go unanswered, and under {{ stats.voicemail_pct }}% of callers sent to voicemail leave a message. Move the sliders to fit your business.</p>
       <div class="sl"><div class="lr"><label for="cCalls">Calls a week <span class="tbc">example, to confirm</span></label><output id="oCalls" for="cCalls">25</output></div><input id="cCalls" type="range" min="5" max="120" step="1" value="25"></div>
       <div class="sl"><div class="lr"><label for="cBook">Calls that turn into jobs <span class="tbc">example, to confirm</span></label><output id="oBook" for="cBook">40%</output></div><input id="cBook" type="range" min="10" max="80" step="5" value="40"></div>
-      <div class="sl"><div class="lr"><label for="cJob">Average job <span class="tbc">example, to confirm</span></label><output id="oJob" for="cJob">$350</output></div><input id="cJob" type="range" min="100" max="3000" step="50" value="{{ grader.avg_job_default }}"></div>
+      <div class="sl"><div class="lr"><label for="cJob">Average job <span class="tbc">example, to confirm</span></label><output id="oJob" for="cJob">${{ grader.avg_job_default }}</output></div><input id="cJob" type="range" min="100" max="3000" step="50" value="{{ grader.avg_job_default }}"></div>
       <div>
         <div class="mbig" id="mMonth" aria-live="polite">$0</div>
         <p class="msub">in jobs a month that may go to the next business</p>
