@@ -22,6 +22,8 @@ h2 { font-size: clamp(27px, 5.4vw, 38px); }
 h3, .h3 { font-size: 21px; letter-spacing: -0.01em; line-height: 1.25; }
 .ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: middle; }
 :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
+/* the closing band is brand colored, so its ring is white (brand is held to 4.5:1 against white) */
+.cta :focus-visible { outline-color: #fff; }
 [hidden] { display: none !important; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 8px; }

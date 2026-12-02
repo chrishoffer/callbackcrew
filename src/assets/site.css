@@ -44,6 +44,8 @@ h1 { font-size: clamp(36px, 8.4vw, 62px); letter-spacing: -0.03em; }
 h2 { font-size: clamp(28px, 5.6vw, 42px); }
 h3 { font-size: clamp(20px, 3.4vw, 24px); letter-spacing: -0.012em; line-height: 1.2; }
 :focus-visible { outline: 3px solid var(--pri); outline-offset: 2px; border-radius: 6px; }
+/* dark panels: indigo is too dark on navy, so the ring turns light there */
+.money :focus-visible, .cta-band :focus-visible { outline-color: #fff; }
 .ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .num { font-variant-numeric: tabular-nums; }
 .ph { background: var(--warn-soft); color: var(--warn); border-radius: 4px; padding: 0 4px; font-weight: 600; font-size: .92em; }
@@ -205,13 +207,17 @@ h3 { font-size: clamp(20px, 3.4vw, 24px); letter-spacing: -0.012em; line-height:
 .inp .hint { font-size: 13.5px; color: var(--mute); font-weight: 400; }
 .inp input, .inp select, .inp textarea { width: 100%; border: 1px solid var(--input); border-radius: var(--r-sm); padding: 12px 14px; min-height: 48px; background: var(--bg); font-size: 16px; }
 .inp textarea { min-height: 110px; resize: vertical; }
-.inp input:focus, .inp select:focus, .inp textarea:focus { outline: 0; border-color: var(--pri); box-shadow: 0 0 0 3px var(--pri-soft); }
+.inp input:focus, .inp select:focus, .inp textarea:focus, .htime input:focus { outline: 2px solid var(--pri); outline-offset: 2px; border-color: var(--pri); box-shadow: none; }
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 fieldset legend { padding: 0; margin-bottom: 8px; }
 .opts { display: flex; flex-wrap: wrap; gap: 8px; }
 .opts label { display: inline-flex; gap: 8px; align-items: center; border: 1px solid var(--input); border-radius: 999px; padding: 9px 15px; min-height: 44px; cursor: pointer; font-size: 15.5px; }
 .opts label:has(input:checked) { border-color: var(--pri); background: var(--pri-soft); color: var(--pri); font-weight: 600; }
 .opts input { accent-color: var(--pri); margin: 0; }
+@supports selector(:has(*)) {
+  .opts label:has(input:focus-visible) { outline: 3px solid var(--pri); outline-offset: 2px; }
+  .opts input:focus-visible { outline: 0; }
+}
 .consent { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; font-size: 15px; color: var(--ink2); cursor: pointer; }
 .consent input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--pri); }
 .hp { position: absolute !important; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
