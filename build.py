@@ -296,6 +296,7 @@ def marketing_context():
     for pid, p in cfg["plans"].items():
         ctx[f"price_{pid}"] = money(p["price"])
         ctx[f"setup_{pid}"] = "No setup fee" if p["setup"] == 0 else money(p["setup"]) + " setup"
+        ctx[f"setup_{pid}_lc"] = "no setup fee" if p["setup"] == 0 else money(p["setup"]) + " setup fee"
         ctx[f"min_{pid}"] = str(p["min_months"])
     ctx["year"] = str(datetime.date.today().year)
     ctx["public_json"] = json.dumps({
