@@ -7,7 +7,7 @@
 
 This agreement is between **[PROVIDER_LEGAL_NAME]** ("we," "us"), run by Chris Hoffer in Cincinnati, Ohio, and **[CLIENT_LEGAL_NAME]** ("you"), represented by [CLIENT_SIGNER_NAME].
 
-It starts on **[START_DATE]**.
+It takes effect on the day the last of us signs it (the signing date). Service starts on the day you make your first payment (see section 5).
 
 ## 2. What's included
 
@@ -41,16 +41,16 @@ We also help you set up call forwarding and texting registration during the firs
 
 - **Monthly fee:** [PLAN_PRICE] a month.
 - **Setup fee:** [SETUP_FEE].
-- **How you pay:** by card or bank account through Stripe, set to pay automatically each month (autopay) starting on [START_DATE]. You can update your card or bank and see your invoices through Stripe's customer portal.
+- **How you pay:** by card or bank account through Stripe. You make your first payment on a secure Stripe page after we've both signed. After that, it's paid automatically (autopay) on that same day each month. You can update your card or bank and see your invoices through Stripe's customer portal.
 - **If a payment fails:** Stripe tries again automatically and emails you a link to update your payment details. If the fee is still unpaid [to confirm: number of days] days after it's due, we may pause the service until it's paid. The minimum term still applies.
 - **Price changes:** we'll give you at least [to confirm: notice period] written notice before any price change. A price change won't apply during your minimum term.
 - Fees don't include taxes, if any apply [to confirm].
 
 ## 6. How long it runs
 
-There's a **minimum of [MIN_MONTHS] months**, starting on [START_DATE]. After that, it continues **month to month** until either of us cancels.
+Service and your **[MIN_MONTHS]-month minimum** start on the day you make your first payment. You're billed on that same day each month. After the minimum, it continues **month to month** until either of us cancels.
 
-Why the minimum: the first month is mostly setup (building the site, fixing your Google profile, and texting registration), and there's no setup fee to cover that work.
+Why the minimum: the first month is mostly setup (building the site, fixing your Google profile, and texting registration). The minimum helps cover that work.
 
 ## 7. Cancelling
 
@@ -102,15 +102,19 @@ We follow the texting rules in our compliance notes ([highlevel-client-setup.md]
 
 ## 13. Signatures
 
-**For [PROVIDER_LEGAL_NAME]**
+**For the customer, [CLIENT_LEGAL_NAME]** (signs first)
+
+Signature: ______________________ Date: __________
+Name and title: ______________________
+
+**For [PROVIDER_LEGAL_NAME]** (signs second)
 
 Signature: ______________________ Date: __________
 Name: Chris Hoffer
 
-**For the customer, [CLIENT_LEGAL_NAME]**
+## Next step: start your plan
 
-Signature: ______________________ Date: __________
-Name and title: ______________________
+Once we've both signed, Chris will email you a link to start your plan. It takes you to a secure Stripe page where you make your first payment and set up autopay for [PLAN_PRICE] a month. Service and your [MIN_MONTHS]-month minimum start that day, and you're billed on that same day each month.
 
 ---
 

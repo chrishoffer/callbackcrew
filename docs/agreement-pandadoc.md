@@ -1,5 +1,5 @@
 > **DRAFT — needs lawyer review. Not legal advice.**
-> PandaDoc template version of [agreement-draft.md](agreement-draft.md). Same text; keep the two in step. Copy everything between the two DRAFT banners into the PandaDoc template (see [billing.md](billing.md), section 7), then delete these notes. Variable names are **[to confirm field names in PandaDoc]**: built-in ones (`Client.*`, `Sender.*`) come from the recipient details; custom ones (`Plan.*`, `Start.Date`, `Agreement.TermsURL`, `Sender.LegalName`) you add once in the Variables panel and fill per customer from the site config. Fields marked `{{ ... }}` are PandaDoc fields you drag in and assign to a role. Roles: **Sender** = Chris, **Client** = customer.
+> PandaDoc template version of [agreement-draft.md](agreement-draft.md). Same text; keep the two in step. Copy everything between the two DRAFT banners into the PandaDoc template (see [billing.md](billing.md), section 7), then delete these notes. Variable names are **[to confirm field names in PandaDoc]**: built-in ones (`Client.*`, `Sender.*`) come from the recipient details; custom ones (`Plan.*`, `Agreement.TermsURL`, `Sender.LegalName`) you add once in the Variables panel and fill per customer from the site config. Fields marked `{{ ... }}` are PandaDoc fields you drag in and assign to a role. Roles: **Sender** = Chris, **Client** = customer.
 
 # Customer agreement
 
@@ -7,7 +7,7 @@
 
 This agreement is between **[Sender.LegalName]** ("we," "us"), run by [Sender.FirstName] [Sender.LastName] in Cincinnati, Ohio, and **[Client.Company]** ("you"), represented by [Client.FirstName] [Client.LastName].
 
-It starts on **[Start.Date]**.
+It takes effect on the day the last of us signs it (the signing date). Service starts on the day you make your first payment (see section 5).
 
 ## 2. What's included
 
@@ -42,7 +42,7 @@ We also help you set up call forwarding and texting registration during the firs
 - **Plan:** [Plan.Name].
 - **Monthly fee:** [Plan.Price] a month.
 - **Setup fee:** [Plan.SetupFee].
-- **How you pay:** by card or bank account through Stripe, set to pay automatically each month (autopay) starting on [Start.Date]. You can update your card or bank and see your invoices through Stripe's customer portal.
+- **How you pay:** by card or bank account through Stripe. You make your first payment on a secure Stripe page after we've both signed. After that, it's paid automatically (autopay) on that same day each month. You can update your card or bank and see your invoices through Stripe's customer portal.
 - **If a payment fails:** Stripe tries again automatically and emails you a link to update your payment details. If the fee is still unpaid [to confirm: number of days] days after it's due, we may pause the service until it's paid. The minimum term still applies.
 - **Price changes:** we'll give you at least [to confirm: notice period] written notice before any price change. A price change won't apply during your minimum term.
 - Fees don't include taxes, if any apply [to confirm].
@@ -50,9 +50,9 @@ We also help you set up call forwarding and texting registration during the firs
 
 ## 6. How long it runs
 
-There's a **minimum of [Plan.MinMonths] months**, starting on [Start.Date]. After that, it continues **month to month** until either of us cancels.
+Service and your **[Plan.MinMonths]-month minimum** start on the day you make your first payment. You're billed on that same day each month. After the minimum, it continues **month to month** until either of us cancels.
 
-Why the minimum: the first month is mostly setup (building the site, fixing your Google profile, and texting registration), and there's no setup fee to cover that work.
+Why the minimum: the first month is mostly setup (building the site, fixing your Google profile, and texting registration). The minimum helps cover that work.
 
 ## 7. Cancelling
 
@@ -121,7 +121,7 @@ Email: [Sender.Email]
 
 ## Next step: start your plan
 
-Once we've both signed, [Sender.FirstName] will email you a link to start your plan. It takes you to a secure Stripe page where you set up the monthly payment for [Plan.Name] ([Plan.Price] a month). Your setup starts the day the first payment goes through.
+Once we've both signed, [Sender.FirstName] will email you a link to start your plan. It takes you to a secure Stripe page where you make your first payment and set up autopay for [Plan.Name] ([Plan.Price] a month). Service and your [Plan.MinMonths]-month minimum start that day, and you're billed on that same day each month.
 
 *(Note for Chris, delete before saving the template: the payment link itself, `[STRIPE_PAYMENT_LINK_STANDARD]`, or the start page `https://[DOMAIN]/start.html` [to confirm page address], is not put in the template. It goes out only after the agreement is completed, by email. If you later want PandaDoc to send people straight to the start page after signing, look for a "redirect after completion" setting [to confirm in your account] [cost: check].)*
 
