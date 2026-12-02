@@ -18,6 +18,8 @@ python3 build.py
 Writes `dist/marketing/`, one `dist/<client>/` per file in `clients/`, and an upload zip for each. Python 3, no packages. Build one site with `python3 build.py marketing` or `python3 build.py clients/_sample.json`. See [clients/README.md](clients/README.md) to add a customer.
 
 ## Preview
+Chris doesn't use the terminal: Claude runs the build and the checks, and sends previews in the app. `python3 tools/preview.py` makes single-file copies of every built page (styles and scripts packed in) that open without a web server; forms don't send from them.
+
 ```bash
 php -S localhost:8000 -t dist/marketing
 ```
@@ -67,6 +69,7 @@ Forms email each lead to `LEAD_INBOX` and save a backup row in `leads/<form>.csv
 | `src/forms/` | `send.php`, `config.php`, `.htaccess` (copied into every site) |
 | `tests/` | Phase checks |
 | `tools/dev-router.php` | Local preview: mirrors `.htaccess` blocking for `php -S` |
+| `tools/preview.py` | Single-file preview copies of built pages, for viewing in the app |
 | `tools/intake_to_client.py` | Turns an intake form row into a draft client config |
 | `docs/` | Lead follow-up (HubSpot), onboarding checklist, HighLevel client setup |
 | `dist/` | Build output (not committed) |
