@@ -180,6 +180,39 @@ def link_or_text(value, href, cls=""):
 STRIPE_LINK = "https://buy.stripe.com/"
 
 
+def load_json(path):
+    try:
+        return json.loads(read(path))
+    except json.JSONDecodeError as e:
+        raise BuildError(f"{os.path.relpath(path, ROOT)}: not valid JSON ({e})")
+
+
+def load_site():
+    """src/config/site.json, with the brand filled into any value that says {brand}
+    (plan names like "The {brand} plan"), so the brand name lives in one place."""
+    cfg = load_json(os.path.join(SRC, "config", "site.json"))
+    if not isinstance(cfg.get("brand"), str) or not cfg["brand"].strip():
+        raise BuildError("src/config/site.json: brand must be filled in")
+    for p in cfg["plans"].values():
+        if isinstance(p.get("name"), str):
+            p["name"] = p["name"].replace("{brand}", cfg["brand"])
+    validate_site(cfg)
+    return cfg
+
+
+def validate_site(cfg):
+    """Every plan's stripe_link, live or not: empty, its placeholder, or a Stripe Payment Link."""
+    for pid, plan in cfg["plans"].items():
+        ph = f"[STRIPE_PAYMENT_LINK_{pid.upper()}]"
+        link = plan.get("stripe_link", "")
+        if not isinstance(link, str):
+            raise BuildError(f"plans.{pid}.stripe_link must be text: a Stripe Payment Link or the placeholder {ph}")
+        link = link.strip()
+        if link and not is_placeholder(link) and not link.startswith(STRIPE_LINK):
+            raise BuildError(f"plans.{pid}.stripe_link must be a Stripe Payment Link starting with {STRIPE_LINK} "
+                             f"(copy it from Stripe > Payment Links), or the placeholder {ph}")
+
+
 def buy_button(pid, plan):
     """The pay button for one plan. Only ever a plain link to a Stripe Payment Link: no Stripe.js,
     no card fields. Until the link is filled in (or for a plan that isn't live) it is a
@@ -306,7 +339,7 @@ def make_zip(name):
 # ---------------------------------------------------------------- marketing site
 
 def marketing_context():
-    cfg = json.loads(read(os.path.join(SRC, "config", "site.json")))
+    cfg = load_site()
     ctx = dict(cfg)
     phone, email = cfg["phone"], cfg["email"]
     ctx["phone_link"] = link_or_text(phone, "tel:" + tel_href(phone))
@@ -332,14 +365,36 @@ def marketing_context():
     return ctx
 
 
-def build_marketing():
-    out = os.path.join(DIST, "marketing")
-    fresh_dir(out)
-    ctx = marketing_context()
-    ctx["v"] = copy_assets([os.path.join(SRC, "assets")], out)
-    report = render_pages(os.path.join(SRC, "marketing"), [os.path.join(SRC, "partials")], ctx, out,
-                          ["home", "how", "get", "pricing", "results", "about", "faq", "contact"], "site.css", ["site.js"])
-    copy_forms(out, ctx)
+def staging(name):
+    """Build into dist/.<name>.building and swap it in only when the whole site built,
+    so a failed build never leaves an empty or half-built dist/<name>."""
+    tmp = os.path.join(DIST, f".{name}.building")
+    fresh_dir(tmp)
+    return tmp
+
+
+def swap_in(tmp, name):
+    out = os.path.join(DIST, name)
+    if os.path.isdir(out):
+        shutil.rmtree(out)
+    os.rename(tmp, out)
+
+
+def prepare_marketing():
+    return marketing_context()
+
+
+def build_marketing(ctx):
+    out = staging("marketing")
+    try:
+        ctx["v"] = copy_assets([os.path.join(SRC, "assets")], out)
+        report = render_pages(os.path.join(SRC, "marketing"), [os.path.join(SRC, "partials")], ctx, out,
+                              ["home", "how", "get", "pricing", "results", "about", "faq", "contact"], "site.css", ["site.js"])
+        copy_forms(out, ctx)
+    except BaseException:
+        shutil.rmtree(out, ignore_errors=True)
+        raise
+    swap_in(out, "marketing")
     return "marketing", report
 
 
@@ -402,7 +457,7 @@ def validate_client(c, path, sprite):
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,40}", c["slug"]):
         raise BuildError(f"{path}: slug must be lowercase letters, numbers and dashes")
     if c["slug"] == "marketing":
-        raise BuildError(f"{path}: slug 'marketing' is taken by the Callback Crew site")
+        raise BuildError(f"{path}: slug 'marketing' is taken by the {load_site()['brand']} site")
     if not tel_href(c["phone"]):
         raise BuildError(f"{path}: phone needs 10 digits")
     for key, _ in DAYS:
@@ -450,6 +505,7 @@ def client_context(c, sprite):
     ctx = dict(OPTIONAL)
     ctx.update(c)
     c = ctx
+    ctx["brand"] = load_site()["brand"]  # our name, for "Website by ..." in the footer
     phone = c["phone"]
     text_phone = c.get("text_phone") or phone
     ctx["text_phone"] = text_phone
@@ -510,28 +566,39 @@ def client_context(c, sprite):
     return ctx
 
 
-def build_client(path):
-    c = json.loads(read(path))
+def prepare_client(path):
+    """Everything that can be checked before any output folder is touched."""
+    c = load_json(path)
     sprite = read(os.path.join(SRC, "partials", "sprite.svg"))
     validate_client(c, os.path.relpath(path, ROOT), sprite)
-    out = os.path.join(DIST, c["slug"])
-    fresh_dir(out)
     ctx = client_context(c, sprite)
-    ctx["v"] = copy_assets([os.path.join(CT, "assets")], out)
     # photos: clients/<slug>/photos/*  ->  dist/<slug>/photos/
     pdir = os.path.join(os.path.dirname(path), c["slug"], "photos")
     for p in ctx["photos"]:
-        src = os.path.join(pdir, p["file"])
-        if not os.path.exists(src):
+        if not os.path.exists(os.path.join(pdir, p["file"])):
             raise BuildError(f"{path}: photo {p['file']} not found in {os.path.relpath(pdir, ROOT)}")
-        os.makedirs(os.path.join(out, "photos"), exist_ok=True)
-        shutil.copy2(src, os.path.join(out, "photos", p["file"]))
-    report = render_pages(os.path.join(CT, "pages"), [os.path.join(CT, "partials"), os.path.join(SRC, "partials")],
-                          ctx, out, ["home", "services", "area", "reviews", "book"], "client.css", ["client.js"])
-    ht = render_full(read(os.path.join(CT, "htaccess.txt")), ctx, "client .htaccess")
-    with open(os.path.join(out, ".htaccess"), "w", encoding="utf-8") as f:
-        f.write(ht)
-    return c["slug"], report
+    ctx["_photo_dir"] = pdir
+    return ctx
+
+
+def build_client(ctx):
+    slug = ctx["slug"]
+    out = staging(slug)
+    try:
+        ctx["v"] = copy_assets([os.path.join(CT, "assets")], out)
+        for p in ctx["photos"]:
+            os.makedirs(os.path.join(out, "photos"), exist_ok=True)
+            shutil.copy2(os.path.join(ctx["_photo_dir"], p["file"]), os.path.join(out, "photos", p["file"]))
+        report = render_pages(os.path.join(CT, "pages"), [os.path.join(CT, "partials"), os.path.join(SRC, "partials")],
+                              ctx, out, ["home", "services", "area", "reviews", "book"], "client.css", ["client.js"])
+        ht = render_full(read(os.path.join(CT, "htaccess.txt")), ctx, "client .htaccess")
+        with open(os.path.join(out, ".htaccess"), "w", encoding="utf-8") as f:
+            f.write(ht)
+    except BaseException:
+        shutil.rmtree(out, ignore_errors=True)
+        raise
+    swap_in(out, slug)
+    return slug, report
 
 
 # ---------------------------------------------------------------- main
@@ -544,15 +611,20 @@ def main(argv):
     env = os.path.join(ROOT, ".env")
     if os.path.exists(env):
         shutil.copy2(env, os.path.join(DIST, ".env"))
+    # Check every config first (site.json, Stripe links, each client), before any output folder is touched.
+    load_site()
+    jobs = []
     for t in targets:
         if t == "marketing":
-            name, report = build_marketing()
+            jobs.append((build_marketing, prepare_marketing()))
         elif t.endswith(".private.json"):
             raise BuildError(f"{t} holds private setup notes and is never built. Build the matching client .json instead")
         elif t.endswith(".json") and os.path.exists(t):
-            name, report = build_client(os.path.abspath(t))
+            jobs.append((build_client, prepare_client(os.path.abspath(t))))
         else:
             raise BuildError(f"don't know how to build '{t}'. Use 'marketing' or a path to a client .json file")
+    for fn, ctx in jobs:
+        name, report = fn(ctx)
         z = make_zip(name)
         print(f"{name}: {len(report)} pages -> dist/{name}/  zip: {os.path.relpath(z, ROOT)}")
         for fname, size in report:

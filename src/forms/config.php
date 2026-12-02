@@ -34,7 +34,7 @@ $env = cc_load_env();
 return [
     'lead_to'          => $env['LEAD_INBOX'] ?? '',
     'from_email'       => $env['FROM_EMAIL'] ?? '',
-    'from_name'        => $env['FROM_NAME'] ?? 'Callback Crew',
+    'from_name'        => $env['FROM_NAME'] ?? '{{ brand }}',
     // Dry run is ON unless .env says DRY_RUN=0. In dry run nothing is emailed;
     // the would-be email is written to leads/dry-run.log instead.
     'dry_run'          => ($env['DRY_RUN'] ?? '1') !== '0',

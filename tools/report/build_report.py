@@ -310,6 +310,15 @@ h1, h2, h3 { font-family: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-ser
 """
 
 
+def site_brand():
+    """Our name, from src/config/site.json (the one place it lives)."""
+    try:
+        with open(os.path.join(ROOT, "src", "config", "site.json"), encoding="utf-8") as f:
+            return json.load(f)["brand"]
+    except (OSError, ValueError, KeyError) as e:
+        raise ReportError(f"can't read brand from src/config/site.json ({e})")
+
+
 SAMPLE_BANNER = '<p class="sample" role="note">Sample report: made-up business and numbers, for illustration only.</p>'
 
 
@@ -362,6 +371,7 @@ def build_page(client, month, res, src_name, data_kind, sample=False):
     notes = ("; ".join(res["notes"]) + ".") if res["notes"] else "Every row in the file was used."
     gen = dt.date.today().strftime("%b %-d, %Y")
     title = f"Calls we saved you: {client['name']}, {mname}"
+    brand = html.escape(site_brand())
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
@@ -370,7 +380,7 @@ def build_page(client, month, res, src_name, data_kind, sample=False):
 <style>{CSS}</style></head>
 <body><div class="page">
   <header class="top{' is-sample' if sample else ''}">
-    <div><small>Callback Crew monthly report</small><h1>Calls we saved you</h1></div>
+    <div><small>{brand} monthly report</small><h1>Calls we saved you</h1></div>
     <div class="for"><b>{html.escape(client['name'])}</b><small>{mname}</small></div>
     {SAMPLE_BANNER if sample else ""}
   </header>
@@ -386,7 +396,7 @@ def build_page(client, month, res, src_name, data_kind, sample=False):
   <section class="say"><h3>In plain English</h3><ul>{''.join(f'<li>{html.escape(s)}</li>' for s in say)}</ul></section>
   <section class="trace"><h3>How each number was counted (row numbers are as they appear in the spreadsheet, header = row 1)</h3>
     <ul>{trace_rows}</ul></section>
-  <div class="foot"><span>Source: {html.escape(src_name)} ({'event rows' if data_kind == 'events' else 'totals'}). {html.escape(notes)}</span><span>Made {gen} · Callback Crew</span></div>
+  <div class="foot"><span>Source: {html.escape(src_name)} ({'event rows' if data_kind == 'events' else 'totals'}). {html.escape(notes)}</span><span>Made {gen} · {brand}</span></div>
 </div></body></html>
 """
 

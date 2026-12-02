@@ -200,7 +200,7 @@ $lines[] = '';
 $lines[] = "Sent $when from " . ($_SERVER['HTTP_HOST'] ?? 'the website') . '.';
 $body = implode("\r\n", $lines);
 $subject = ($F['subject'])($d);
-$fromName = clean($cfg['from_name'] ?: 'Callback Crew', 60);
+$fromName = clean($cfg['from_name'] ?: ($cfg['site_name'] ?: 'Website'), 60);
 $headers = [
     'From: ' . $fromName . ' <' . $cfg['from_email'] . '>',
     'MIME-Version: 1.0',

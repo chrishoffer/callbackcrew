@@ -12,7 +12,7 @@
 
   "plans": {
     "standard": {
-      "name": "The Callback Crew plan",
+      "name": "The {brand} plan",
       "price": 450,
       "setup": 0,
       "min_months": 6,
