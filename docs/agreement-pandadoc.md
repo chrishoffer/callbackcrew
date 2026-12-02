@@ -123,7 +123,7 @@ Email: [Sender.Email]
 
 Once we've both signed, [Sender.FirstName] will email you a link to start your plan. It takes you to a secure Stripe page where you make your first payment and set up autopay for [Plan.Name] ([Plan.Price] a month). Service and your [Plan.MinMonths]-month minimum start that day, and you're billed on that same day each month.
 
-*(Note for Chris, delete before saving the template: the payment link itself, `[STRIPE_PAYMENT_LINK_STANDARD]`, or the start page `https://[DOMAIN]/start.html` [to confirm page address], is not put in the template. It goes out only after the agreement is completed, by email. If you later want PandaDoc to send people straight to the start page after signing, look for a "redirect after completion" setting [to confirm in your account] [cost: check].)*
+*(Note for Chris, delete before saving the template: the payment link itself, `[STRIPE_PAYMENT_LINK_STANDARD]`, or the start page `https://[DOMAIN]/start.html`, is not put in the template. It goes out only after the agreement is completed, by email. If you later want PandaDoc to send people straight to the start page after signing, look for a "redirect after completion" setting [to confirm in your account] [cost: check].)*
 
 ---
 

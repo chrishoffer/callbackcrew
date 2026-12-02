@@ -18,8 +18,9 @@ Menu names in Stripe and PandaDoc change. Where a button or menu might be named 
 1. **Call.** The 15-minute call (booked through your HubSpot meetings link). They say yes.
 2. **Agreement.** You send the agreement from the PandaDoc template (section 5 below), filled in for them.
 3. **Signed.** PandaDoc emails you when they've signed. Then you sign as the sender, if you haven't already.
-4. **Start link.** You send them the "start your plan" page link (`https://[DOMAIN]/start.html` **[to confirm the page address once it's built]**) or the Stripe Payment Link itself.
+4. **Start link.** You send them the "start your plan" page link (`https://[DOMAIN]/start.html`: it's private, not in the menu and hidden from Google) or the Stripe Payment Link itself.
 5. **Payment.** They pay through Stripe. Stripe emails you a receipt and the subscription shows under Customers.
+   **That day is the start date.** The Payment Link charges them right at checkout and starts the subscription that day. Service, the 6-month minimum and monthly billing all start on the day the first payment goes through. There's no separate start date to pick. Stripe bills again on the same day each month.
 6. **Onboarding day 0.** Send the setup form link and book the setup call ([onboarding-checklist.md](onboarding-checklist.md)).
 
 Don't send the start link before the agreement is signed. If someone pays without signing, pause, get the agreement signed, and refund them if they back out.
@@ -99,19 +100,21 @@ Stripe's terms checkbox links to one terms address set on your account, not on e
 **After payment**
 
 13. Click the **After payment** tab.
-14. Choose **Show confirmation page** and type a custom message, for example:
+14. Choose **Show confirmation page**.
+    You should see a box for a custom message.
+15. Type a custom message, for example:
     > Thanks, you're all set. I'll email you the setup form today and we'll book a 30-minute setup call. Questions? Call or text me at [BUSINESS_PHONE]. Chris
     You should see the message in the preview.
-15. Click **Create link** (top right).
+16. Click **Create link** (top right).
     You should see the new link with a **Copy** button. It looks like `https://buy.stripe.com/...`.
-16. Click **Copy**, and paste the link into the chat with Claude.
-    Claude puts it in the site config as `plans.standard.stripe_link` (it replaces `[STRIPE_PAYMENT_LINK_STANDARD]`), rebuilds, and sends you a preview of the start page with the real link. The link is only used on `start.html` and in your emails, never as a public button.
+17. Click **Copy**, and paste the link into the chat with Claude.
+    Claude puts it in the site config as `plans.standard.stripe_link` (it replaces `[STRIPE_PAYMENT_LINK_STANDARD]`), rebuilds, and sends you a preview of the start page (`https://[DOMAIN]/start.html`) with the real link. The link is only used on the start page and in your emails, never as a public button.
 
 **Test it once**
 
-17. Open the link in a private browser window.
+18. Open the link in a private browser window.
     You should see the plan name, price, business name and phone fields, the terms checkbox, and card (and bank, if you turned it on).
-18. Don't pay. Close the window. If you want a full test with a fake card, do it in Stripe's test mode or a sandbox with a test copy of the product and link **[to confirm in your account]**.
+19. Don't pay. Close the window. If you want a full test with a fake card, do it in Stripe's test mode or a sandbox with a test copy of the product and link **[to confirm in your account]**.
 
 ---
 
@@ -121,23 +124,24 @@ The customer portal lets customers update their card or bank, and download invoi
 
 1. Click the gear icon → **Billing** → **Customer portal** **[to confirm in your account]**.
    You should see the portal settings.
-2. Turn on: update payment method, view invoice history **[to confirm settings]**.
-3. Turn **off** "customers can cancel subscriptions" **[to confirm settings]**. Cancels come through you, so you can check the 6-month minimum and the notice period.
-4. Turn off plan switching for now (there's only one plan) **[to confirm settings]**.
-5. Click **Save**.
-6. Copy the portal login link if Stripe shows one **[to confirm in your account]**, and paste it into the chat. Claude adds it to the welcome email and the agreement's "how to update your card" line.
+2. Turn on **update payment method** **[to confirm settings]**.
+3. Turn on **view invoice history** **[to confirm settings]**.
+4. Turn **off** "customers can cancel subscriptions" **[to confirm settings]**. Cancels come through you, so you can check the 6-month minimum and the notice period.
+5. Turn off plan switching for now (there's only one plan) **[to confirm settings]**.
+6. Click **Save**.
+7. Copy the portal login link if Stripe shows one **[to confirm in your account]**, and paste it into the chat. Claude adds it to the welcome email and the agreement's "how to update your card" line.
 
 **What happens if a payment fails**
 
-7. Click the gear icon → **Billing** → **Revenue recovery** (or **Subscriptions and emails**) **[to confirm in your account]**.
-8. Turn on automatic retries (Smart Retries) and the emails that tell customers a payment failed and give them a link to update their card **[to confirm settings]**.
-9. Choose what happens after all retries fail. Pick **mark the subscription unpaid** or **leave it past due** rather than cancel, so you decide **[to confirm settings]**. The agreement says you may pause the service after a payment is late by a set number of days **[to confirm]**.
+8. Click the gear icon → **Billing** → **Revenue recovery** (or **Subscriptions and emails**) **[to confirm in your account]**.
+9. Turn on automatic retries (Smart Retries) and the emails that tell customers a payment failed and give them a link to update their card **[to confirm settings]**.
+10. Choose what happens after all retries fail. Pick **mark the subscription unpaid** or **leave it past due** rather than cancel, so you decide **[to confirm settings]**. The agreement says you may pause the service after a payment is late by a set number of days **[to confirm]**.
 
 ---
 
 ## 6. The 6-month minimum and cancelling
 
-**Stripe doesn't enforce the minimum.** A Stripe subscription runs month to month until it's cancelled. The 6-month minimum (`[MIN_MONTHS]`, from the site config) is in the signed agreement, and that's what holds it. Keep every signed copy in PandaDoc and a backup copy in your files.
+**Stripe doesn't enforce the minimum.** A Stripe subscription runs month to month until it's cancelled. The 6-month minimum (`[MIN_MONTHS]`, from the site config) is in the signed agreement, and that's what holds it. The minimum counts from the day the first payment went through (the subscription's start date in Stripe). Keep every signed copy in PandaDoc and a backup copy in your files.
 
 To cancel a subscription after the minimum (or when you agree to end it early):
 
@@ -169,19 +173,22 @@ Which PandaDoc plan you need for templates, custom variables, and reminders **[c
 3. Click **+ Template** (or **New template**) → **Blank template** **[to confirm in your account]**.
    You should see an empty template editor.
 4. Name it `Callback Crew customer agreement`.
-5. Ask Claude for the text of `agreement-pandadoc.md` in the chat (or open it on GitHub), copy everything between the two DRAFT banners, and paste it into the template.
+5. Ask Claude in the chat for the text of `agreement-pandadoc.md` (or open it on GitHub).
+   You should see the agreement text with a DRAFT banner at the top and the bottom.
+6. Copy everything between the two DRAFT banners.
+7. Paste it into the template.
    You should see the sections and the bracketed fields like `[Client.Company]`.
-6. Open the **Roles** setting (often in the right panel, or under **Recipients** at the top) **[to confirm in your account]**.
-7. Add a role named `Sender`. That's you.
-8. Add a role named `Client`. That's the customer.
-   You should see both roles listed.
-9. Set the signing order: **Client first, then Sender** **[to confirm in your account]**. That way you sign last, once you've checked their details.
+8. Open the **Roles** setting (often in the right panel, or under **Recipients** at the top) **[to confirm in your account]**.
+9. Add a role named `Sender`. That's you.
+10. Add a role named `Client`. That's the customer.
+    You should see both roles listed.
+11. Set the signing order: **Client first, then Sender** **[to confirm in your account]**. That way you sign last, once you've checked their details.
 
 **Variables (merge fields)**
 
-10. Open the **Variables** panel (the `{ }` or `[ ]` icon in the right panel) **[to confirm in your account]**.
+12. Open the **Variables** panel (the `{ }` or `[ ]` icon in the right panel) **[to confirm in your account]**.
     You should see built-in ones like `Client.FirstName` and `Client.Company`.
-11. Add these custom variables, exactly as named (fill in the value from the site config each time you send):
+13. Add these custom variables, exactly as named (fill in the value from the site config each time you send):
 
 | Variable | Filled with | Where the value comes from |
 |---|---|---|
@@ -189,7 +196,6 @@ Which PandaDoc plan you need for templates, custom variables, and reminders **[c
 | `[Plan.Price]` | Monthly fee, for example $450 | site config `plans.standard.price` |
 | `[Plan.SetupFee]` | Setup fee, for example $0 | site config `plans.standard.setup` |
 | `[Plan.MinMonths]` | Minimum months, for example 6 | site config `plans.standard.min_months` |
-| `[Start.Date]` | The day service starts | You, per customer |
 | `[Agreement.TermsURL]` | The terms address | `[AGREEMENT_TERMS_URL]` |
 | `[Sender.LegalName]` | Your legal business name | `[PROVIDER_LEGAL_NAME]` |
 
@@ -197,20 +203,23 @@ Built-in ones the template also uses: `[Client.Company]`, `[Client.FirstName]`, 
 
 **Signature and date fields**
 
-12. At the **Signatures** section at the end, drag a **Signature** field onto the line under "For the customer," and assign it to **Client**.
-13. Drag a **Date** field next to it, assigned to **Client** **[to confirm: PandaDoc may fill the signing date on its own]**.
-14. Drag a **Text** field for the customer's printed name and title, assigned to **Client**.
-15. Do the same three under "For [Sender.LegalName]," assigned to **Sender**.
+14. At the **Signatures** section at the end, drag a **Signature** field onto the line under "For the customer."
+15. In that field's settings, set the role to **Client** **[to confirm in your account]**.
+16. Drag a **Date** field next to it, assigned to **Client** **[to confirm: PandaDoc may fill the signing date on its own]**.
+17. Drag a **Text** field for the customer's printed name and title, assigned to **Client**.
+18. Under "For [Sender.LegalName]," drag a **Signature** field, assigned to **Sender**.
+19. Drag a **Date** field next to it, assigned to **Sender**.
+20. Drag a **Text** field for your printed name and title, assigned to **Sender**.
     You should see the fields in two colors, one per role.
 
 **The payment step at the end**
 
-16. Leave the last section ("Next step: start your plan") as written. It tells the customer the start link comes after both of you sign. Don't paste the Stripe link into the template. That keeps to the rule that the link comes only after signing.
-17. Click **Save**.
+21. Leave the last section ("Next step: start your plan") as written. It tells the customer the start link comes after both of you sign. Don't paste the Stripe link into the template. That keeps to the rule that the link comes only after signing.
+22. Click **Save**.
 
 **Notifications**
 
-18. In PandaDoc settings, make sure you get an email when a document is **completed** (signed by everyone) **[to confirm in your account]**. That email is your cue to send the start link.
+23. In PandaDoc settings, make sure you get an email when a document is **completed** (signed by everyone) **[to confirm in your account]**. That email is your cue to send the start link.
 
 ---
 
@@ -218,18 +227,37 @@ Built-in ones the template also uses: `[Client.Company]`, `[Client.FirstName]`, 
 
 1. Ask Claude in the chat for the current plan values (price, setup fee, minimum months). Claude reads them from the site config.
 2. In PandaDoc, click **+ New** (or **+ Document**) → **Use a template** → `Callback Crew customer agreement` **[to confirm in your account]**.
-3. Add the customer as the **Client** role: their email, first name, last name and business name.
+3. Add a recipient with the role **Client** **[to confirm in your account]**.
+   You should see empty boxes for their details.
+4. Type the customer's email.
+5. Type their first name.
+6. Type their last name.
+7. Type their business name (Company).
    You should see the `[Client...]` fields fill in on the page.
-4. Add yourself as **Sender**.
-5. Fill in the custom variables: `Plan.Price`, `Plan.SetupFee`, `Plan.MinMonths`, `Start.Date`, `Plan.Name`, `Agreement.TermsURL`, `Sender.LegalName`.
-6. Read the document from top to bottom. No bracket should be left empty or showing its name.
-7. Click **Send**. Write a short note, for example:
+8. Add yourself as **Sender**.
+
+**Fill in the custom variables (one at a time, values from Claude in step 1)**
+
+9. `Plan.Name`: the plan name.
+10. `Plan.Price`: the monthly fee.
+11. `Plan.SetupFee`: the setup fee.
+12. `Plan.MinMonths`: the minimum months.
+13. `Agreement.TermsURL`: the terms address.
+14. `Sender.LegalName`: your legal business name.
+    You should see each value show up in the document.
+    There's no start date to fill in. Service, the minimum and monthly billing all start the day the customer's first payment goes through on the Stripe page, and PandaDoc's date fields record the signing date.
+15. Read the document from top to bottom. No bracket should be left empty or showing its name.
+16. Click **Send**.
+    You should see a box for a message to the customer.
+17. Type a short note in that box, for example:
    > Hi [first name], here's the agreement we talked about, in plain English. Read it over, and call me with any questions before you sign. Once it's signed, I'll send the link to start your plan. Chris
-8. When PandaDoc says it's signed by the customer, sign it yourself.
-   The status should change to **Completed**.
-9. Download the signed PDF and save it to your customer folder.
-10. Send the start link: the `start.html` page address, or the Stripe Payment Link, by email.
-11. When Stripe shows the payment, go to day 0 of the onboarding checklist.
+18. Click **Send** in that box.
+    You should see the document's status change to **Sent**.
+19. When PandaDoc says it's signed by the customer, sign it yourself.
+    The status should change to **Completed**.
+20. Download the signed PDF and save it to your customer folder.
+21. Send the start link by email: the start page (`https://[DOMAIN]/start.html`) or the Stripe Payment Link.
+22. When Stripe shows the payment, go to day 0 of the onboarding checklist. That payment day is the start date.
 
 ---
 

@@ -34,7 +34,6 @@ Filled in for each customer when Chris sends the agreement. Plan values always c
 | `[SETUP_FEE]` | `[Plan.SetupFee]` (custom) | site config `plans.standard.setup` (currently 0) | Phase 6 | per customer |
 | `[MIN_MONTHS]` | `[Plan.MinMonths]` (custom) | site config `plans.standard.min_months` (currently 6) | Phase 6 | per customer |
 | (plan name) | `[Plan.Name]` (custom) | site config `plans.standard.name` | Phase 6 | per customer |
-| `[START_DATE]` | `[Start.Date]` (custom) | Chris, per customer | Phase 6 | per customer |
 | `[CLIENT_LEGAL_NAME]` | `[Client.Company]` (built in) | Customer's legal business name | Phase 6 | per customer |
 | `[CLIENT_SIGNER_NAME]` | `[Client.FirstName]` `[Client.LastName]` (built in) | Person signing for the customer | Phase 6 | per customer |
 | (none) | `[Client.Email]` (built in) | Customer's email | Phase 6 | per customer |
@@ -72,4 +71,4 @@ Text or numbers that need Chris's decision or a source before going live. Listed
 | Days late before pausing service; price-change notice | agreement drafts, section 5 | Your call, then lawyer |
 | Who carries texting-law risk; data export and delete window on cancel; liability cap; governing law Ohio; taxes | agreement drafts, sections 9 to 12 | Lawyer |
 | PandaDoc variable names and the plan needed for templates, custom variables and redirect after signing | `docs/billing.md` section 7, `docs/agreement-pandadoc.md` | Check in PandaDoc; cost: check |
-| Address of the "start your plan" page (`start.html`) | `docs/billing.md`, `docs/agreement-pandadoc.md` | Being built now |
+| Address of the "start your plan" page (`start.html`) | `docs/billing.md`, `docs/agreement-pandadoc.md` | https://[DOMAIN]/start.html (built in Phase 6; sent only after signing) |
