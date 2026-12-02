@@ -417,3 +417,7 @@ fieldset legend { padding: 0; margin-bottom: 8px; }
   .hday, .hclosed, .hrow .ho, .hrow .hc { grid-area: auto; }
   .hto { display: inline; color: var(--mute); font-size: 15px; }
 }
+/* pay button stand-in until the Stripe Payment Link is filled in (never clickable) */
+.buy-off { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 48px; padding: 11px 20px; border-radius: 999px; border: 2px dashed var(--input); background: var(--soft2); color: var(--mute); font-weight: 600; font-size: 15.5px; cursor: not-allowed; max-width: 100%; }
+.buy-off .ic { width: 18px; height: 18px; flex: none; }
+.buy-off .ph { overflow-wrap: anywhere; }

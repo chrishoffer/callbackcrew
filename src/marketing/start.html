@@ -1,0 +1,41 @@
+<!--page {"title": "Start your plan | {{ brand }}", "description": "Start your {{ brand }} plan after signing the agreement.", "robots": "noindex, nofollow"} -->
+<section class="hero plain">
+  <div class="mesh" aria-hidden="true"></div>
+  <div class="in">
+    <p class="kicker"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Agreement signed</p>
+    <h1>Start your plan</h1>
+    <p class="lede">Thanks for signing. One last step: set up your monthly payment below, and we'll get to work.</p>
+  </div>
+</section>
+
+<section class="sec tight">
+  <div class="in plans" style="max-width:640px">
+    <article class="card lift plan main" aria-labelledby="startStd">
+      <h2 id="startStd" style="font-size:24px">{{ plans.standard.name }}</h2>
+      <div class="price" data-price="standard">{{ price_standard }}<small>/ month</small></div>
+      <div class="terms">
+        <span class="chip pri">{{ setup_standard }}</span>
+        <span class="chip">{{ min_standard }}-month minimum, then month to month</span>
+      </div>
+      <div class="btns" style="margin-top:4px">{{{ buy_standard }}}</div>
+      <p class="small muted" style="margin-top:12px"><svg class="ic" aria-hidden="true" style="width:15px;height:15px;vertical-align:-2px"><use href="#i-lock"/></svg> Payment is handled by Stripe. We never see your card number.</p>
+    </article>
+
+    <div class="card plan later">
+      <h2 style="font-size:18px">{{ plans.handyman.name }}</h2>
+      <div class="btns" style="margin-top:10px">{{{ buy_handyman }}}</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec soft">
+  <div class="in" style="max-width:720px">
+    <h2>What happens next</h2>
+    <ul class="feature-list" style="margin-top:14px">
+      <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Stripe emails you a receipt.</span></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>I send you the setup form and we pick a time for a quick setup call.</span></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Setup takes about a week. You approve your site and your texts before anything goes live.</span></li>
+    </ul>
+    <p style="margin-top:18px">Questions? Call {{{ phone_link }}} or email {{{ email_link }}}.</p>
+  </div>
+</section>

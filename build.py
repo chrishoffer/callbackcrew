@@ -177,6 +177,30 @@ def link_or_text(value, href, cls=""):
     return f'<a href="{html.escape(href, quote=True)}"{c}>{html.escape(value)}</a>'
 
 
+STRIPE_LINK = "https://buy.stripe.com/"
+
+
+def buy_button(pid, plan):
+    """The pay button for one plan. Only ever a plain link to a Stripe Payment Link: no Stripe.js,
+    no card fields. Until the link is filled in (or for a plan that isn't live) it is a
+    non-clickable 'not switched on yet' / 'Coming later' note with the placeholder shown."""
+    ph = f"[STRIPE_PAYMENT_LINK_{pid.upper()}]"
+    link = plan.get("stripe_link", "")
+    attrs = f'data-buy="{html.escape(pid, quote=True)}"'
+    if not plan.get("live"):
+        return (f'<span class="buy-off" {attrs} data-placeholder="{ph}" aria-disabled="true">'
+                f'<svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>Coming later</span>')
+    if not isinstance(link, str) or is_placeholder(link) or not link.strip():
+        return (f'<span class="buy-off" {attrs} data-placeholder="{ph}" aria-disabled="true">'
+                f'<svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Payment link not switched on yet '
+                f'<span class="ph">{ph}</span></span>')
+    link = link.strip()
+    if not link.startswith(STRIPE_LINK):
+        raise BuildError(f"plans.{pid}.stripe_link must be a Stripe Payment Link starting with {STRIPE_LINK} "
+                         f"(copy it from Stripe > Payment Links), or the placeholder {ph}")
+    return f'<a class="btn btn-pri" {attrs} href="{html.escape(link, quote=True)}" rel="noopener">Start your plan with Stripe</a>'
+
+
 def tel_href(phone):
     d = re.sub(r"\D", "", phone)
     return f"+1{d[-10:]}" if len(d) >= 10 else ""
@@ -298,6 +322,7 @@ def marketing_context():
         ctx[f"setup_{pid}"] = "No setup fee" if p["setup"] == 0 else money(p["setup"]) + " setup"
         ctx[f"setup_{pid}_lc"] = "no setup fee" if p["setup"] == 0 else money(p["setup"]) + " setup fee"
         ctx[f"min_{pid}"] = str(p["min_months"])
+        ctx[f"buy_{pid}"] = buy_button(pid, p)
     ctx["year"] = str(datetime.date.today().year)
     ctx["public_json"] = json.dumps({
         "brand": cfg["brand"], "owner": cfg["owner_name"], "phone": phone, "email": email,
