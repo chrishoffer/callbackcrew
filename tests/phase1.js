@@ -4,7 +4,7 @@
 
    Checks:
    1. every page at 375 px wide: no console errors, no sideways scroll, every field has a label
-   2. the report card scores a sample handyman correctly (61, grade D) by clicking through it
+   2. the report card scores a sample handyman correctly (61, grade C) by clicking through it
    3. the grader and contact forms say "not switched on yet" while .env has no inbox
 */
 "use strict";
@@ -77,8 +77,8 @@ const bad = (m) => { console.log("FAIL " + m); failures++; };
     const score = (await page.textContent("#dial .mid b")).trim(), letter = (await page.textContent("#sumLetter")).trim();
     const bars = await page.$$eval("#bars output", els => els.map(e => e.textContent.trim()));
     const wantBars = ["21 / 25", "10 / 20", "11 / 20", "12 / 20", "7 / 15"];
-    if (score === "61" && letter === "D" && JSON.stringify(bars) === JSON.stringify(wantBars)) ok(`sample handyman graded 61 (D), sections ${bars.join(", ")}`);
-    else bad(`sample handyman: got ${score} ${letter} [${bars.join(", ")}], expected 61 D [${wantBars.join(", ")}]`);
+    if (score === "61" && letter === "C" && JSON.stringify(bars) === JSON.stringify(wantBars)) ok(`sample handyman graded 61 (C), sections ${bars.join(", ")}`);
+    else bad(`sample handyman: got ${score} ${letter} [${bars.join(", ")}], expected 61 C [${wantBars.join(", ")}]`);
     const firstFix = (await page.textContent("#fixes li b")).trim();
     firstFix === "Let customers book online" ? ok("top fix is the biggest gain (online booking, +10)") : bad(`top fix: ${firstFix}`);
 

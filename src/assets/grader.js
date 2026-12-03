@@ -13,7 +13,7 @@
     s.setAttribute("class", "ic"); s.setAttribute("aria-hidden", "true");
     var u = document.createElementNS(ns, "use"); u.setAttribute("href", "#" + id); s.appendChild(u); return s;
   }
-  function tone(p) { return p >= 80 ? ["var(--ok)", "var(--ok-soft)"] : p >= 60 ? ["var(--warn)", "var(--warn-soft)"] : ["var(--fail)", "var(--fail-soft)"]; }
+  function tone(p) { return p >= 70 ? ["var(--ok)", "var(--ok-soft)"] : p >= 40 ? ["var(--warn)", "var(--warn-soft)"] : ["var(--fail)", "var(--fail-soft)"]; }
   function ring(pct, r, cls) {
     var v = pct == null ? "" : '<circle cx="60" cy="60" r="' + r + '" class="val" pathLength="100" stroke-dasharray="' + Math.max(0.01, pct) + ' 100" transform="rotate(-90 60 60)"/>';
     return '<svg viewBox="0 0 120 120" aria-hidden="true" class="' + cls + '"><circle cx="60" cy="60" r="' + r + '" class="trk"/>' + v + "</svg>";

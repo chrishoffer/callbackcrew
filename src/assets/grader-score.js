@@ -8,7 +8,7 @@
      Google profile 20 claimed 8, matches site 6, recent photos 3, recent post 3
      Reviews 20        rating up to 8, review count up to 8, asks after every job up to 4
      Missed calls 15   automatic text 15, voicemail + same-day call 7, call back later 3, nothing 0
-   Grades: A 90+, B 80+, C 70+, D 60+, F below 60.
+   Grades: A 85+, B 70+, C 55+, D 40+, F below 40 (bands set Dec 3, 2026 after scoring 222 real local shops).
    While some sections are unanswered, the score is the percent of points earned in the
    sections that are fully answered. */
 (function (root) {
@@ -86,10 +86,10 @@
     var per = CATS.map(function (cat) { var s = catScore(ans, cat); if (!s.open) { got += s.pts; max += cat.max; done++; } return s; });
     return { per: per, done: done, pct: max ? Math.round(got / max * 100) : null, all: done === CATS.length, got: got };
   }
-  function letter(p) { return p >= 90 ? "A" : p >= 80 ? "B" : p >= 70 ? "C" : p >= 60 ? "D" : "F"; }
+  function letter(p) { return p >= 85 ? "A" : p >= 70 ? "B" : p >= 55 ? "C" : p >= 40 ? "D" : "F"; }
   function verdict(p) {
-    return p >= 90 ? "Easy to find, book and call back" : p >= 80 ? "In good shape, with a few leaks" : p >= 70 ? "Solid, but calls are slipping through"
-      : p >= 60 ? "Leaving calls on the table" : "Hard to find and hard to book";
+    return p >= 85 ? "Easy to find, book and call back" : p >= 70 ? "In good shape, with a few leaks" : p >= 55 ? "Good work, but some calls are slipping through"
+      : p >= 40 ? "Good work, but customers have to work to reach you" : "Good work, but customers can't easily reach you";
   }
   function fixes(ans) {
     var list = [];

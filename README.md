@@ -77,6 +77,11 @@ node tests/phase3.js
 Lead capture in dry run: a report card lead from the real page, the CSV backup, the logged email and HubSpot submission, spam guards, and 403s for `leads/`, `config.php` and `.env`.
 
 ```bash
+node tests/calibration.test.js
+```
+Report card grades against 28 real local shops (totals only, no names): a typical well-reviewed shop should land at C or D, a well-run one at B, and no verdict should insult a good business.
+
+```bash
 node tests/phase4.js
 ```
 Client intake: labels, no password fields, required-field errors, the password guard (browser and server), a full intake in dry run, and the intake-to-config converter.
