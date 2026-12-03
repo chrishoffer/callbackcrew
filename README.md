@@ -114,6 +114,7 @@ Forms email each lead to `LEAD_INBOX` and save a backup row in `leads/<form>.csv
 | `tools/dev-router.php` | Local preview: mirrors `.htaccess` blocking for `php -S` |
 | `tools/preview.py` | Single-file preview copies of built pages, for viewing in the app |
 | `tools/report/` | Monthly report builder and the fictional sample CSV |
+| `tools/check_site.py` | Checks a real business's public website (2 page requests at most) and makes a pre-filled report card; results stay outside the project |
 | `tools/intake_to_client.py` | Turns an intake form row into a draft client config |
 | `docs/` | Lead follow-up (HubSpot), onboarding checklist, HighLevel client setup, monthly report |
 | `dist/` | Build output (not committed) |

@@ -125,7 +125,7 @@
       var o = C[k].opts.filter(function (x) { return x[1] === r.preset[k]; })[0]; if (o) ansLabel[k] = o[0];
     });
     $("repTitle").textContent = r.source === "example" ? "The full report card (made-up example)" : "Report card for " + r.name;
-    $("repNote").textContent = r.source === "example"
+    $("repNote").textContent = r.note ? r.note : r.source === "example"
       ? "This example shows how the grade works. Start your own at the top of the page and every question here becomes yours to answer."
       : "Tap an answer for each question. Your grade updates as you go. Only you see your answers until you ask for the full report.";
     update(null);
@@ -188,6 +188,26 @@
   });
   $("editLead").addEventListener("click", function () { $("leadDone").hidden = true; $("leadForm").hidden = false; });
 
-  load(EXAMPLE);
+  // ---- optional pre-filled start (used for Chris's private test copies; ignored if missing or malformed)
+  // window.CC_PREFILL = { name, trade, town, answers: { tap: true, book: "form", ... }, note }
+  function prefill() {
+    var p = window.CC_PREFILL;
+    if (!p) {
+      var m = /^#prefill=([A-Za-z0-9_-]+)$/.exec(location.hash || "");
+      if (m) { try { p = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { p = null; } }
+    }
+    if (!p || typeof p.name !== "string" || !p.name.trim()) return false;
+    var preset = {};
+    Object.keys(p.answers || {}).forEach(function (k) {
+      if (!C[k]) return;
+      var v = p.answers[k], allowed = C[k].opts.some(function (o) { return o[1] === v; });
+      if (allowed) preset[k] = v;
+    });
+    load({ source: "self", name: p.name.trim().slice(0, 120), trade: String(p.trade || "Handyman").slice(0, 40), town: String(p.town || "").slice(0, 60),
+      preset: preset, note: p.note ? String(p.note).slice(0, 400) : null });
+    $("gName").value = p.name.trim().slice(0, 120); $("gTown").value = String(p.town || "").slice(0, 60);
+    return true;
+  }
+  if (!prefill()) load(EXAMPLE);
   window.CCGraderUI = { load: load, answers: function () { return ans; } };
 })();
