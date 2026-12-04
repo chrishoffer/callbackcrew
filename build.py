@@ -322,7 +322,7 @@ def fresh_dir(path):
 
 
 def make_zip(name):
-    """Upload zip: index.html at the top level. Never includes .env, leads or logs."""
+    """Upload zip: index.html at the top level. Never includes .env, leads, the check cache or logs."""
     site = os.path.join(DIST, name)
     zpath = os.path.join(DIST, f"{name}-upload.zip")
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
@@ -330,7 +330,7 @@ def make_zip(name):
             for f in sorted(files):
                 full = os.path.join(dirpath, f)
                 rel = os.path.relpath(full, site)
-                if f == ".env" or (rel.startswith("leads" + os.sep) and f != ".htaccess") or f.endswith((".csv", ".log")):
+                if f == ".env" or (rel.startswith(("leads" + os.sep, "check-cache" + os.sep)) and f != ".htaccess") or f.endswith((".csv", ".log")):
                     continue
                 z.write(full, rel)
     return zpath
@@ -400,12 +400,15 @@ def build_marketing(ctx):
 
 def copy_forms(out, ctx):
     forms = os.path.join(SRC, "forms")
-    for f in ["send.php", ".htaccess"]:
+    for f in ["send.php", "check.php", ".htaccess"]:
         shutil.copy2(os.path.join(forms, f), os.path.join(out, f))
     with open(os.path.join(out, "config.php"), "w", encoding="utf-8") as f:
         f.write(render_full(read(os.path.join(forms, "config.php")), ctx, "forms/config.php"))
     os.makedirs(os.path.join(out, "leads"), exist_ok=True)
     shutil.copy2(os.path.join(forms, "leads", ".htaccess"), os.path.join(out, "leads", ".htaccess"))
+    # check.php's 24-hour cache and check log (blocked from the web, like leads/)
+    os.makedirs(os.path.join(out, "check-cache"), exist_ok=True)
+    shutil.copy2(os.path.join(forms, "check-cache", ".htaccess"), os.path.join(out, "check-cache", ".htaccess"))
 
 
 # ---------------------------------------------------------------- client sites

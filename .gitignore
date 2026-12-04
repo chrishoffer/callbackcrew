@@ -9,6 +9,9 @@
 # lead data and logs, anywhere
 leads/*.csv
 leads/*.log
+check-cache/*.json
+check-cache/*.log*
+check-cache/*.tmp
 *.zip
 
 # OS / editor
