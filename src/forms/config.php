@@ -15,7 +15,12 @@
 if (!defined('CC_FORMS')) { http_response_code(403); exit; }
 
 function cc_load_env(): array {
-    foreach ([dirname(__DIR__) . '/.env', __DIR__ . '/.env'] as $path) {
+    // The folder above is only used when it is off the web: never when it is, or sits inside,
+    // a public_html folder (for example a subdomain at public_html/check, where the folder above
+    // is another site's public folder). Then only the .env beside this file counts.
+    $paths = [__DIR__ . '/.env'];
+    if (!preg_match('~(^|[/\\\\])public_html([/\\\\]|$)~i', dirname(__DIR__))) array_unshift($paths, dirname(__DIR__) . '/.env');
+    foreach ($paths as $path) {
         if (!is_file($path) || !is_readable($path)) continue;
         $env = [];
         foreach (file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {

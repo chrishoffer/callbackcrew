@@ -38,7 +38,10 @@ Pick one.
 1. In your SiteGround account, go to **Websites** → **New Website**.
 2. Choose **Existing Domain** if you bought the domain elsewhere, or **New Domain** to buy it here. (Buying costs money, so it's your call.)
 3. When asked what to build, choose **Start New Website**, then **Skip** the WordPress install **[to confirm in your account]**.
-4. If you bought the domain elsewhere, point its nameservers to the two SiteGround nameservers shown on screen. That can take a few hours to start working.
+4. If you bought the domain elsewhere, point its nameservers to the two SiteGround nameservers shown on screen. It can take a few hours to start working.
+5. **Wait until the domain opens a SiteGround page in your browser** before step 2. The free certificate can't be issued until the domain points at SiteGround.
+
+If the domain already has email (for example a customer's `info@` address), moving the nameservers can stop that email. Before you switch, ask Claude to help you copy the email (MX) records, or point just the domain's A record at SiteGround instead **[to confirm with SiteGround support]**.
 
 The site's files go in its **public_html** folder.
 
@@ -52,7 +55,7 @@ The site's files go in its **public_html** folder.
 
 ## 2. Turn on HTTPS first
 
-Do this before uploading anything. The customer sites send visitors to `https://`, and that only works once the certificate is in.
+Do this before uploading anything, once the domain opens a SiteGround page (step 1). The customer sites send visitors to `https://`, and that only works once the certificate is in.
 
 1. In **Site Tools**, go to **Security** → **SSL Manager**.
 2. Pick the domain or subdomain, choose **Let's Encrypt**, and click **Get**.
@@ -63,10 +66,10 @@ Do this before uploading anything. The customer sites send visitors to `https://
 
 ## 3. Check the PHP version
 
-The forms need PHP 8.1 or newer.
+The forms need PHP 8 or newer.
 
 1. In **Site Tools**, go to **Devs** → **PHP Manager**.
-2. If the version is below 8.1, click the pencil icon and pick **Managed PHP**, or the newest 8.x listed.
+2. If the version starts with 7, click the pencil icon and pick **Managed PHP**, or the newest 8.x listed.
 
 ---
 
@@ -103,9 +106,11 @@ This one small file holds the lead inbox, the from address and your Google key. 
 **Where to put it:**
 
 1. In File Manager, go to the folder that holds the site's files (from step 5).
-2. Go **up one level**. Look at that folder's name.
-   - **If it's NOT called public_html** (usual for a new domain, option A): put `.env` here. That's the safest spot, since the web can't reach it at all.
-   - **If it IS called public_html** (usual for a subdomain, option B): don't put it there, because that's another website's public folder. Go back down into the site's own folder and put `.env` there instead. The site's `.htaccess` blocks anyone from opening it.
+2. Look at the name of that folder (the one with `index.html` in it).
+   - **If it's called public_html** (usual for a new domain, option A): go **up one level** and put `.env` there. That's the safest spot, since the web can't reach it at all.
+   - **If it's called anything else** (usual for a subdomain or a folder, option B, for example `public_html/check`): put `.env` right there, next to `index.html`. The folder above is part of another website, so it's not safe. The site's `.htaccess` blocks anyone from opening `.env` here.
+
+   The site follows the same rule. It only reads a `.env` from the folder above when that folder isn't inside a public_html folder, so a stray `.env` belonging to another site is never used.
 
 **Make the file:**
 
@@ -147,10 +152,11 @@ Use your phone for at least the first two checks.
 - [ ] **Private files are blocked.** In your browser, open each of these on your domain. Each one should show **403 Forbidden**, not the file:
   - `/.env` (only if you put `.env` in the site's own folder)
   - `/config.php`
+  - `/leads/grader.csv` (this one holds people's details, so it matters most)
   - `/leads/dry-run.log`
   - `/check-cache/`
 
-  If any of them shows the file, stop and tell Claude. Don't switch to live yet.
+  If any of them shows the file, stop and tell Claude, and don't switch to live yet. One possible cause is SiteGround's NGINX Direct Delivery, which can serve files without reading `.htaccess` **[to confirm in your account]**. Turning it off under **Speed** → **Caching** should fix it. Then try the list again.
 
 ---
 
@@ -171,8 +177,8 @@ Then add the site to HubSpot's lead follow-up ([lead-follow-up.md](lead-follow-u
 
 Each customer site is its own zip, named after the customer, for example `dent-ridge-upload.zip`. Ask Claude for it once the customer's details are in.
 
-1. **Domain:** the customer buys their own domain, and you help them connect it. Add it to your SiteGround account as a new website (step 1, option A).
-2. **HTTPS first (step 2). This matters.** Customer sites send every visitor to `https://`. If you upload before the certificate is active, the site won't open.
+1. **Domain:** the customer buys their own domain, and you help them connect it. Add it to your SiteGround account as a new website (step 1, option A). Mind their existing email when you switch the domain over (see step 1).
+2. **HTTPS first (step 2), once the domain opens a SiteGround page. This matters.** Customer sites send every visitor to `https://`. If you upload before the certificate is active, the site won't open.
 3. **Upload and extract the zip** (step 5). Customer sites have no forms on your server. Booking and text-back run through HighLevel, so there's **no .env, no mailbox and no PHP setup**.
 4. **Test:**
    - every page opens on your phone with the padlock
@@ -187,26 +193,30 @@ The HighLevel side is in [highlevel-client-setup.md](highlevel-client-setup.md).
 ## 10. Updating a site later
 
 1. Ask Claude for a fresh upload zip.
-2. Upload it to the same folder and **Extract**. Click **Overwrite** if asked.
-3. Your `.env`, your saved leads and the check cache stay as they are. The zip never contains them.
+2. Upload it to the same folder and **Extract**. Click **Overwrite** if asked. Then delete the zip.
+3. Your `.env`, your saved leads and the check cache stay as they are. The zip never contains them. A page that was removed from the site stays on the server until you delete it; Claude will tell you when that's needed.
 4. If changes don't show, go to **Speed** → **Caching** in Site Tools and click **Flush Cache** **[to confirm in your account]**.
 
 ---
 
 ## Good to know
 
-- **Saved leads:** every lead is also saved to a spreadsheet file in the `leads` folder (`grader.csv`, `contact.csv`). Download it from File Manager anytime. Only you can open it there; the web can't.
+- **Saved leads:** every lead is also saved to a spreadsheet file in the `leads` folder (`grader.csv` for the report card, `contact.csv` for the contact form, `intake.csv` for new-customer intake). Download it from File Manager anytime. Only you can open it there; the web can't.
 - **Spam protection:** a hidden field that bots fill in, a minimum time on the page, and a limit on how often one visitor can send.
-- **Website reading limits:** 6 checks per visitor every 10 minutes, and each site's result is saved for a day.
+- **Website reading limits:** 6 checks per visitor every 10 minutes, and each site's result is saved for a day (an hour if the site couldn't be reached, so a fix shows up sooner).
 - **Google costs:** the lookup stops itself at 900 a month, under Google's 1,000 free. To switch it off, delete the key in Google Cloud or blank `GOOGLE_PLACES_API_KEY` in `.env` ([google-lookup.md](google-lookup.md), section 7).
-- **HubSpot push** (optional, off): see [lead-follow-up.md](lead-follow-up.md). It only runs when `HUBSPOT_PUSH_ENABLED=1` and `DRY_RUN=0`.
+- **HubSpot push** (optional, off): see [lead-follow-up.md](lead-follow-up.md). It sends only when `HUBSPOT_PUSH_ENABLED=1`, the portal and form IDs are filled in, and `DRY_RUN=0`. In dry run it's written to `dry-run.log` instead.
 
 ## If something's wrong
 
 | What you see | Likely cause | Fix |
 |---|---|---|
 | "The form isn't switched on yet" | `LEAD_INBOX` or `FROM_EMAIL` is blank, or `.env` is in the wrong folder | Check step 6. The file name must be exactly `.env`. |
-| "That didn't go through" | `FROM_EMAIL` isn't a real mailbox on this domain | Make it in step 4 and use that exact address. |
+| "That didn't go through" | The server couldn't send the email | Check `FROM_EMAIL` is the exact mailbox from step 4. If it still fails, set `DRY_RUN=1` and tell Claude. |
+| "Got it" shows, but no email arrives | The email bounced or went to spam, usually because `FROM_EMAIL` isn't a mailbox on this domain | Check spam. Make the mailbox in step 4 and use that exact address. The lead is still saved in `leads/grader.csv`. |
+| "Give it a few seconds and try again" | You sent twice within 30 seconds (spam guard) | Wait 30 seconds. |
+| "That's a lot of checks in a short time" | More than 6 website checks in 10 minutes from your connection | Wait 10 minutes. |
+| The lead log shows the wrong inbox | A different `.env` is being read | Check step 6: one `.env`, in the right folder. |
 | The site won't open, or says "too many redirects" | HTTPS isn't active yet | Finish step 2, then wait a few minutes. |
 | The report card always asks about the website | The site couldn't read that website (some block robots), or the address was mistyped | Try another site. If none work, tell Claude. |
 | Google answers never fill in | No key, a typo in the key, or the monthly cap was reached | Re-paste the key. Check Google Cloud → Places API (New) → Metrics. |

@@ -73,7 +73,7 @@ Tools: HighLevel runs the customer's text-back, review requests and booking (see
 
 | Day | Step | Owner | Done when |
 |---|---|---|---|
-| 6 | Upload the zip Claude sent to SiteGround in File Manager, point the domain, install SSL, then turn on https (Phase 7 deploy steps) | Chris | Site loads on https on a phone |
+| 6 | Point the domain at SiteGround (copy the customer's email records first), wait until it opens, install SSL, then upload the zip Claude sent in File Manager ([deploy-siteground.md](deploy-siteground.md), section 9) | Chris | Site loads on https on a phone |
 | 6 | Put the website address on the Google profile | Chris | Profile links to the new site |
 
 ## Day 7: go-live test

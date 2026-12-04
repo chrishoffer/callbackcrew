@@ -5,7 +5,8 @@
    with PHP's built-in server behind tools/dev-router.php (which mirrors the .htaccess rules):
 
      Layout 1 "own website":  www/site/.env  +  www/site/public_html/<zip contents>
-     Layout 2 "subdomain inside another site": public_html/check/<zip contents> + .env in check/
+     Layout 2 "subdomain inside another site": public_html/check/<zip contents> + .env in check/,
+               plus a decoy .env in public_html (another site's) that must never be read
 
    a  every zip has index.html, .htaccess and (marketing) send.php/check.php at the top level,
       and no .env, leads, logs, cache files, markdown or private client files
@@ -82,6 +83,7 @@ async function sendLead(port) {
     const env = (inbox) => ["LEAD_INBOX=" + inbox, "FROM_EMAIL=check@example.com", "FROM_NAME=Test", "DRY_RUN=1", "GOOGLE_PLACES_API_KEY=", ""].join("\n");
     fs.writeFileSync(path.join(L1, ".env"), env("layout1@example.com"));   // one folder above public_html
     fs.writeFileSync(path.join(L2, ".env"), env("layout2@example.com"));   // same folder (subdomain case)
+    fs.writeFileSync(path.join(L2pub, ".env"), env("decoy@example.com"));  // another site's .env in the main public_html: must be ignored
 
     // fixture business site for the website check: the sample client site
     const CL = path.join(tmp, "client"); fs.mkdirSync(CL);
@@ -124,13 +126,15 @@ async function sendLead(port) {
     check(s1.json.ok === true && log1.includes("layout1@example.com"), ".env one folder above public_html is used (dry-run lead logged to its inbox)");
     const s2 = await fetch(`http://127.0.0.1:${P2}/check/send.php`, { method: "POST", body: new URLSearchParams({ form: "contact", name: "Phase 7 Test", email: "p7@example.com", phone: "513-555-0100", message: "Deploy kit test (fictional)", website: "", elapsed: "9" }) }).then(r => r.json()).catch(() => ({}));
     const log2 = fs.existsSync(path.join(L2, "leads", "dry-run.log")) ? fs.readFileSync(path.join(L2, "leads", "dry-run.log"), "utf8") : "";
-    check(s2.ok === true && log2.includes("layout2@example.com"), ".env in the site's own folder is used when there is none above (subdomain case)");
+    check(s2.ok === true && log2.includes("layout2@example.com") && !log2.includes("decoy@"), ".env in the site's own folder is used, and another site's .env in the public_html above is ignored (subdomain case)");
 
     // ---------------------------------------------------------------- d. protected files
-    const blocked = ["/config.php", "/.env", "/.htaccess", "/leads/", "/leads/dry-run.log", "/leads/contact.csv", "/leads/.htaccess", "/check-cache/", "/check-cache/check.log"];
+    fs.writeFileSync(path.join(L1pub, "leads", "grader.csv"), "name,email\nFictional,f@example.com\n");
+    fs.writeFileSync(path.join(L2, "leads", "grader.csv"), "name,email\nFictional,f@example.com\n");
+    const blocked = ["/config.php", "/.env", "/.htaccess", "/leads/", "/leads/dry-run.log", "/leads/contact.csv", "/leads/grader.csv", "/leads/.htaccess", "/check-cache/", "/check-cache/check.log"];
     const notBlocked = [];
     for (const p of blocked) { const r = await get(P1, p); if (r.status !== 403) notBlocked.push(`${p} ${r.status}`); }
-    for (const p of ["/check/.env", "/check/config.php", "/check/leads/dry-run.log"]) { const r = await get(P2, p); if (r.status !== 403) notBlocked.push(`${p} ${r.status}`); }
+    for (const p of ["/check/.env", "/check/config.php", "/check/leads/dry-run.log", "/check/leads/grader.csv", "/.env"]) { const r = await get(P2, p); if (r.status !== 403) notBlocked.push(`${p} ${r.status}`); }
     check(notBlocked.length === 0, `settings, leads, logs and cache are blocked (403)${notBlocked.length ? ": " + notBlocked.join(", ") : ""}`);
     for (const r of [await get(P1, "/config.php"), await get(P2, "/check/.env")])
       check(!/LEAD_INBOX|layout\d@/.test(r.text), "no settings text is ever served");

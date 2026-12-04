@@ -19,7 +19,7 @@ You never need the terminal. You do the clicks in your own accounts; Claude does
 3. **HighLevel:** set up each client's sub-account, phone number, texting registration, booking calendar, text-back and review requests: [docs/highlevel-client-setup.md](docs/highlevel-client-setup.md). Export each client's numbers once a month.
 4. **Google:** keep up each client's Google Business Profile and copy their review link.
 5. **Stripe:** make the products and Payment Links yourself.
-6. **Google lookup (optional):** the report card now reads the visitor's own website on its own and fills in the website and booking answers. The Google part (star rating, review count, phone match) stays off until you make your own Google key and hand it over through the secure form: [docs/google-lookup.md](docs/google-lookup.md).
+6. **Google lookup (optional):** the report card now reads the visitor's own website on its own and fills in the website and booking answers. The Google part (star rating, review count, phone match) stays off until you make your own Google key and paste it into the site's settings file on SiteGround yourself: [docs/google-lookup.md](docs/google-lookup.md), [docs/deploy-siteground.md](docs/deploy-siteground.md).
 7. **The chat:** drop files into the chat with Claude (the intake CSV, the monthly HighLevel export) and paste in anything Claude needs (review link, booking embed code, a new price).
 
 ### What you ask Claude for
@@ -91,6 +91,11 @@ Client intake: labels, no password fields, required-field errors, the password g
 node tests/phase5.js
 ```
 Monthly report: recounts the sample CSV independently, checks every number on the page traces to it, one printed page, plus a messy export, a totals-only file and an empty month.
+
+```bash
+node tests/phase6.js
+```
+Billing: no card fields anywhere; buy buttons point only at Stripe Payment Link placeholders on the private start page.
 
 ```bash
 node tests/phase7.js
