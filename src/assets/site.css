@@ -287,12 +287,28 @@ fieldset legend { padding: 0; margin-bottom: 8px; }
 .bar output { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink2); white-space: nowrap; }
 .bar output.todo { color: var(--pri); font-weight: 600; }
 .ex-note { font-size: 14px; color: var(--warn); background: var(--warn-soft); border-radius: var(--r-sm); padding: 8px 12px; font-weight: 500; }
+/* website check: field, progress list on the summary card, found-on-your-site chips, question groups */
+.g-site .hint { margin: 0; }
+.g-nosite { grid-template-columns: 22px auto; justify-content: start; margin-top: 2px; }
+.inp input:disabled { background: var(--soft); color: var(--mute); }
+.g-check { display: grid; gap: 4px; }
+.g-check-h { font-family: var(--head); font-weight: 600; font-size: 17px; color: var(--ink); }
+.g-check-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.g-check-list .ck { padding-top: 10px; }
+.g-check-list .ck:first-child { border-top: 0; }
+.ck .st.wait { animation: g-wait 1.2s ease-in-out infinite; }
+@keyframes g-wait { 50% { opacity: .45; } }
+.found { display: inline-flex; gap: 5px; align-items: flex-start; font-size: 13px; line-height: 1.35; color: var(--ink2); background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 3px 9px; margin-top: 5px; overflow-wrap: anywhere; max-width: 100%; }
+.found .ic { width: 13px; height: 13px; flex: none; margin-top: 2px; }
+.cat-group + .cat-group { margin-top: clamp(28px, 4vw, 40px); }
+.grp-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 14px; }
+.grp-s { color: var(--ink2); margin: -6px 0 14px; font-size: 15px; }
 
 .cats { display: grid; gap: 16px; }
 .cat { display: grid; gap: 14px; align-content: start; }
 .cat .ch { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
 .cat .ch .ci { width: 44px; height: 44px; border-radius: 12px; background: var(--pri-soft); color: var(--pri); display: grid; place-items: center; }
-.cat .ch h3 { font-size: 21px; }
+.cat .ch h3, .cat .ch h4 { font-size: 21px; }
 .cat .ch p { font-size: 14px; color: var(--mute); }
 .mini { position: relative; width: 60px; height: 60px; }
 .mini svg { width: 100%; height: 100%; display: block; }

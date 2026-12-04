@@ -10,19 +10,26 @@
       <div class="card lift g-start">
         <h2>Start your report card</h2>
         <form id="gStartForm" class="form" novalidate>
+          <div class="hp" aria-hidden="true"><label for="gHp">Leave this empty</label><input id="gHp" name="website" type="text" tabindex="-1" autocomplete="off"></div>
           <div class="inp"><label for="gName">Business name</label><input id="gName" name="gName" type="text" autocomplete="organization" required></div>
+          <div class="inp g-site">
+            <label for="gSite">Your website</label>
+            <input id="gSite" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="yourbusiness.com" aria-describedby="gSiteHint">
+            <p class="hint" id="gSiteHint">Like yourbusiness.com. We read its public pages and answer the website questions for you.</p>
+            <label class="consent g-nosite" for="gNoSite"><input id="gNoSite" name="noSite" type="checkbox"><span>No website yet</span></label>
+          </div>
           <div class="field-row two-col">
             <div class="inp"><label for="gTrade">What you do</label>
               <select id="gTrade" name="gTrade"><option>Handyman</option><option>Home repair</option><option>Carpentry</option><option>Painting</option><option>Plumbing</option><option>Electrical</option><option>HVAC</option><option>Roofing</option><option>Other trade</option></select></div>
             <div class="inp"><label for="gTown">Town or neighborhood <span class="hint">(optional)</span></label><input id="gTown" name="gTown" type="text" placeholder="Westwood" autocomplete="address-level2"></div>
           </div>
-          <button class="btn btn-pri" type="submit">Grade my business<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <button class="btn btn-pri" type="submit" id="gGo">Grade my business<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
           <p class="formnote err" id="gStartNote" role="status"></p>
         </form>
-        <p class="small muted">No sign-up. You answer a few yes-or-no questions; nothing is looked up or sent until you ask for the full report.</p>
+        <p class="small muted">No sign-up. We'll read your website and grade it in a few seconds, then you answer a few quick questions only you know. Nothing is posted or sent to anyone until you ask for the full report.</p>
       </div>
 
-      <aside class="card lift sum" aria-live="polite" aria-label="Your grade">
+      <aside class="card lift sum" id="sumCard" aria-live="polite" aria-label="Your grade" tabindex="-1">
         <div class="hd"><b id="sumName">Example Handyman Co.</b><span id="sumMeta">Handyman · Westwood</span></div>
         <p class="ex-note" id="sumEx">Made-up example. Start your own to see your grade.</p>
         <div class="sum-big">
@@ -34,6 +41,10 @@
           </div>
         </div>
         <div class="bars" id="bars"></div>
+        <div class="g-check" id="gCheck" hidden>
+          <p class="g-check-h" id="gCheckH"></p>
+          <ul class="g-check-list" id="gCheckList"></ul>
+        </div>
       </aside>
     </div>
   </div>
@@ -45,7 +56,15 @@
       <h2 id="repTitle">The full report card</h2>
       <p id="repNote">Tap an answer for each question. Your grade updates as you go.</p>
     </div>
-    <div class="cats" id="cats"></div>
+    <div class="cat-group" id="grpSite">
+      <h3 class="grp-h" id="grpSiteH">Website and booking</h3>
+      <p class="grp-s" id="grpSiteS" hidden></p>
+      <div class="cats" id="catsSite"></div>
+    </div>
+    <div class="cat-group" id="grpYou">
+      <h3 class="grp-h">A few things only you know <span class="chip pri" id="grpYouN"></span></h3>
+      <div class="cats" id="cats"></div>
+    </div>
   </div>
 </section>
 
@@ -150,6 +169,6 @@
   <div class="in"><div class="rubric">
     <h2 class="ft-h" style="font-size:17px">How the grade works</h2>
     <p>Five sections add up to 100: website 25, online booking 20, Google profile 20, reviews 20, missed-call follow-up 15. Letter grades: A is 85 and up, B 70, C 55, D 40, F below 40. While some sections are still open, your score is the share of points earned in the sections you've finished.</p>
-    <p>Everything here is self-graded: we don't look up your business, read your Google profile or check your site automatically. The full report is done by hand.</p>
+    <p>If you give us your website, we read its public pages to answer the website and booking questions, and you can change any answer. We don't look up your Google profile or reviews: you answer those yourself. The full report is done by hand.</p>
   </div></div>
 </section>

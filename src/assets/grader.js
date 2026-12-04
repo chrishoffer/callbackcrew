@@ -1,4 +1,7 @@
-/* report card: page behavior (self-graded; no lookups, no Google API).
+/* report card: page behavior.
+   If the visitor gives a website, check.php reads its public pages (CC.check in site.js) and
+   pre-sets the website and booking answers, with what it found shown under each one. Everything
+   else is self-graded: no Google lookups. Any answer can still be changed by tapping.
    Needs grader-score.js (window.CCGrade) and site.js (window.CC). */
 (function () {
   "use strict";
@@ -19,14 +22,15 @@
     return '<svg viewBox="0 0 120 120" aria-hidden="true" class="' + cls + '"><circle cx="60" cy="60" r="' + r + '" class="trk"/>' + v + "</svg>";
   }
 
-  var cur = null, ans = {}, ansLabel = {};
+  var cur = null, ans = {}, ansLabel = {}, checking = false;
   var EXAMPLE = { source: "example", name: "Example Handyman Co.", trade: "Handyman", town: "Westwood",
     preset: { hasSite: true, tap: true, cta: false, text: false, hrs: true, https: true, book: "form", gclaim: true, gmatch: false, gphotos: false, gposts: false, rating: "a", count: "c", askrev: "some", follow: "later" } };
 
   // ---- render
   function renderSummary(t) {
     $("sumName").textContent = cur.name;
-    $("sumMeta").textContent = cur.trade + (cur.town ? " · " + cur.town : "");
+    $("sumMeta").textContent = cur.trade + (cur.town ? " · " + cur.town : "") + (cur.readable ? " · " + cur.site : "");
+    $("gCheck").hidden = true; $("dial").parentNode.hidden = false; $("bars").hidden = false;
     var d = $("dial"), col = t.pct == null ? null : tone(t.pct);
     d.innerHTML = ring(t.pct, 52, "");
     d.style.setProperty("--c", col ? col[0] : "var(--pri)");
@@ -58,10 +62,21 @@
     if (c.pts) { var o = c.opts.filter(function (x) { return String(x[1]) === String(v); })[0]; return c.label + ": " + (o ? o[0].toLowerCase() : ""); }
     return v === true ? c.label : (c.no || "Not yet: " + c.label.charAt(0).toLowerCase() + c.label.slice(1));
   }
+  function stIcon(st) { return icon(st === "y" ? "i-check" : st === "q" ? "i-q" : st === "p" ? "i-warn" : "i-x"); }
+  // what the site check found, worded by what the check answered (not by a later tap)
+  function foundText(k) {
+    if (!cur.readable || !cur.auto || cur.auto[k] === undefined) return "";
+    var v = cur.auto[k], ev = (cur.found && cur.found[k]) || "", yes = v === true || v === "sched" || v === "form";
+    if (yes) return "Found on your site" + (ev ? ": " + ev : "");
+    return ev ? "Checked your site: " + ev : "Not found on the pages we read";
+  }
   function row(k, st, label, sub, pts, askable) {
     var r = el("div", "ck"), s = el("span", "st " + st);
-    s.appendChild(icon(st === "y" ? "i-check" : st === "q" ? "i-q" : st === "p" ? "i-warn" : "i-x")); r.appendChild(s);
-    var tx = el("div", "tx"); tx.appendChild(el("b", "", label)); if (sub) tx.appendChild(el("small", "", sub)); r.appendChild(tx);
+    s.appendChild(stIcon(st)); r.appendChild(s);
+    var tx = el("div", "tx"); tx.appendChild(el("b", "", label)); if (sub) tx.appendChild(el("small", "", sub));
+    var ft = foundText(k);
+    if (ft) { var f = el("span", "found"); f.appendChild(icon("i-search")); f.appendChild(document.createTextNode(ft)); tx.appendChild(f); }
+    r.appendChild(tx);
     r.appendChild(el("span", "pts", pts));
     if (askable) {
       var a = el("div", "ask"); a.setAttribute("role", "group"); a.setAttribute("aria-label", C[k].q);
@@ -76,22 +91,39 @@
     }
     return r;
   }
+  // website + booking go in the first group; the rest are "a few things only you know"
+  var SITE_CATS = ["site", "book"];
+  function openIn(cats) {
+    var n = 0;
+    CATS.forEach(function (cat) { if (cats.indexOf(cat.k) >= 0) cat.checks.forEach(function (k) { if (G.needs(ans, k)) n++; }); });
+    return n;
+  }
+  function openAll() { return openIn(CATS.map(function (c) { return c.k; })); }
+  function quick(n) { return n + (n === 1 ? " quick question" : " quick questions"); }
   function renderCats(t) {
-    var wrap = $("cats"), editable = cur.source !== "example"; wrap.textContent = "";
+    var editable = cur.source !== "example";
+    $("cats").textContent = ""; $("catsSite").textContent = "";
+    $("grpSiteH").textContent = cur.readable ? "What we found on " + cur.site : "Website and booking";
+    $("grpSiteS").hidden = !cur.readable;
+    $("grpSiteS").textContent = cur.readable ? "Filled in from your site. If we got one wrong, tap the right answer." : "";
+    var youOpen = openIn(["gbp", "rev", "miss"]), chip = $("grpYouN");
+    chip.hidden = !editable; chip.textContent = youOpen ? quick(youOpen) : "All answered";
     CATS.forEach(function (cat, i) {
+      var wrap = SITE_CATS.indexOf(cat.k) >= 0 ? $("catsSite") : $("cats");
       var s = t.per[i], card = el("article", "card cat" + (cat.k === "miss" ? " wide" : ""));
       var ch = el("div", "ch"), ci = el("span", "ci"); ci.appendChild(icon(cat.icon)); ch.appendChild(ci);
-      var hd = el("div"); hd.appendChild(el("h3", "", cat.name)); hd.appendChild(el("p", "", cat.sub)); ch.appendChild(hd);
+      var hd = el("div"); hd.appendChild(el("h4", "", cat.name)); hd.appendChild(el("p", "", cat.sub)); ch.appendChild(hd);
       var mini = el("div", "mini"), p = s.open ? null : s.pts / cat.max * 100;
       mini.innerHTML = ring(p, 50, ""); if (p != null) mini.style.setProperty("--c", tone(p)[0]);
       mini.appendChild(el("div", "mid" + (s.open ? " todo" : ""), s.open ? s.open + " to\nanswer" : s.pts + "/" + cat.max));
       ch.appendChild(mini); card.appendChild(ch);
       cat.checks.forEach(function (k) {
         var c = C[k];
+        if (c.gate && cur.readable && ans.hasSite === true) return;   // we just read their site
         if (!c.gate && ans.hasSite === false && SITE_KEYS.indexOf(k) >= 0) { card.appendChild(row(k, "n", c.label, "Needs a website first", "0 / " + c.max, false)); return; }
         var v = ans[k], pt = G.ptsOf(ans, k);
         var st = v === undefined ? "q" : c.gate ? (v ? "y" : "n") : pt >= c.max ? "y" : pt > 0 ? "p" : "n";
-        card.appendChild(row(k, st, v === undefined ? c.label : labelFor(k, v), v === undefined ? c.q : "",
+        card.appendChild(row(k, st, v === undefined ? c.label : labelFor(k, v), v === undefined && !foundText(k) ? c.q : "",
           c.gate ? "" : (pt == null ? c.max + " pts" : pt + " / " + c.max), editable));
       });
       wrap.appendChild(card);
@@ -125,21 +157,108 @@
       var o = C[k].opts.filter(function (x) { return x[1] === r.preset[k]; })[0]; if (o) ansLabel[k] = o[0];
     });
     $("repTitle").textContent = r.source === "example" ? "The full report card (made-up example)" : "Report card for " + r.name;
-    $("repNote").textContent = r.note ? r.note : r.source === "example"
-      ? "This example shows how the grade works. Start your own at the top of the page and every question here becomes yours to answer."
-      : "Tap an answer for each question. Your grade updates as you go. Only you see your answers until you ask for the full report.";
+    var left = openAll(), tail = left ? " That leaves " + quick(left) + " only you can answer." : "";
+    var notes = {
+      example: "This example shows how the grade works. Start your own at the top of the page and every question here becomes yours to answer.",
+      read: "We read " + (r.pages && r.pages.length > 1 ? r.pages.length + " pages on " + r.site : "the home page of " + r.site) +
+        " and answered the website and booking questions for you." + tail,
+      nosite: "No website yet is a fine place to start. The website and booking sections stay at zero until you have one." +
+        (left ? " Answer the " + quick(left) + " below and your grade updates as you go." : ""),
+      fallback: sentence(r.reason) + " No problem: answer the website questions yourself below. Your grade updates as you go.",
+      self: "Tap an answer for each question. Your grade updates as you go. Only you see your answers until you ask for the full report."
+    };
+    $("repNote").textContent = r.note ? r.note : notes[r.source === "example" ? "example" : r.mode || "self"];
     update(null);
   }
+  function sentence(t) { t = String(t || "").trim(); return t && !/[.!?]$/.test(t) ? t + "." : t; }
 
   // ---- start your own
+  var noSite = $("gNoSite"), siteIn = $("gSite"), runId = 0;
+  noSite.addEventListener("change", function () { siteIn.disabled = noSite.checked; if (noSite.checked) $("gStartNote").textContent = ""; });
+  function goToFirstOpen() {
+    var q = document.querySelector("#report .ck .st.q"), target = q ? q.parentNode : $("report");
+    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: q ? "center" : "start" });
+    var b = q && q.parentNode.querySelector(".ask button");
+    if (b) b.focus({ preventScroll: true });
+  }
+  // the six things the site check answers, shown ticking in on the summary card
+  function showChecking(host) {
+    checking = true;
+    var card = $("sumCard"), list = $("gCheckList");
+    card.setAttribute("aria-busy", "true");
+    $("dial").parentNode.hidden = true; $("bars").hidden = true; $("sumEx").hidden = true;
+    $("gCheck").hidden = false;
+    $("gCheckH").textContent = "Reading " + host + "…";
+    list.textContent = "";
+    SITE_KEYS.forEach(function (k) {
+      var li = el("li", "ck"), st = el("span", "st q wait"); st.appendChild(stIcon("q")); li.appendChild(st);
+      var tx = el("div", "tx"); tx.appendChild(el("b", "", C[k].label)); tx.appendChild(el("small", "", "Looking"));
+      li.appendChild(tx); li.setAttribute("data-k", k); list.appendChild(li);
+    });
+    var r = card.getBoundingClientRect();
+    if (r.top < 0 || r.top > innerHeight - 120) card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }
+  function tickIn(res, done) {
+    var items = Array.prototype.slice.call(document.querySelectorAll("#gCheckList li")), i = 0;
+    $("gCheckH").textContent = "Read " + res.site + ". Here's what we found:";
+    function one(li) {
+      var k = li.getAttribute("data-k"), v = res.answers[k], pt = G.ptsOf(res.answers, k), c = C[k];
+      var st = v === undefined ? "q" : pt >= c.max ? "y" : pt > 0 ? "p" : "n";
+      var dot = li.querySelector(".st"); dot.className = "st " + st; dot.textContent = ""; dot.appendChild(stIcon(st));
+      li.querySelector("small").textContent = v === undefined ? "You'll answer this one" : st === "y" ? "Found" : st === "p" ? "Partly there" : "Not found";
+    }
+    if (reduce) { items.forEach(one); setTimeout(done, 150); return; }
+    (function step() {
+      if (i < items.length) { one(items[i++]); setTimeout(step, 110); } else setTimeout(done, 250);
+    })();
+  }
+  function endChecking() { checking = false; $("sumCard").setAttribute("aria-busy", "false"); }
+  function cleanAnswers(a) {
+    var out = { hasSite: true };
+    SITE_KEYS.forEach(function (k) {
+      if (!a || !(k in a)) return;
+      var v = a[k]; if (C[k].opts.some(function (o) { return o[1] === v; })) out[k] = v;
+    });
+    return out;
+  }
+
   $("gStartForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    var n = $("gName").value.trim();
-    if (!n) { $("gStartNote").textContent = "Add your business name to start."; $("gName").focus(); return; }
-    $("gStartNote").textContent = "";
-    load({ source: "self", name: n, trade: $("gTrade").value, town: $("gTown").value.trim() });
-    $("report").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-    var first = document.querySelector(".ask button"); if (first) first.focus({ preventScroll: true });
+    if (checking) return;
+    var n = $("gName").value.trim(), url = siteIn.value.trim(), none = noSite.checked;
+    var base = { source: "self", name: n, trade: $("gTrade").value, town: $("gTown").value.trim() };
+    var noteEl = $("gStartNote");
+    if (!n) { noteEl.textContent = "Add your business name to start."; $("gName").focus(); return; }
+    if (!none && url && !CC.looksLikeSite(url)) { noteEl.textContent = "That doesn't look like a web address. Try something like yourbusiness.com, or tick No website yet."; siteIn.focus(); return; }
+    noteEl.textContent = "";
+    if (none) { base.preset = { hasSite: false }; base.mode = "nosite"; load(base); goToFirstOpen(); return; }
+    if (!url) { base.mode = "self"; load(base); goToFirstOpen(); return; }
+
+    var host = CC.hostOf(url), me = ++runId;
+    base.site = host;
+    showChecking(host);
+    CC.check(url, $("gHp").value).then(function (res) {
+      if (me !== runId) return;
+      if (res.ok && res.readable) {
+        base.site = res.site || host;
+        tickIn({ site: base.site, answers: cleanAnswers(res.answers) }, function () {
+          endChecking();
+          var auto = cleanAnswers(res.answers);
+          base.mode = "read"; base.readable = true; base.preset = auto; base.auto = auto; base.found = res.found || {};
+          base.pages = res.pages || []; base.checked = res.checked || "";
+          load(base); goToFirstOpen();
+        });
+        return;
+      }
+      endChecking();
+      if (!res.ok && !res.busy) {
+        // the address itself was refused: let them fix it
+        if (cur) update(null);
+        noteEl.textContent = res.error; siteIn.focus(); return;
+      }
+      base.mode = "fallback"; base.reason = res.ok ? res.reason : res.error;
+      load(base); goToFirstOpen();
+    });
   });
 
   // ---- missed-call money
@@ -174,7 +293,7 @@
     var t = G.totals(ans), answers = Object.keys(ans).map(function (k) { return k + "=" + ans[k]; }).join("; ");
     $("lSend").disabled = true; note("Sending...");
     CC.post("grader", {
-      website: E.website.value, shop: cur.name, trade: cur.trade, town: cur.town || "",
+      website: E.website.value, shop: cur.name, trade: cur.trade, town: cur.town || "", site: cur.site || "",
       score: t.pct == null ? "" : t.pct, grade: t.pct == null ? "" : G.letter(t.pct), sections: t.done, answers: answers,
       name: name, phone: phone, email: email, prefer: pref, textOk: textOk ? "1" : "0"
     }).then(function (res) {

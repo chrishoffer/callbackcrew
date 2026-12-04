@@ -5,6 +5,8 @@
    Checks:
    1. every page at 375 px wide: no console errors, no sideways scroll, every field has a label
    2. the report card scores a sample handyman correctly (61, grade C) by clicking through it
+      (website box left blank, so nothing is checked and every question is answered by hand;
+      the automatic website check has its own test: tests/autograde.test.js)
    3. the grader and contact forms say "not switched on yet" while .env has no inbox
 */
 "use strict";
@@ -65,6 +67,8 @@ const bad = (m) => { console.log("FAIL " + m); failures++; };
     exampleScore.trim() === "50" ? ok("example report card on load shows 50") : bad(`example shows ${exampleScore}, expected 50`);
     await page.fill("#gName", "Sample Fix-It (fictional)");
     await page.fill("#gTown", "Delhi");
+    let siteChecks = 0;
+    page.on("request", r => { if (/check\.php/.test(r.url())) siteChecks++; });
     await page.click("#gStartForm button[type=submit]");
     const pick = async (q, label) => {
       await page.locator(`.ask[aria-label="${q}"] button`, { hasText: label }).first().click();
@@ -79,6 +83,7 @@ const bad = (m) => { console.log("FAIL " + m); failures++; };
     const wantBars = ["21 / 25", "10 / 20", "11 / 20", "12 / 20", "7 / 15"];
     if (score === "61" && letter === "C" && JSON.stringify(bars) === JSON.stringify(wantBars)) ok(`sample handyman graded 61 (C), sections ${bars.join(", ")}`);
     else bad(`sample handyman: got ${score} ${letter} [${bars.join(", ")}], expected 61 C [${wantBars.join(", ")}]`);
+    siteChecks === 0 ? ok("blank website box: no website check sent, questions answered by hand") : bad(`blank website box still sent ${siteChecks} website check(s)`);
     const firstFix = (await page.textContent("#fixes li b")).trim();
     firstFix === "Let customers book online" ? ok("top fix is the biggest gain (online booking, +10)") : bad(`top fix: ${firstFix}`);
 
