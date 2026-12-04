@@ -23,6 +23,8 @@ Every value Chris hasn't given yet. (`[PLACEHOLDER]` in docs means "any of these
 | `[STRIPE_PAYMENT_LINK_HANDYMAN]` | Stripe Payment Link, lower handyman tier (not live). Same rules as the standard link when it is: `start.html` and emails only | `src/config/site.json` `plans.handyman.stripe_link` | Phase 6 | open |
 | `[AGREEMENT_TERMS_URL]` | Web address of the agreement terms. Set once in Stripe (Settings → Public details → Terms of service) for the Payment Link's "agree to terms" checkbox; also the PandaDoc variable `[Agreement.TermsURL]`. Where the page lives is not decided | Stripe account settings; `docs/agreement-pandadoc.md` | Phase 6 | open, to confirm |
 | `[PROVIDER_LEGAL_NAME]` | Chris's legal business name for the agreement (the brand name isn't final). PandaDoc variable `[Sender.LegalName]` | `docs/agreement-draft.md`, `docs/agreement-pandadoc.md` | Phase 6 | open |
+| `GOOGLE_PLACES_API_KEY` | Chris's own Google key for the report card's Google lookup (Places API (New)). Secret, optional: **blank means the lookup is off** and the report card asks the Google questions. Chris makes it (`docs/google-lookup.md`) and hands it over through the secure form in the app, never in chat, email or code | **.env** (one folder above `public_html`) | Report card lookup (Dec 4, 2026) | optional, off |
+| `GOOGLE_PLACES_MONTHLY_CAP` | Most Google lookups per month; lookups stop when it's reached. `0` turns lookups off without removing the key | **.env** | Report card lookup (Dec 4, 2026) | default 900 (under Google's 1,000 free Enterprise calls a month) |
 
 ### Agreement merge fields (filled per customer)
 
@@ -71,4 +73,8 @@ Text or numbers that need Chris's decision or a source before going live. Listed
 | Days late before pausing service; price-change notice | agreement drafts, section 5 | Your call, then lawyer |
 | Who carries texting-law risk; data export and delete window on cancel; liability cap; governing law Ohio; taxes | agreement drafts, sections 9 to 12 | Lawyer |
 | PandaDoc variable names and the plan needed for templates, custom variables and redirect after signing | `docs/billing.md` section 7, `docs/agreement-pandadoc.md` | Check in PandaDoc; cost: check |
+| Google Places prices: rating, review count and phone bill Text Search at the Enterprise level, 1,000 free a month then about $35 per 1,000 (checked Dec 4, 2026); cap defaults to 900 | `docs/google-lookup.md` section 2 | Glance at Google's pricing page again when turning the lookup on |
+| Google Cloud menu names (project picker, Billing, APIs & Services, Credentials, Budgets & alerts) | `docs/google-lookup.md` | Menus change; check in your account |
+| Whether SiteGround gives the site a fixed outgoing IP (for the key's IP restriction) | `docs/google-lookup.md` section 4, step 13 | Ask SiteGround support |
+| After-hours test-call window (6 pm to 8:30 pm the business's time) | `docs/lead-follow-up.md` step 3a | Your call |
 | Address of the "start your plan" page (`start.html`) | `docs/billing.md`, `docs/agreement-pandadoc.md` | https://[DOMAIN]/start.html (built in Phase 6; sent only after signing) |

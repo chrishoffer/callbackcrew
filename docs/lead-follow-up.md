@@ -91,6 +91,7 @@ The person asked for the full report. Say thanks, set expectations, deliver the 
 | 1 | Right away | Email | Option B: automatic. Option A: you, from template |
 | 2 | Right away | Text from your phone (only if Texts OK = yes) | You |
 | 3 | Right away | Create a deal in *Report requested*, and a task "Build full report" due in `[REPORT_TURNAROUND]` | You (or automatic if your form automation can create tasks) |
+| 3a | Only if the lead email says "test call requested": the first evening after you get it, after their posted hours | One after-hours test call to their business number; note what happened on the deal (see "After-hours test call" below) | Chris, yourself (never Claude) |
 | 4 | When the report is done | Email the report; move the deal to *Report sent*; when sending, tick "Create a task to follow up" in 2 days | You |
 | 5 | 2 days later, if no reply or booking | Text or email (template) | You, from the task |
 | 6 | 5 days after that, if still nothing | Email (template), then mark the deal Lost: no response | You, from the task |
@@ -119,6 +120,37 @@ The person asked for the full report. Say thanks, set expectations, deliver the 
 > Hi Dale, it's Chris at Callback Crew. Got your report card request for Dent Ridge Handyman. Full report coming within `[REPORT_TURNAROUND]`. Reply STOP to opt out.
 
 *(Example names. About 150 characters with "2 business days": one segment.)*
+
+### Step 3a: after-hours test call (only if they asked)
+
+The report card offers a free after-hours test call ("Want us to test it?"). If they ticked yes, the lead email says **test call requested**. You make the call yourself, from your own phone. Claude never calls anyone.
+
+**The rules**
+- **Only businesses that asked.** No "test call requested", no call.
+- **One call.** Don't call back if nobody picks up. That's the answer you're testing.
+- **Between 6 pm and 8:30 pm their time** **[to confirm the window you prefer]**, and after the hours posted on their website or Google profile. If they're open until 7, call after 7.
+- **No texts** unless their Texts OK is yes. If their system texts you back, don't reply to it.
+- **Don't leave a sales pitch on voicemail.** Hang up at the beep, or leave the short line below.
+
+**Make the call**
+1. Check their posted hours on their website or Google profile.
+2. Call the business number from the report card, once, inside the window.
+3. Let it ring until something happens. Don't hang up early.
+4. Write down which one it was:
+   - **Rang out** (no answer, no voicemail)
+   - **Voicemail** (and whether the greeting gives another way to reach them)
+   - **Full mailbox**
+   - **Auto text back** (note how long it took and what it said)
+   - **Answered**
+5. Wait 10 minutes for a text back, if you haven't had one.
+6. Add a note on their deal in HubSpot: date, time, what happened, how many rings.
+7. Put it in the full report, in plain words. For example: "We called at 7:15 pm on a Tuesday. It rang 6 times and went to a full mailbox. A customer calling then couldn't leave a message."
+
+**If someone answers**
+> Hi, this is Chris with Callback Crew. Sorry to bother you. I'm testing how calls are handled after hours, for the free report you asked for. That's all I needed. Thanks, have a good night.
+
+**If you leave a voicemail (optional)**
+> Hi, it's Chris with Callback Crew. This was the after-hours test call for the free report you asked for. No need to call back. Thanks.
 
 ### Step 4: the report (you send this)
 Use the cover note from `reference/copy/outreach-drafts.md`, section 6. Short version:
@@ -202,6 +234,7 @@ The person wrote in directly, so they want to talk. Confirm fast and offer the c
 - [ ] Each template sent to yourself once to check names fill in.
 - [ ] For Option B: forms created, IDs in `.env`, one test lead in dry run (check `leads/dry-run.log`), then `DRY_RUN=0` and one real test lead with your own details. Confirm the contact appears in HubSpot with the `cc_` fields filled.
 - [ ] Opt-out check: if a test reply says STOP, Texts OK goes to no.
+- [ ] Test-call window picked (6 pm to 8:30 pm their time is the starting point, **[to confirm]**).
 
 ## Later, if HubSpot gets busier
 With more leads than you can follow up by hand, the upgrade that automates steps 3 to 6 is HubSpot's sequences or full workflows, which third-party pricing pages put on the Professional tier (around $90–100 per seat a month plus a one-time onboarding fee; **[to confirm on hubspot.com]**). Ask before buying; at a handful of leads a month, templates and tasks do the job.

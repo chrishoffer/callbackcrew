@@ -19,7 +19,8 @@ You never need the terminal. You do the clicks in your own accounts; Claude does
 3. **HighLevel:** set up each client's sub-account, phone number, texting registration, booking calendar, text-back and review requests: [docs/highlevel-client-setup.md](docs/highlevel-client-setup.md). Export each client's numbers once a month.
 4. **Google:** keep up each client's Google Business Profile and copy their review link.
 5. **Stripe:** make the products and Payment Links yourself.
-6. **The chat:** drop files into the chat with Claude (the intake CSV, the monthly HighLevel export) and paste in anything Claude needs (review link, booking embed code, a new price).
+6. **Google lookup (optional):** the report card now reads the visitor's own website on its own and fills in the website and booking answers. The Google part (star rating, review count, phone match) stays off until you make your own Google key and hand it over through the secure form: [docs/google-lookup.md](docs/google-lookup.md).
+7. **The chat:** drop files into the chat with Claude (the intake CSV, the monthly HighLevel export) and paste in anything Claude needs (review link, booking embed code, a new price).
 
 ### What you ask Claude for
 
@@ -116,5 +117,5 @@ Forms email each lead to `LEAD_INBOX` and save a backup row in `leads/<form>.csv
 | `tools/report/` | Monthly report builder and the fictional sample CSV |
 | `tools/check_site.py` | Checks a real business's public website (2 page requests at most) and makes a pre-filled report card; results stay outside the project |
 | `tools/intake_to_client.py` | Turns an intake form row into a draft client config |
-| `docs/` | Lead follow-up (HubSpot), onboarding checklist, HighLevel client setup, monthly report |
+| `docs/` | Lead follow-up (HubSpot), onboarding checklist, HighLevel client setup, monthly report, Google lookup setup |
 | `dist/` | Build output (not committed) |
