@@ -62,6 +62,7 @@ A lead with no email may not become a HubSpot contact through a form (HubSpot ma
    | Report card answers | `cc_report_answers` | Multi-line text |
    | Reach by | `cc_reach_by` | Dropdown: text, email, call |
    | Texts OK | `cc_texts_ok` | Dropdown: yes, no |
+   | Test call requested | `cc_test_call` | Dropdown: yes, no |
 2. **Deal pipeline** (so nothing falls through). CRM → Deals → pipeline settings. Stages: *Report requested → Report sent → Call booked → Proposal sent → Won / Lost*. Contact leads start at *Call booked* or skip deals until there's interest.
 3. **Meetings link** for 15-minute calls. Sales (or Library) → Meetings → Create → one-on-one, 15 minutes, your hours. Copy the link into `[HUBSPOT_MEETINGS_LINK]` and the embed code into `src/config/site.json` as `calendar_embed` (it replaces `[HUBSPOT_MEETINGS_EMBED]` on the contact page). Rebuild.
 4. **Email templates.** Conversations (or Sales) → Templates → New template. Make one for each email in sections 4 and 5 below, so sending one takes a minute. Templates can fill in `{{ contact.firstname }}` and `{{ contact.company }}`.

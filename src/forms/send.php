@@ -38,12 +38,14 @@ function clean($v, int $max, bool $multiline = false): string {
 $FORMS = [
     'grader' => [
         'title'   => 'Report card: full report request',
-        'subject' => fn($d) => 'New report card lead: ' . $d['shop'] . ($d['grade'] !== '' ? ' (grade ' . $d['grade'] . ')' : ''),
+        'subject' => fn($d) => 'New report card lead: ' . $d['shop'] . ($d['grade'] !== '' ? ' (grade ' . $d['grade'] . ')' : '')
+                               . ($d['test_call'] === 'yes' ? ' — test call requested' : ''),
         'contact' => true,
         'fields'  => [
             'shop'     => ['label' => 'Business', 'type' => 'text', 'max' => 120, 'required' => 'Start your own report card first, so we know which business it\'s for.'],
             'trade'    => ['label' => 'Trade', 'type' => 'text', 'max' => 40],
             'town'     => ['label' => 'Town', 'type' => 'text', 'max' => 60],
+            'site'     => ['label' => 'Website checked', 'type' => 'text', 'max' => 120],
             'score'    => ['label' => 'Score (out of 100)', 'type' => 'int', 'min' => 0, 'max' => 100],
             'grade'    => ['label' => 'Grade', 'type' => 'enum', 'opts' => ['A', 'B', 'C', 'D', 'F', '']],
             'sections' => ['label' => 'Sections answered (of 5)', 'type' => 'int', 'min' => 0, 'max' => 5],
@@ -53,6 +55,7 @@ $FORMS = [
             'email'    => ['label' => 'Email', 'type' => 'text', 'max' => 120],
             'prefer'   => ['label' => 'Reach by', 'type' => 'enum', 'opts' => ['text', 'email', 'call'], 'default' => 'email'],
             'textOk'   => ['label' => 'Texts OK', 'type' => 'bool'],
+            'test_call'=> ['label' => 'Wants a free after-hours test call', 'type' => 'bool'],
         ],
     ],
     'contact' => [
@@ -172,6 +175,7 @@ if ($formName === 'intake' && ($d['consent'] ?? 'no') !== 'yes') $fail('Tick the
 if (!empty($F['contact'])) {
     $phone = $d['phone'] ?? ''; $email = $d['email'] ?? ''; $prefer = $d['prefer'] ?? 'email';
     $digits = preg_replace('/\D/', '', $phone);
+    if (($d['test_call'] ?? 'no') === 'yes' && $phone === '') $fail('Add a phone number so we can call.');
     if ($phone !== '' && (strlen($digits) < 10 || strlen($digits) > 15)) $fail('That phone number looks off. Include the area code.');
     if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) $fail("That email doesn't look complete.");
     if ($phone === '' && $email === '') $fail('Add a cell phone or an email so we can reach you.');
@@ -212,13 +216,30 @@ if (($d['email'] ?? '') !== '') $headers[] = 'Reply-To: ' . $d['email'];
 $dir = __DIR__ . '/leads';
 if (!is_dir($dir)) @mkdir($dir, 0750);
 
-// Backup copy first, so a lead isn't lost if mail fails
+// Backup copy first, so a lead isn't lost if mail fails.
+// One CSV per form (leads/grader.csv, leads/contact.csv, ...). If a form has gained or lost fields
+// since its CSV was started (e.g. the grader's site and test_call columns, Dec 4, 2026), the old file
+// is set aside as leads/<form>-before-<date>.csv and a fresh file starts with the new header, so
+// columns never shift under an old header. All of this happens under one lock (leads/.csv.lock).
 if (!empty($cfg['keep_csv'])) {
     $csv = $dir . '/' . $formName . '.csv';
+    $header = array_merge(['when'], array_keys($F['fields']));
+    $lk = @fopen($dir . '/.csv.lock', 'c');
+    if ($lk) flock($lk, LOCK_EX);
+    if (is_file($csv) && filesize($csv) > 0) {
+        $rh = @fopen($csv, 'r');
+        $first = $rh ? fgetcsv($rh, 0, ',', '"', '\\') : false;
+        if ($rh) fclose($rh);
+        if ($first !== $header) {
+            $old = $dir . '/' . $formName . '-before-' . date('Y-m-d-His') . '.csv';
+            if (!@rename($csv, $old)) $csv = $dir . '/' . $formName . '-' . substr(md5(implode(',', $header)), 0, 8) . '.csv';
+        }
+    }
+    clearstatcache();
     $fh = @fopen($csv, 'a');
     if ($fh) {
         if (flock($fh, LOCK_EX)) {
-            if (filesize($csv) === 0) fputcsv($fh, array_merge(['when'], array_keys($F['fields'])), ',', '"', '\\');
+            if (filesize($csv) === 0) fputcsv($fh, $header, ',', '"', '\\');
             $safe = function ($v) { return preg_match('/^[=+\-@\t]/', $v) ? "'" . $v : $v; };   // no spreadsheet formulas
             $row = array_merge([date('c')], array_map(fn($k) => str_replace("\n", ' / ', $d[$k]), array_keys($F['fields'])));
             fputcsv($fh, array_map($safe, $row), ',', '"', '\\');
@@ -227,6 +248,7 @@ if (!empty($cfg['keep_csv'])) {
         }
         fclose($fh);
     }
+    if ($lk) { flock($lk, LOCK_UN); fclose($lk); }
 }
 
 // Optional push into HubSpot (off unless HUBSPOT_PUSH_ENABLED=1 in .env).
@@ -249,6 +271,7 @@ if (!empty($cfg['hubspot_enabled']) && array_key_exists($formName, $cfg['hubspot
         'cc_lead_form' => $formName, 'cc_trade' => $d['trade'] ?? '', 'cc_report_score' => $d['score'] ?? '',
         'cc_report_grade' => $d['grade'] ?? '', 'cc_report_answers' => $d['answers'] ?? '',
         'cc_reach_by' => $d['prefer'] ?? '', 'cc_texts_ok' => $d['textOk'] ?? 'no',
+        'cc_test_call' => $d['test_call'] ?? '',   // grader only; create this property in HubSpot once
     ];
     $fields = [];
     foreach ($map as $k => $v) if ($v !== '') $fields[] = ['objectTypeId' => '0-1', 'name' => $k, 'value' => $v];

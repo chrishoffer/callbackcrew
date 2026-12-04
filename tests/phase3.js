@@ -69,7 +69,7 @@ async function post(fields, ip) {
     await page.close();
 
     const csv = read("grader.csv").trim().split("\n");
-    csv.length === 2 && /Sample Fix-It/.test(csv[1]) && new RegExp(`,${score},F,`).test(csv[1]) && /,text,yes$/.test(csv[1])
+    csv.length === 2 && /Sample Fix-It/.test(csv[1]) && new RegExp(`,${score},F,`).test(csv[1]) && /,text,yes,no$/.test(csv[1]) && /,site,score,/.test(csv[0]) && /,textOk,test_call$/.test(csv[0])
       ? ok(`leads/grader.csv: header + 1 row (${csv[1].slice(0, 90)}...)`) : bad("grader.csv: " + csv.join(" | "));
     const log = read("dry-run.log");
     /DRY RUN: email NOT sent/.test(log) && /To: leads-test@example\.com/.test(log) && /Subject: New report card lead: Sample Fix-It \(fictional\) \(grade F\)/.test(log) && /Reply-To: test\.person@example\.com/.test(log)
@@ -106,6 +106,29 @@ async function post(fields, ip) {
     const ccsv = read("contact.csv").trim().split("\n");
     r.json.ok && ccsv.length === 2 && /Contact Tester/.test(ccsv[1]) && /Line one \/ Line two/.test(ccsv[1]) && /New contact: Contact Tester \(Example Handyman Co\.\)/.test(read("dry-run.log")) && /form ID for 'contact' not set/.test(read("dry-run.log"))
       ? ok("contact lead: own CSV (leads/contact.csv), email logged, multi-line message kept; log says its HubSpot form isn't set yet") : bad("contact lead: " + JSON.stringify(r) + " " + ccsv.join(" | "));
+
+    // 3b. grader lead asking for the after-hours test call (site + test_call columns); a phone is required for it
+    const clearStamps = () => { for (const f of fs.readdirSync(os.tmpdir())) if (/^cc_[0-9a-f]{32}$/.test(f)) { try { fs.rmSync(path.join(os.tmpdir(), f)); } catch (e) {} } };
+    clearStamps();
+    const tc = { form: "grader", elapsed: "12", website: "", shop: "Test Call Handyman (fictional)", town: "Norwood", site: "testcall.example", score: "61", grade: "C", sections: "5", name: "Tess Caller", test_call: "1" };
+    r = await post({ ...tc, email: "tess@example.com", prefer: "email" });
+    r.status === 422 && r.json.error === "Add a phone number so we can call." ? ok(`test call without a phone refused: "${r.json.error}"`) : bad("test call no phone: " + JSON.stringify(r));
+    r = await post({ ...tc, phone: "513-555-0142", prefer: "call" });
+    const gcsv = read("grader.csv").trim().split("\n");
+    r.json.ok && gcsv.length === 3 && /,testcall\.example,61,C,/.test(gcsv[2]) && /,yes$/.test(gcsv[2])
+      && /Subject: New report card lead: Test Call Handyman \(fictional\) \(grade C\) — test call requested/.test(read("dry-run.log"))
+      && /Website checked:\s+testcall\.example/.test(read("dry-run.log")) && /Wants a free after-hours test call:\s+yes/.test(read("dry-run.log"))
+      && /"name":"cc_test_call","value":"yes"/.test(read("dry-run.log"))
+      ? ok(`test call lead: CSV row has site + test_call (${gcsv[2].slice(-60)}), subject says "test call requested", HubSpot gets cc_test_call=yes`)
+      : bad("test call lead: " + JSON.stringify(r) + " " + gcsv.join(" | "));
+    // 3c. an older grader.csv (header without the new columns) is set aside, never appended to under the wrong header
+    fs.writeFileSync(path.join(leads, "grader.csv"), "when,shop,trade,town,score,grade,sections,answers,name,phone,email,prefer,textOk\n2026-12-01T10:00:00+00:00,Old Row (fictional),,,50,D,5,,Old,5135550100,,call,no\n");
+    clearStamps();
+    r = await post({ ...tc, phone: "513-555-0142", prefer: "call", test_call: "0" });
+    const set = fs.readdirSync(leads).filter(f => /^grader-before-\d{4}-\d\d-\d\d-\d{6}\.csv$/.test(f));
+    const fresh = read("grader.csv").trim().split("\n");
+    r.json.ok && set.length === 1 && /Old Row/.test(read(set[0])) && fresh.length === 2 && /,test_call$/.test(fresh[0]) && /,no$/.test(fresh[1])
+      ? ok(`old-format grader.csv set aside as leads/${set[0]}; new grader.csv starts with the new header`) : bad("csv rotation: " + fs.readdirSync(leads).join(",") + " | " + fresh.join(" | "));
 
     // 5. protected paths
     const paths = ["/config.php", "/.env", "/leads/", "/leads", "/leads/grader.csv", "/leads/contact.csv", "/leads/dry-run.log", "/.htaccess", "/leads/.htaccess"];

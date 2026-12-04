@@ -7,10 +7,22 @@
  * estimate/request page) and answers the report card's website and booking questions.
  * Nothing is sent to the business, no forms are submitted, no keys are needed.
  *
- * POST url, elapsed, website (honeypot).  Responses (JSON, always 200 except 405/429):
- *   {"ok":true,"readable":true,"site","checked","pages","answers","found"}
- *   {"ok":true,"readable":false,"site","reason"}
+ * POST url, elapsed, website (honeypot), name, town.  Responses (JSON, always 200 except 405/429):
+ *   {"ok":true,"readable":true,"site","checked","pages","answers","found","google"}
+ *   {"ok":true,"readable":false,"site","reason","google"}
  *   {"ok":false,"error"}
+ *
+ * Optional Google lookup ("google" above), OFF unless .env has GOOGLE_PLACES_API_KEY:
+ *   {"status":"off"}                                   no key (or no business name)
+ *   {"status":"off","reason":"monthly limit reached"}  GOOGLE_PLACES_MONTHLY_CAP calls made this month
+ *   {"status":"ok","name","rating","reviews","answers":{"rating","count","gmatch"},"found":{...}}
+ *   {"status":"nomatch"}  /  {"status":"error","reason"}
+ * One Google Places API (New) Text Search call per check, after the website check, never for
+ * spam or addresses refused as unsafe. Results cached 24 h per name+town+site; every call is
+ * counted first in check-cache/places-YYYY-MM.count (locked), and at the cap nothing is sent.
+ * The key goes to Google only in the X-Goog-Api-Key header; it is never shown, logged or cached.
+ * gmatch is answered only when the website was readable (it compares Google's phone with the
+ * site's tel: links, plus Google having opening hours); without it the visitor answers.
  *
  * Because it fetches addresses typed by strangers, it is careful:
  *  - only http/https on ports 80/443, no user:password@, no numeric-trick hosts
@@ -25,7 +37,8 @@
  *
  * Test-only: CC_CHECK_ALLOW_LOCAL=1 (environment, never the request) lets the local
  * test suite read fixture sites on 127.0.0.1, and CC_CHECK_NO_CURL=1 forces the stream
- * fallback. Both are ignored unless PHP runs as the built-in dev server (cli-server).
+ * fallback, and CC_PLACES_ENDPOINT=http://127.0.0.1:<port>/... sends the Google lookup to a
+ * local stub. All are ignored unless PHP runs as the built-in dev server (cli-server).
  */
 
 header('Content-Type: application/json; charset=utf-8');
@@ -58,6 +71,20 @@ $DEV = PHP_SAPI === 'cli-server';
 define('CK_ALLOW_LOCAL', $DEV && getenv('CC_CHECK_ALLOW_LOCAL') === '1');
 define('CK_NO_CURL', $DEV && getenv('CC_CHECK_NO_CURL') === '1');
 define('CK_DIR', __DIR__ . '/check-cache');
+define('GP_DEV_ENDPOINT', $DEV ? (string)getenv('CC_PLACES_ENDPOINT') : '');
+const GP_ENDPOINT = 'https://places.googleapis.com/v1/places:searchText';
+const GP_FIELDS = 'places.displayName,places.rating,places.userRatingCount,places.nationalPhoneNumber,places.internationalPhoneNumber,places.websiteUri,places.regularOpeningHours,places.businessStatus,places.formattedAddress';
+const GP_TIMEOUT = 6;
+const GP_CAP_DEFAULT = 900;     // Text Search Enterprise: 1,000 free a month (Dec 4, 2026); 900 keeps a margin
+const GP_CACHE = 86400;
+
+// Settings from .env through config.php (only the Google key and cap are used here; never printed)
+$CFG = (function () {
+    if (!is_file(__DIR__ . '/config.php')) return [];
+    if (!defined('CC_FORMS')) define('CC_FORMS', 1);
+    $c = require __DIR__ . '/config.php';
+    return is_array($c) ? $c : [];
+})();
 $CK_DEADLINE = microtime(true) + CK_TOTAL_SECONDS;
 
 const MSG_NOT_SITE = "That doesn't look like a web address. Try something like yourbusiness.com.";
@@ -387,6 +414,8 @@ function ck_check_html(string $h, string $final): array {
     $low = strtolower($h);
     preg_match_all('~href\s*=\s*["\']\s*tel:([^"\']+)~i', $h, $tm);
     $tels = $tm[1] ?? [];
+    $telDigits = [];
+    foreach ($tels as $t) { $dg = gp_phone((string)$t); if ($dg !== '') $telDigits[$dg] = true; }
     $ans['tap'] = (bool)$tels;
     $found['tap'] = $tels ? 'tel: link to ' . trim($tels[0]) : 'no tap-to-call (tel:) link found';
     // call button near the top: a tel: link inside <header>, or within the first stretch of the page body
@@ -419,7 +448,7 @@ function ck_check_html(string $h, string $final): array {
     if ($sched) { $ans['book'] = 'sched'; $found['book'] = "online scheduler ($sched)"; }
     elseif ($forms || $builder) { $ans['book'] = 'form'; $found['book'] = 'contact or estimate form' . ($builder && !$forms ? ' (' . $bm[1] . ')' : ''); }
     else { $ans['book'] = 'none'; $found['book'] = 'no booking or request form found'; }
-    return [$ans, $found];
+    return [$ans, $found, array_keys($telDigits)];
 }
 
 /** Combine home page and one inner page: a 'yes' on either counts; booking takes the best. */
@@ -487,14 +516,15 @@ function ck_run(array $p, bool $typedScheme): array {
     $final = $r['url'];
     $pages[] = $final;
     if (ck_len(ck_visible_text($h)) < 200) return ['readable' => false, 'err' => 'js'];
-    [$ans, $found] = ck_check_html($h, $final);
+    [$ans, $found, $tels] = ck_check_html($h, $final);
     $inner = ck_inner_link($h, $final);
     if ($inner && count($pages) < CK_MAX_PAGES && rtrim($inner, '/') !== rtrim($final, '/')) {
         $r2 = ck_fetch($inner);
         if (!isset($r2['err']) && $r2['status'] < 400 && ($r2['ctype'] === '' || preg_match('~text/html|application/xhtml~', $r2['ctype']))) {
             $h2 = ck_decode($r2['body'], $r2['ctype']);
             $pages[] = $r2['url'];
-            [$a2, $fd2] = ck_check_html($h2, $r2['url']);
+            [$a2, $fd2, $t2] = ck_check_html($h2, $r2['url']);
+            $tels = array_values(array_unique(array_merge($tels, $t2)));
             $merged = ck_merge($ans, $a2);
             $path = (string)parse_url($r2['url'], PHP_URL_PATH);
             foreach (['tap', 'text', 'hrs', 'book'] as $k) {
@@ -506,6 +536,7 @@ function ck_run(array $p, bool $typedScheme): array {
     foreach ($found as $k => $v) $found[$k] = ck_clean($v, 80);
     return [
         'readable' => true,
+        'tels' => array_slice(array_map('strval', $tels), 0, 10),   // internal: for the Google phone match, never in the response
         'pages' => array_map(fn($u) => ck_clean($u, 300), $pages),
         'answers' => ['hasSite' => true, 'tap' => (bool)$ans['tap'], 'cta' => (bool)$ans['cta'], 'text' => (bool)$ans['text'],
                       'hrs' => (bool)$ans['hrs'], 'https' => (bool)$ans['https'], 'book' => $ans['book']],
@@ -563,6 +594,171 @@ function ck_rate_ok(): bool {
     return $ok;
 }
 
+// ---------------------------------------------------------------- Google lookup (optional, off without a key)
+
+/** US phone digits, last 10 (drops a leading country code 1). '' if it doesn't look like a phone. */
+function gp_phone(string $s): string {
+    $d = preg_replace('/\D/', '', $s) ?? '';
+    if (strlen($d) === 11 && $d[0] === '1') $d = substr($d, 1);
+    return strlen($d) >= 10 && strlen($d) <= 15 ? substr($d, -10) : '';
+}
+
+/** host (no www.) plus :port when it isn't 80/443, same shape as $site */
+function gp_site_of(string $u): string {
+    $h = strtolower((string)parse_url($u, PHP_URL_HOST));
+    if ($h === '') return '';
+    $h = preg_replace('/^www\./', '', rtrim($h, '.'));
+    $port = parse_url($u, PHP_URL_PORT);
+    return ($port && $port !== 80 && $port !== 443) ? "$h:$port" : $h;
+}
+
+function gp_words(string $s): array {
+    $s = strtolower(str_replace(["'", "\u{2019}", '&'], ['', '', ' and '], ck_utf8($s)));
+    $s = preg_replace('/[^a-z0-9]+/', ' ', $s) ?? '';
+    $w = array_filter(explode(' ', $s), fn($x) => $x !== '' && !in_array($x, ['the', 'and', 'of', 'llc', 'inc', 'co', 'company', 'corp', 'ltd'], true));
+    return array_values(array_unique($w));
+}
+
+/** Close enough to be the same business: same words, or one name's words all in the other with a distinctive word among them. */
+function gp_name_close(string $typed, string $google): bool {
+    $a = gp_words($typed); $b = gp_words($google);
+    if (!$a || !$b) return false;
+    sort($a); sort($b);
+    if ($a === $b) return true;
+    $generic = ['handyman', 'handymen', 'service', 'services', 'home', 'homes', 'repair', 'repairs', 'improvement', 'improvements',
+                'maintenance', 'construction', 'contracting', 'contractor', 'contractors', 'remodeling', 'renovation', 'renovations',
+                'plumbing', 'electric', 'electrical', 'hvac', 'roofing', 'painting', 'solutions', 'pro', 'pros', 'property',
+                'cincinnati', 'cincy', 'oh', 'ohio', 'ky', 'local', 'best', 'quality', 'general', 'and'];
+    foreach ([[$a, $b], [$b, $a]] as [$small, $big]) {
+        if (!array_diff($small, $big) && array_diff($small, $generic)) return true;
+    }
+    similar_text(implode(' ', $a), implode(' ', $b), $pct);
+    return $pct >= 90;
+}
+
+/** Count this call against the month's cap first (locked). true = go ahead; false = at the cap; null = can't count. */
+function gp_reserve(int $cap): ?bool {
+    $d = ck_dir(); if (!$d) return null;
+    $fh = @fopen("$d/places-" . date('Y-m') . '.count', 'c+');
+    if (!$fh) return null;
+    if (!flock($fh, LOCK_EX)) { fclose($fh); return null; }
+    $n = (int)trim((string)stream_get_contents($fh));
+    $ok = $n < $cap;
+    if ($ok) { ftruncate($fh, 0); rewind($fh); fwrite($fh, (string)($n + 1)); fflush($fh); }
+    flock($fh, LOCK_UN); fclose($fh);
+    return $ok;
+}
+
+/** One POST to Text Search. Returns ['body' => decoded array] or ['err' => short reason]. The key goes only in a header. */
+function gp_post(string $apiKey, array $req): array {
+    $dev = preg_match('~^http://127\.0\.0\.1:\d{1,5}/~', GP_DEV_ENDPOINT) ? GP_DEV_ENDPOINT : '';
+    $url = $dev !== '' ? $dev : GP_ENDPOINT;
+    $json = json_encode($req, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+    $hdr = ['Content-Type: application/json', 'X-Goog-Api-Key: ' . $apiKey, 'X-Goog-FieldMask: ' . GP_FIELDS];
+    $status = 0; $body = '';
+    if (function_exists('curl_init') && !CK_NO_CURL) {
+        $ch = curl_init($url);
+        $opts = [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $json, CURLOPT_HTTPHEADER => $hdr, CURLOPT_RETURNTRANSFER => true,
+                 CURLOPT_FOLLOWLOCATION => false, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_TIMEOUT => GP_TIMEOUT, CURLOPT_NOSIGNAL => true,
+                 CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2, CURLOPT_USERAGENT => 'report-card-check/1.0'];
+        if ($dev !== '') $opts[CURLOPT_PROXY] = '';   // local stub: never through a proxy
+        curl_setopt_array($ch, $opts);
+        $resp = curl_exec($ch);
+        $errno = curl_errno($ch);
+        $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if ($resp === false) return ['err' => $errno === 28 ? 'timeout' : 'no connection'];
+        $body = (string)$resp;
+    } else {
+        if (!ini_get('allow_url_fopen')) return ['err' => 'no connection'];
+        $ctx = stream_context_create(['http' => ['method' => 'POST', 'header' => implode("\r\n", $hdr) . "\r\n", 'content' => $json,
+                                                 'timeout' => GP_TIMEOUT, 'ignore_errors' => true, 'follow_location' => 0, 'proxy' => ''],
+                                      'ssl' => ['verify_peer' => true, 'verify_peer_name' => true]]);
+        $t0 = microtime(true);
+        $resp = @file_get_contents($url, false, $ctx, 0, 1000000);
+        if ($resp === false) return ['err' => microtime(true) - $t0 >= GP_TIMEOUT - 0.5 ? 'timeout' : 'no connection'];
+        if (preg_match('~^HTTP/\S+\s+(\d{3})~', (string)($http_response_header[0] ?? ''), $m)) $status = (int)$m[1];
+        $body = $resp;
+    }
+    if ($status < 200 || $status >= 300) return ['err' => 'Google answered HTTP ' . $status];   // body not echoed or logged
+    $j = json_decode($body, true);
+    if (!is_array($j)) return ['err' => 'unreadable answer'];
+    return ['body' => $j];
+}
+
+/** Pick the place: website host matches the checked site, else the first close name match, else null. */
+function gp_pick(array $places, string $site, string $name): ?array {
+    foreach ($places as $pl) if (is_array($pl) && !empty($pl['websiteUri']) && is_string($pl['websiteUri']) && gp_site_of($pl['websiteUri']) === $site) return $pl;
+    foreach ($places as $pl) if (is_array($pl) && is_string($pl['displayName']['text'] ?? null) && gp_name_close($name, $pl['displayName']['text'])) return $pl;
+    return null;
+}
+
+/** The parts we keep (and cache) from a place: public business facts only. */
+function gp_slim(array $pl): array {
+    $hours = $pl['regularOpeningHours'] ?? null;
+    return [
+        'name'    => ck_clean($pl['displayName']['text'] ?? '', 80),
+        'rating'  => isset($pl['rating']) && is_numeric($pl['rating']) ? round((float)$pl['rating'], 1) : null,
+        'reviews' => isset($pl['userRatingCount']) && is_numeric($pl['userRatingCount']) ? max(0, (int)$pl['userRatingCount']) : 0,
+        'phone'   => gp_phone((string)($pl['nationalPhoneNumber'] ?? '')) ?: gp_phone((string)($pl['internationalPhoneNumber'] ?? '')),
+        'hours'   => is_array($hours) && (!empty($hours['periods']) || !empty($hours['weekdayDescriptions'])),
+    ];
+}
+
+/** Map a place onto report card answers. $tels = the site's tel: numbers (null when the site couldn't be read). */
+function gp_answer(array $g, ?array $tels): array {
+    $r = $g['rating']; $n = $g['reviews'];
+    $answers = [
+        'rating' => $r === null ? 'd' : ($r >= 4.7 ? 'a' : ($r >= 4.3 ? 'b' : ($r >= 4.0 ? 'c' : 'd'))),
+        'count'  => $n >= 100 ? 'a' : ($n >= 40 ? 'b' : ($n >= 10 ? 'c' : 'd')),
+    ];
+    $found = [
+        'rating' => $r === null ? 'No Google rating yet' : 'Google shows ' . number_format($r, 1) . ' stars',
+        'count'  => $n === 0 ? 'No Google reviews yet' : ($n === 1 ? '1 Google review' : $n . ' Google reviews'),
+    ];
+    if ($tels !== null) {   // only when the website was read: otherwise there's nothing to compare
+        $site = array_map('strval', $tels);
+        $phoneOk = $g['phone'] !== '' && in_array($g['phone'], $site, true);
+        $answers['gmatch'] = $phoneOk && $g['hours'];
+        $found['gmatch'] = $answers['gmatch'] ? "Google's phone matches your website"
+            : ($g['phone'] === '' ? 'Google shows no phone number'
+            : (!$site ? 'No tap-to-call number on your website to compare'
+            : (!$phoneOk ? "Google's phone doesn't match your website" : 'Google shows no opening hours')));
+    }
+    return ['status' => 'ok', 'name' => $g['name'], 'rating' => $r, 'reviews' => $n, 'answers' => $answers, 'found' => $found];
+}
+
+/** The whole lookup. Never throws; any problem is {"status":"error"} so the report card keeps working. */
+function gp_lookup(array $cfg, string $name, string $town, string $site, ?array $tels): array {
+    $apiKey = trim((string)($cfg['places_key'] ?? ''));
+    if ($apiKey === '' || $apiKey[0] === '[') return ['status' => 'off'];
+    if (!preg_match('/^[A-Za-z0-9_\-]{20,200}$/', $apiKey)) return ['status' => 'error', 'reason' => 'the Google key in .env looks wrong'];
+    if ($name === '') return ['status' => 'off', 'reason' => 'no business name'];
+    $ckey = "places\n" . strtolower($name) . "\n" . strtolower($town) . "\n" . $site;
+    $c = ck_cache_get($ckey);
+    if (is_array($c) && array_key_exists('place', $c)) return is_array($c['place']) ? gp_answer($c['place'], $tels) : ['status' => 'nomatch'];
+    $cap = isset($cfg['places_cap']) && is_int($cfg['places_cap']) ? max(0, $cfg['places_cap']) : GP_CAP_DEFAULT;
+    $go = gp_reserve($cap);
+    if ($go === false) return ['status' => 'off', 'reason' => 'monthly limit reached'];
+    if ($go === null) return ['status' => 'error', 'reason' => 'usage counter unavailable'];   // can't count, so don't call
+    try {
+        $res = gp_post($apiKey, [
+            'textQuery' => trim("$name $town") . ' OH',
+            'maxResultCount' => 3,
+            'regionCode' => 'US',
+            'locationBias' => ['circle' => ['center' => ['latitude' => 39.1031, 'longitude' => -84.5120], 'radius' => 50000.0]],
+        ]);
+    } catch (Throwable $e) {
+        $res = ['err' => 'lookup failed'];
+    }
+    if (isset($res['err'])) return ['status' => 'error', 'reason' => $res['err']];
+    $places = is_array($res['body']['places'] ?? null) ? array_slice($res['body']['places'], 0, 3) : [];
+    $pl = gp_pick($places, $site, $name);
+    $slim = $pl ? gp_slim($pl) : null;
+    ck_cache_put($ckey, ['place' => $slim], GP_CACHE);
+    return $slim ? gp_answer($slim, $tels) : ['status' => 'nomatch'];
+}
+
 // ---------------------------------------------------------------- request
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') out(405, ['ok' => false, 'error' => 'Use the report card on the home page to check a website.']);
@@ -582,6 +778,9 @@ if (!$typedScheme) {
     elseif (preg_match('~^[a-z][a-z0-9+.\-]*:(?!\d+(/|$))~i', $raw)) out(200, ['ok' => false, 'error' => MSG_NOT_SITE]);   // javascript:, mailto:, data: ...
     else $raw = 'https://' . $raw;
 }
+$gName = ck_clean(is_string($_POST['name'] ?? null) ? $_POST['name'] : '', 120);   // for the Google lookup only; never logged
+$gTown = ck_clean(is_string($_POST['town'] ?? null) ? $_POST['town'] : '', 60);
+$GOFF_REFUSED = ['status' => 'off', 'reason' => 'address refused'];
 $p = ck_parse($raw, false);   // the visitor's own query string and #part are dropped
 if (isset($p['err'])) {
     $errs = [
@@ -595,27 +794,42 @@ if (isset($p['err'])) {
     if (preg_match('~^https?://(?:\[([^\]]+)\]|([^/:?#]+))~i', $raw, $sm)) $site = strtolower($sm[1] !== '' ? $sm[1] : ($sm[2] ?? ''));
     $site = ck_clean(preg_replace('/^www\./', '', $site), 120);
     ck_log($site, 'refused');
-    out(200, ['ok' => true, 'readable' => false, 'site' => $site, 'reason' => ck_reason($p['err'])]);
+    out(200, ['ok' => true, 'readable' => false, 'site' => $site, 'reason' => ck_reason($p['err']), 'google' => $GOFF_REFUSED]);   // never looked up
 }
 $site = preg_replace('/^www\./', '', $p['host']) . ($p['default'] ? '' : ':' . $p['port']);
 $key = $site . ($p['pathq'] === '/' ? '' : $p['pathq']);
 
 if (!ck_rate_ok()) out(429, ['ok' => false, 'error' => "That's a lot of checks in a short time. Give it a few minutes and try again."]);
 
+// 1. the website check (24-hour cache; the site's tel: numbers ride along in the cache as _tels, never in the response)
+$unsafe = false;
 $cached = ck_cache_get($key);
-if ($cached !== null) {
-    ck_log($site, 'readable=' . (!empty($cached['readable']) ? 'yes' : 'no') . "\tcache");
-    out(200, $cached);
-}
-
-$res = ck_run($p, $typedScheme);
-if ($res['readable']) {
-    $data = ['ok' => true, 'readable' => true, 'site' => $site, 'checked' => date('c'), 'pages' => $res['pages'], 'answers' => $res['answers'], 'found' => $res['found']];
-    ck_cache_put($key, $data, CK_CACHE_OK);
+if ($cached !== null && (empty($cached['readable']) || isset($cached['_tels']))) {
+    $data = $cached;
+    $how = 'readable=' . (!empty($cached['readable']) ? 'yes' : 'no') . "\tcache";
 } else {
-    $data = ['ok' => true, 'readable' => false, 'site' => $site, 'reason' => ck_reason($res['err'])];
-    // refusals and server limits aren't cached; "couldn't read it" is, briefly
-    if (!in_array($res['err'], ['notpublic', 'self', 'nopin'], true) && strpos($res['err'], 'badredirect') !== 0) ck_cache_put($key, $data, $res['err'] === 'js' || $res['err'] === 'nothtml' ? CK_CACHE_OK : CK_CACHE_FAIL);
+    $res = ck_run($p, $typedScheme);
+    if ($res['readable']) {
+        $data = ['ok' => true, 'readable' => true, 'site' => $site, 'checked' => date('c'), 'pages' => $res['pages'], 'answers' => $res['answers'], 'found' => $res['found']];
+        ck_cache_put($key, $data + ['_tels' => $res['tels']], CK_CACHE_OK);
+        $data['_tels'] = $res['tels'];
+    } else {
+        $data = ['ok' => true, 'readable' => false, 'site' => $site, 'reason' => ck_reason($res['err'])];
+        // refusals and server limits aren't cached; "couldn't read it" is, briefly
+        $unsafe = in_array($res['err'], ['notpublic', 'self'], true) || strpos($res['err'], 'badredirect') === 0;
+        if (!$unsafe && $res['err'] !== 'nopin') ck_cache_put($key, $data, $res['err'] === 'js' || $res['err'] === 'nothtml' ? CK_CACHE_OK : CK_CACHE_FAIL);
+    }
+    $how = 'readable=' . ($res['readable'] ? 'yes' : 'no') . "\tfetched" . ($res['readable'] ? '' : ' ' . preg_replace('/[^a-z:]/', '', $res['err']));
 }
-ck_log($site, 'readable=' . ($res['readable'] ? 'yes' : 'no') . "\tfetched" . ($res['readable'] ? '' : ' ' . preg_replace('/[^a-z:]/', '', $res['err'])));
+$tels = !empty($data['readable']) ? array_map('strval', (array)($data['_tels'] ?? [])) : null;
+unset($data['_tels']);
+
+// 2. the optional Google lookup (off without a key; never for an address refused as unsafe)
+try {
+    $data['google'] = $unsafe ? $GOFF_REFUSED : gp_lookup($CFG, $gName, $gTown, $site, $tels);
+} catch (Throwable $e) {
+    $data['google'] = ['status' => 'error', 'reason' => 'lookup failed'];
+}
+if (trim((string)($CFG['places_key'] ?? '')) !== '') $how .= ' google=' . $data['google']['status'];
+ck_log($site, $how);
 out(200, $data);

@@ -12,6 +12,7 @@ leads/*.log
 check-cache/*.json
 check-cache/*.log*
 check-cache/*.tmp
+check-cache/*.count
 *.zip
 
 # OS / editor
