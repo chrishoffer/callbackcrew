@@ -632,6 +632,31 @@ def main(argv):
         print(f"{name}: {len(report)} pages -> dist/{name}/  zip: {os.path.relpath(z, ROOT)}")
         for fname, size in report:
             print(f"   {fname:<22} {size / 1024:6.1f} KB")
+        left = remaining_placeholders(os.path.join(DIST, name))
+        if left:
+            print(f"   Still placeholders (fine for testing; fill in before going live): {', '.join(left)}")
+        else:
+            print("   No placeholders left: ready to upload.")
+
+
+PH_RE = re.compile(r"\[[A-Z][A-Z0-9_]{2,}\]")
+
+
+def remaining_placeholders(site_dir):
+    """Placeholders still showing in a built site's pages and scripts (see PLACEHOLDERS.md)."""
+    found = set()
+    for dirpath, _, files in os.walk(site_dir):
+        for f in files:
+            if f.endswith((".html", ".js", ".php")):
+                with open(os.path.join(dirpath, f), encoding="utf-8", errors="ignore") as fh:
+                    found.update(PH_RE.findall(fh.read()))
+    try:   # only count the placeholders PLACEHOLDERS.md lists (PHP code has [CURLOPT_...] array keys)
+        with open(os.path.join(ROOT, "PLACEHOLDERS.md"), encoding="utf-8") as fh:
+            known = set(PH_RE.findall(fh.read()))
+        found &= known
+    except OSError:
+        pass
+    return sorted(found)
 
 
 if __name__ == "__main__":

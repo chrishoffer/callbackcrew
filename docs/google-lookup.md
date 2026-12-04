@@ -5,7 +5,7 @@ How to switch on the Google part of the report card. You do the clicks in Google
 Where things stand (decided Dec 4, 2026):
 
 - The report card already reads the visitor's own website for free and fills in the website and booking answers.
-- The Google lookup is **built but off**. It stays off until you make your own Google key and hand it over through the secure form (section 5).
+- The Google lookup is **built but off**. It stays off until you paste your own Google key into the site's settings file on SiteGround (section 5).
 - With no key, the report card just asks the visitor the Google questions, the way it does now.
 
 Google renames menus now and then. Where a button or menu might be named differently in your account, it's marked **[to confirm in your account]**. If a label doesn't match, use the search bar at the top of Google Cloud.
@@ -130,17 +130,13 @@ A budget alert only **emails** you. It doesn't stop charges. The monthly cap in 
 
 ---
 
-## 5. Hand the key over
+## 5. Where the key goes
 
-The key never goes in the chat, in an email, or into the code.
+The key never goes in the chat, in an email, or into the code. Claude never sees it.
 
-1. Tell Claude in the chat: "The Google key is ready."
-   Claude sends you a **secure form** in the app with one box for the key.
-2. In Google Cloud, go to **APIs & Services** → **Credentials**, click **Report card lookup**, and click **Show key** **[to confirm in your account]**.
-3. Click the copy icon next to the key.
-4. Paste it into the secure form's box and send it.
-   You should see a confirmation that it was received. Claude will say "got it" in the chat but won't repeat the key.
-5. That's it for you. Claude puts it in the server's settings file (`.env`, which lives one folder above `public_html`, where the web can't read it) as `GOOGLE_PLACES_API_KEY`. That happens at deploy time, with the rest of the deploy steps.
+1. Keep the key in your password manager until you deploy.
+2. When you set up the site on SiteGround, you paste it into the site's private settings file (`.env`) yourself, right after `GOOGLE_PLACES_API_KEY=`. The steps are in [deploy-siteground.md](deploy-siteground.md), section 6.
+3. To find the key again later: in Google Cloud, go to **APIs & Services** → **Credentials**, click the key (named **callback-crew-places** or **Report card lookup**, whichever you used), and click **Show key** **[to confirm in your account]**.
 
 ---
 
@@ -166,8 +162,8 @@ If anything doesn't match, or the report card still asks the Google questions, t
 
 Any one of these works.
 
-- **Quickest, from your browser:** in Google Cloud, go to **APIs & Services** → **Credentials**, click **Report card lookup**, and click **Delete** (or **Disable** if offered) **[to confirm in your account]**. Lookups stop right away and the report card goes back to asking the questions. Then tell Claude, so the old key comes out of the settings file too.
-- **Ask Claude to remove the key:** Claude blanks `GOOGLE_PLACES_API_KEY` in `.env`. A blank key means off.
-- **Ask Claude to set the cap to 0:** `GOOGLE_PLACES_MONTHLY_CAP=0`. The key stays, but no lookups happen. Handy if you want to pause it for a while.
+- **Quickest, from your browser:** in Google Cloud, go to **APIs & Services** → **Credentials**, click **Report card lookup**, and click **Delete** (or **Disable** if offered) **[to confirm in your account]**. Lookups stop right away and the report card goes back to asking the questions. Then blank `GOOGLE_PLACES_API_KEY` in `.env` too ([deploy-siteground.md](deploy-siteground.md), section 6).
+- **Remove the key from the site:** in SiteGround's File Manager, edit `.env` and delete everything after `GOOGLE_PLACES_API_KEY=`. A blank key means off.
+- **Pause it:** in `.env`, set `GOOGLE_PLACES_MONTHLY_CAP=0`. The key stays, but no lookups happen. Handy if you want to pause it for a while.
 
 To stop all charges for good, also close the billing account or unlink it from the project under **Billing** **[to confirm in your account]**.

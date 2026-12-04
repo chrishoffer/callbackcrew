@@ -1,6 +1,6 @@
 # Callback Crew: build plan
 
-Status: **Phases 0–5 built, audited by the agent team and fixed (Dec 2, 2026). Next: Phase 6 (billing), then Phase 7 (deploy kit).** Everything is pushed to the working branch. Chris doesn't use the terminal: Claude runs builds and checks and sends previews and PDFs in the app.
+Status: **Phases 0–7 built (Dec 4, 2026). Phase 7 deploy kit: docs/deploy-siteground.md, upload zips in dist/, tests/phase7.js. Nothing uploaded; Chris uploads when ready.** Everything is pushed to the working branch. Chris doesn't use the terminal: Claude runs builds and checks and sends previews and PDFs in the app.
 
 Tool decision (Dec 1, 2026): **HubSpot (Chris's low paid Marketing Hub tier, likely Starter) for his own leads; HighLevel only for client sites.** Leads go into HubSpot by hand for now (Option A); the optional automatic HubSpot form push is built and off. This replaces the HighLevel webhook from the original brief.
 

@@ -92,6 +92,11 @@ node tests/phase5.js
 ```
 Monthly report: recounts the sample CSV independently, checks every number on the page traces to it, one printed page, plus a messy export, a totals-only file and an empty month.
 
+```bash
+node tests/phase7.js
+```
+Deploy kit: extracts each upload zip into SiteGround-like folders (`.env` above `public_html`, and a subdomain folder with `.env` beside the files), then checks pages, the dry-run lead, the 403s and the website check. Chris's steps: [docs/deploy-siteground.md](docs/deploy-siteground.md). The build lists any placeholders still left before upload.
+
 ### Monthly report
 Chris drops the month's HighLevel export into the chat; Claude runs `tools/report/build_report.py` and sends back a one-page PDF. Details: [docs/monthly-report.md](docs/monthly-report.md). Raw exports go in `reports-data/` (ignored by git).
 
