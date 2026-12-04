@@ -1,7 +1,12 @@
 /* report card: page behavior.
    If the visitor gives a website, check.php reads its public pages (CC.check in site.js) and
-   pre-sets the website and booking answers, with what it found shown under each one. Everything
-   else is self-graded: no Google lookups. Any answer can still be changed by tapping.
+   pre-sets the website and booking answers, with what it found shown under each one. When the
+   Google lookup is switched on and finds the listing (google.status "ok"), it also pre-sets the
+   rating, review count and phone-match answers. Anything else (lookup off, no match, error, or an
+   older server with no "google" at all) asks those questions as usual and says nothing about
+   Google. Everything else is self-graded. Any answer can still be changed by tapping.
+   The after-hours test call under the missed-call question is a separate opt-in: it never
+   changes the score and never counts as an answer.
    Needs grader-score.js (window.CCGrade) and site.js (window.CC). */
 (function () {
   "use strict";
@@ -22,7 +27,8 @@
     return '<svg viewBox="0 0 120 120" aria-hidden="true" class="' + cls + '"><circle cx="60" cy="60" r="' + r + '" class="trk"/>' + v + "</svg>";
   }
 
-  var cur = null, ans = {}, ansLabel = {}, checking = false;
+  var cur = null, ans = {}, ansLabel = {}, checking = false, testCall = false;
+  var G_KEYS = ["rating", "count", "gmatch"];   // what a Google listing can answer
   var EXAMPLE = { source: "example", name: "Example Handyman Co.", trade: "Handyman", town: "Westwood",
     preset: { hasSite: true, tap: true, cta: false, text: false, hrs: true, https: true, book: "form", gclaim: true, gmatch: false, gphotos: false, gposts: false, rating: "a", count: "c", askrev: "some", follow: "later" } };
 
@@ -65,6 +71,10 @@
   function stIcon(st) { return icon(st === "y" ? "i-check" : st === "q" ? "i-q" : st === "p" ? "i-warn" : "i-x"); }
   // what the site check found, worded by what the check answered (not by a later tap)
   function foundText(k) {
+    if (cur.gauto && cur.gauto[k] !== undefined) {
+      var gev = (cur.gfound && cur.gfound[k]) || "";
+      return "Found on Google" + (gev ? ": " + gev : "");
+    }
     if (!cur.readable || !cur.auto || cur.auto[k] === undefined) return "";
     var v = cur.auto[k], ev = (cur.found && cur.found[k]) || "", yes = v === true || v === "sched" || v === "form";
     if (yes) return "Found on your site" + (ev ? ": " + ev : "");
@@ -91,7 +101,8 @@
     }
     return r;
   }
-  // website + booking go in the first group; the rest are "a few things only you know"
+  // "What we found" holds whatever was read for them (website and booking from their site, rating,
+  // review count and phone match from Google); the rest are "a few things only you know".
   var SITE_CATS = ["site", "book"];
   function openIn(cats) {
     var n = 0;
@@ -100,34 +111,78 @@
   }
   function openAll() { return openIn(CATS.map(function (c) { return c.k; })); }
   function quick(n) { return n + (n === 1 ? " quick question" : " quick questions"); }
+  function gUsed() { return !!(cur && cur.gauto && Object.keys(cur.gauto).length); }
+  function checkRow(k, editable) {
+    var c = C[k];
+    if (!c.gate && ans.hasSite === false && SITE_KEYS.indexOf(k) >= 0) return row(k, "n", c.label, "Needs a website first", "0 / " + c.max, false);
+    var v = ans[k], pt = G.ptsOf(ans, k);
+    var st = v === undefined ? "q" : c.gate ? (v ? "y" : "n") : pt >= c.max ? "y" : pt > 0 ? "p" : "n";
+    return row(k, st, v === undefined ? c.label : labelFor(k, v), v === undefined && !foundText(k) ? c.q : "",
+      c.gate ? "" : (pt == null ? c.max + " pts" : pt + " / " + c.max), editable);
+  }
+  function cardHead(card, iconId, name, sub, pts, max, open) {
+    var ch = el("div", "ch"), ci = el("span", "ci"); ci.appendChild(icon(iconId)); ch.appendChild(ci);
+    var hd = el("div"); hd.appendChild(el("h4", "", name)); hd.appendChild(el("p", "", sub)); ch.appendChild(hd);
+    var mini = el("div", "mini"), p = open ? null : pts / max * 100;
+    mini.innerHTML = ring(p, 50, ""); if (p != null) mini.style.setProperty("--c", tone(p)[0]);
+    mini.appendChild(el("div", "mid" + (open ? " todo" : ""), open ? open + " to\nanswer" : pts + "/" + max));
+    ch.appendChild(mini); card.appendChild(ch);
+  }
+  // free after-hours test call: an opt-in under the missed-call question, separate from the grade
+  function testCallBox() {
+    var box = el("div", "tcall");
+    var lab = el("label", "consent"); lab.setAttribute("for", "gTest");
+    var cb = el("input"); cb.type = "checkbox"; cb.id = "gTest"; cb.name = "testCall"; cb.checked = testCall;
+    cb.setAttribute("aria-describedby", "gTestSub gTestNote");
+    lab.appendChild(cb); lab.appendChild(el("span", "", "Not sure? We'll call once after hours and tell you what a customer hears. Free."));
+    box.appendChild(lab);
+    box.appendChild(el("p", "small muted", "This doesn't change your grade. Pick an answer above for that.")).id = "gTestSub";
+    var n = el("p", "small"); n.id = "gTestNote"; n.hidden = !testCall;
+    n.appendChild(document.createTextNode("Add your cell phone in the "));
+    var a = el("a", "", "form below"); a.href = "#leadSec"; n.appendChild(a);
+    n.appendChild(document.createTextNode(" so we can follow up."));
+    box.appendChild(n);
+    cb.addEventListener("change", function () { testCall = cb.checked; n.hidden = !testCall; showTestLine(); });
+    return box;
+  }
+  function showTestLine() {
+    var on = !!(testCall && cur && cur.source !== "example");
+    $("leadTest").hidden = !on; $("lPhone").required = on;   // a test call needs a number to follow up on
+  }
   function renderCats(t) {
-    var editable = cur.source !== "example";
-    $("cats").textContent = ""; $("catsSite").textContent = "";
-    $("grpSiteH").textContent = cur.readable ? "What we found on " + cur.site : "Website and booking";
-    $("grpSiteS").hidden = !cur.readable;
-    $("grpSiteS").textContent = cur.readable ? "Filled in from your site. If we got one wrong, tap the right answer." : "";
-    var youOpen = openIn(["gbp", "rev", "miss"]), chip = $("grpYouN");
-    chip.hidden = !editable; chip.textContent = youOpen ? quick(youOpen) : "All answered";
+    var editable = cur.source !== "example", gOk = gUsed(), siteFound = !!cur.readable;
+    var foundWrap = $("catsSite"), youWrap = $("cats");
+    foundWrap.textContent = ""; youWrap.textContent = "";
+    var from = [];
+    if (siteFound) from.push(cur.site);
+    if (gOk) from.push("your Google listing");
+    $("grpSiteH").textContent = from.length ? "What we found" : "Website and booking";
+    $("grpSiteS").hidden = !from.length;
+    $("grpSiteS").textContent = from.length ? "Filled in from " + from.join(" and ") + ". If we got one wrong, tap the right answer." : "";
+    // website and booking sit in the first group, unless only Google was read
+    var siteTo = siteFound || !gOk ? foundWrap : youWrap;
+    if (gOk) {
+      var gk = G_KEYS.filter(function (k) { return cur.gauto[k] !== undefined; }), gp = 0, gm = 0, go = 0;
+      gk.forEach(function (k) { var p = G.ptsOf(ans, k); gm += C[k].max; if (p == null) go++; else gp += p; });
+      var gc = el("article", "card cat");
+      cardHead(gc, "i-map", "Your Google listing", cur.gname ? "Found on Google: " + cur.gname : "What Google shows", gp, gm, go);
+      gk.forEach(function (k) { gc.appendChild(checkRow(k, editable)); });
+      foundWrap.appendChild(gc);
+    }
     CATS.forEach(function (cat, i) {
-      var wrap = SITE_CATS.indexOf(cat.k) >= 0 ? $("catsSite") : $("cats");
+      var wrap = SITE_CATS.indexOf(cat.k) >= 0 ? siteTo : youWrap;
       var s = t.per[i], card = el("article", "card cat" + (cat.k === "miss" ? " wide" : ""));
-      var ch = el("div", "ch"), ci = el("span", "ci"); ci.appendChild(icon(cat.icon)); ch.appendChild(ci);
-      var hd = el("div"); hd.appendChild(el("h4", "", cat.name)); hd.appendChild(el("p", "", cat.sub)); ch.appendChild(hd);
-      var mini = el("div", "mini"), p = s.open ? null : s.pts / cat.max * 100;
-      mini.innerHTML = ring(p, 50, ""); if (p != null) mini.style.setProperty("--c", tone(p)[0]);
-      mini.appendChild(el("div", "mid" + (s.open ? " todo" : ""), s.open ? s.open + " to\nanswer" : s.pts + "/" + cat.max));
-      ch.appendChild(mini); card.appendChild(ch);
+      cardHead(card, cat.icon, cat.name, cat.sub, s.pts, cat.max, s.open);
       cat.checks.forEach(function (k) {
-        var c = C[k];
-        if (c.gate && cur.readable && ans.hasSite === true) return;   // we just read their site
-        if (!c.gate && ans.hasSite === false && SITE_KEYS.indexOf(k) >= 0) { card.appendChild(row(k, "n", c.label, "Needs a website first", "0 / " + c.max, false)); return; }
-        var v = ans[k], pt = G.ptsOf(ans, k);
-        var st = v === undefined ? "q" : c.gate ? (v ? "y" : "n") : pt >= c.max ? "y" : pt > 0 ? "p" : "n";
-        card.appendChild(row(k, st, v === undefined ? c.label : labelFor(k, v), v === undefined && !foundText(k) ? c.q : "",
-          c.gate ? "" : (pt == null ? c.max + " pts" : pt + " / " + c.max), editable));
+        if (C[k].gate && cur.readable && ans.hasSite === true) return;   // we just read their site
+        if (gOk && cur.gauto[k] !== undefined) return;                    // shown with what we found on Google
+        card.appendChild(checkRow(k, editable));
       });
+      if (cat.k === "miss" && editable) card.appendChild(testCallBox());
       wrap.appendChild(card);
     });
+    var youOpen = youWrap.querySelectorAll(".ck .st.q").length, chip = $("grpYouN");
+    chip.hidden = !editable; chip.textContent = youOpen ? quick(youOpen) : "All answered";
   }
   function renderFixes() {
     var list = G.fixes(ans), ol = $("fixes"); ol.textContent = "";
@@ -142,6 +197,7 @@
     renderSummary(t); renderCats(t); renderFixes();
     $("leadShop").textContent = cur.source === "example" ? "Start your own report card first (top of the page)"
       : cur.name + (cur.town ? ", " + cur.town : "") + (t.pct == null ? "" : " · grade " + G.letter(t.pct) + " (" + t.pct + ")");
+    showTestLine();
     if (changedKey) {
       // keep keyboard focus on the answer just picked, then nudge to the next open question
       var again = document.querySelector('.ask button[data-k="' + changedKey + '"][aria-pressed="true"]');
@@ -158,13 +214,14 @@
     });
     $("repTitle").textContent = r.source === "example" ? "The full report card (made-up example)" : "Report card for " + r.name;
     var left = openAll(), tail = left ? " That leaves " + quick(left) + " only you can answer." : "";
+    var gNote = r.gauto && Object.keys(r.gauto).length ? " We also found your Google listing and filled in what it shows." : "";
     var notes = {
       example: "This example shows how the grade works. Start your own at the top of the page and every question here becomes yours to answer.",
       read: "We read " + (r.pages && r.pages.length > 1 ? r.pages.length + " pages on " + r.site : "the home page of " + r.site) +
-        " and answered the website and booking questions for you." + tail,
+        " and answered the website and booking questions for you." + gNote + tail,
       nosite: "No website yet is a fine place to start. The website and booking sections stay at zero until you have one." +
         (left ? " Answer the " + quick(left) + " below and your grade updates as you go." : ""),
-      fallback: sentence(r.reason) + " No problem: answer the website questions yourself below. Your grade updates as you go.",
+      fallback: sentence(r.reason) + " No problem: answer the website questions yourself below." + gNote + " Your grade updates as you go.",
       self: "Tap an answer for each question. Your grade updates as you go. Only you see your answers until you ask for the full report."
     };
     $("repNote").textContent = r.note ? r.note : notes[r.source === "example" ? "example" : r.mode || "self"];
@@ -213,6 +270,24 @@
     })();
   }
   function endChecking() { checking = false; $("sumCard").setAttribute("aria-busy", "false"); }
+  // Google answers count only when the lookup found the listing, and only values the rubric offers
+  function cleanGoogle(g) {
+    if (!g || g.status !== "ok" || !g.answers || typeof g.answers !== "object") return null;
+    var out = {}, found = {};
+    G_KEYS.forEach(function (k) {
+      if (!(k in g.answers)) return;
+      var v = g.answers[k];
+      if (!C[k].opts.some(function (o) { return o[1] === v; })) return;
+      out[k] = v; if (g.found && g.found[k]) found[k] = g.found[k];
+    });
+    return Object.keys(out).length ? { name: g.name || "", answers: out, found: found } : null;
+  }
+  function useGoogle(base, g) {
+    if (!g) return;
+    base.preset = base.preset || {};
+    Object.keys(g.answers).forEach(function (k) { base.preset[k] = g.answers[k]; });
+    base.gauto = g.answers; base.gfound = g.found; base.gname = g.name;
+  }
   function cleanAnswers(a) {
     var out = { hasSite: true };
     SITE_KEYS.forEach(function (k) {
@@ -237,8 +312,9 @@
     var host = CC.hostOf(url), me = ++runId;
     base.site = host;
     showChecking(host);
-    CC.check(url, $("gHp").value).then(function (res) {
+    CC.check(url, $("gHp").value, { name: n, town: base.town }).then(function (res) {
       if (me !== runId) return;
+      var g = res.ok ? cleanGoogle(res.google) : null;
       if (res.ok && res.readable) {
         base.site = res.site || host;
         tickIn({ site: base.site, answers: cleanAnswers(res.answers) }, function () {
@@ -246,6 +322,7 @@
           var auto = cleanAnswers(res.answers);
           base.mode = "read"; base.readable = true; base.preset = auto; base.auto = auto; base.found = res.found || {};
           base.pages = res.pages || []; base.checked = res.checked || "";
+          useGoogle(base, g);
           load(base); goToFirstOpen();
         });
         return;
@@ -257,6 +334,7 @@
         noteEl.textContent = res.error; siteIn.focus(); return;
       }
       base.mode = "fallback"; base.reason = res.ok ? res.reason : res.error;
+      useGoogle(base, g);
       load(base); goToFirstOpen();
     });
   });
@@ -284,6 +362,7 @@
     var pref = (f.querySelector("input[name=prefer]:checked") || {}).value || "text", textOk = E.textOk.checked;
     if (!cur || cur.source === "example") { note("Start your own report card at the top of the page first, so we know which business it's for.", true); $("gName").focus(); return; }
     if (!name) { note("Add your name so we know who to ask for.", true); E.name.focus(); return; }
+    if (testCall && !phone) { note("Add a phone number so we can call.", true); E.phone.focus(); return; }
     if (!phone && !email) { note("Add a cell phone or an email so we can reach you.", true); E.phone.focus(); return; }
     if (phone && !CC.validPhone(phone)) { note("That phone number looks off. Include the area code.", true); E.phone.focus(); return; }
     if (email && !CC.validEmail(email)) { note("That email doesn't look complete. Check it and try again.", true); E.email.focus(); return; }
@@ -295,7 +374,7 @@
     CC.post("grader", {
       website: E.website.value, shop: cur.name, trade: cur.trade, town: cur.town || "", site: cur.site || "",
       score: t.pct == null ? "" : t.pct, grade: t.pct == null ? "" : G.letter(t.pct), sections: t.done, answers: answers,
-      name: name, phone: phone, email: email, prefer: pref, textOk: textOk ? "1" : "0"
+      name: name, phone: phone, email: email, prefer: pref, textOk: textOk ? "1" : "0", test_call: testCall ? "1" : "0"
     }).then(function (res) {
       $("lSend").disabled = false;
       if (!res.ok) { note(res.error, true); return; }

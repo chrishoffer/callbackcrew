@@ -4,7 +4,8 @@
    - missed-call timeline     <ol class="timeline" data-timeline>
    - before/after toggle      <div data-ba> with buttons [data-show] and panels [data-panel]
    - CC.post(form, fields)    sends a form to send.php and returns {ok, error}
-   - CC.check(url, honeypot)  asks check.php to read a website for the report card
+   - CC.check(url, honeypot, more)  asks check.php to read a website (and, when that's switched
+                              on, look up the Google listing by name and town) for the report card
    Every module shows its final state without JavaScript or with reduced motion. */
 (function () {
   "use strict";
@@ -105,9 +106,11 @@
   };
   // ---- website check (check.php reads a visitor's public pages for the report card)
   // Resolves to one of (never rejects):
-  //   { ok: true, readable: true, site, checked, pages, answers, found }
-  //   { ok: true, readable: false, site, reason }       also used when the network or server fails
-  //   { ok: false, error, busy }                         busy = HTTP 429, too many checks
+  //   { ok: true, readable: true, site, checked, pages, answers, found, google }
+  //   { ok: true, readable: false, site, reason, google }   also used when the network or server fails
+  //   { ok: false, error, busy }                              busy = HTTP 429, too many checks
+  // google is always { status: "off" | "nomatch" | "error" } or { status: "ok", name, answers, found }.
+  // A server too old to send it counts as "off". grader.js checks each answer against the rubric.
   CC.hostOf = function (url) {
     var h = String(url || "").trim().replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").split(/[\/?#]/)[0].replace(/:\d+$/, "").replace(/^www\./i, "");
     return h.toLowerCase();
@@ -116,13 +119,24 @@
     var h = CC.hostOf(url);
     return h.length <= 253 && /^[a-z0-9¡-￿]([a-z0-9¡-￿-]*[a-z0-9¡-￿])?(\.[a-z0-9¡-￿]([a-z0-9¡-￿-]*[a-z0-9¡-￿])?)+$/i.test(h) && !/\s/.test(String(url).trim());
   };
-  CC.check = function (url, honeypot) {
+  CC.check = function (url, honeypot, more) {
+    more = more || {};
     var fd = new FormData();
     fd.append("url", String(url || "").trim());
+    fd.append("name", String(more.name || "").trim());          // for the Google lookup (when it's on)
+    fd.append("town", String(more.town || "").trim());
     fd.append("website", honeypot || "");                    // honeypot, same as the forms
     fd.append("elapsed", String(Math.round((Date.now() - loadedAt) / 1000)));
-    var down = { ok: true, readable: false, site: CC.hostOf(url), reason: "We couldn't check your site just now." };
+    var down = { ok: true, readable: false, site: CC.hostOf(url), reason: "We couldn't check your site just now.", google: { status: "off" } };
     function str(v, max) { return v == null ? "" : String(v).slice(0, max || 200); }
+    function google(g) {
+      if (!g || typeof g !== "object") return { status: "off" };
+      if (g.status === "nomatch" || g.status === "error") return { status: g.status };
+      if (g.status !== "ok" || !g.answers || typeof g.answers !== "object") return { status: g.status === "ok" ? "error" : "off" };
+      var found = {};
+      if (g.found && typeof g.found === "object") Object.keys(g.found).forEach(function (k) { if (g.found[k]) found[k] = str(g.found[k], 140); });
+      return { status: "ok", name: str(g.name, 120), answers: g.answers, found: found };
+    }
     return fetch("check.php", { method: "POST", body: fd, headers: { Accept: "application/json" } })
       .then(function (r) {
         return r.json().then(function (j) { return { status: r.status, j: j }; }, function () { return { status: r.status, j: null }; });
@@ -134,13 +148,13 @@
         if (j.ok === false) return { ok: false, busy: false, error: str(j.error, 300) || down.reason };
         if (j.ok !== true) return down;
         var site = str(j.site, 120) || down.site;
-        if (j.readable === false) return { ok: true, readable: false, site: site, reason: str(j.reason, 300) || down.reason };
+        if (j.readable === false) return { ok: true, readable: false, site: site, reason: str(j.reason, 300) || down.reason, google: google(j.google) };
         if (j.readable !== true || !j.answers || typeof j.answers !== "object") return down;
         var found = {};
         if (j.found && typeof j.found === "object") Object.keys(j.found).forEach(function (k) { if (j.found[k]) found[k] = str(j.found[k], 140); });
         return { ok: true, readable: true, site: site, checked: str(j.checked, 40),
           pages: Array.isArray(j.pages) ? j.pages.slice(0, 20).map(function (p) { return str(p, 300); }) : [],
-          answers: j.answers, found: found };
+          answers: j.answers, found: found, google: google(j.google) };
       });
   };
   CC.validPhone = function (p) { var d = String(p || "").replace(/\D/g, ""); return d.length >= 10 && d.length <= 15; };

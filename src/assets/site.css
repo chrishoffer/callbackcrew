@@ -362,6 +362,10 @@ fieldset legend { padding: 0; margin-bottom: 8px; }
 .gets .ic { color: var(--pri); margin-top: 3px; }
 .shopline { display: flex; gap: 10px; align-items: center; background: var(--soft); border-radius: var(--r-sm); padding: 10px 12px; font-size: 15px; font-weight: 500; }
 .shopline .ic { color: var(--pri); }
+.shopline .shop-test { display: block; font-size: 14px; font-weight: 400; color: var(--ink2); }
+/* report card: free after-hours test call opt-in (layout only; designer to style) */
+.tcall { display: grid; gap: 6px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.tcall p { margin: 0; }
 .rubric { font-size: 14.5px; color: var(--mute); display: grid; gap: 8px; max-width: 52em; }
 
 /* ---------- wider screens ---------- */
